@@ -125,12 +125,17 @@
     - knockback_resist (int)       -- ความต้านทาน knockback (0-100)
     - skill_effect_id (FK, nullable) -- เอฟเฟกต์ที่ติดผู้เล่นเมื่อโดนโจมตี
 
-**wave_config**
+**wave**
     - id (PK)
-    - enemy_id (FK)            -- ผีที่ spawn
-    - time_start (int)         -- วินาทีที่เริ่ม spawn ผีนี้ได้
-    - time_end (int, nullable)  -- วินาทีที่หยุด spawn (null = spawn ตลอด)
-    - spawn_rate (float)        -- จำนวนตัวต่อวินาที
-    - max_on_screen (int, nullable) -- จำนวนสูงสุดบนหน้าจอพร้อมกัน (null = ไม่จำกัด)
-    - hp_multiplier (float)     -- ตัวคูณ HP ตามช่วงเวลา
-    - attack_multiplier (float) -- ตัวคูณ attack ตามช่วงเวลา
+    - time_start (int)          -- วินาทีที่ wave นี้เริ่ม
+    - time_end (int, nullable)  -- วินาทีที่ wave นี้จบ (null = ไปจนจบเกม)
+    - hp_multiplier (float)     -- ตัวคูณ HP ของผีทุกตัวใน wave นี้
+    - attack_multiplier (float) -- ตัวคูณ attack ของผีทุกตัวใน wave นี้
+
+**wave_enemy**
+    - id (PK)
+    - wave_id (FK)                  -- FK → wave
+    - enemy_id (FK)                 -- FK → enemy (1 wave มีได้หลายตัว)
+    - spawn_rate (float)            -- จำนวนตัวของผีชนิดนี้ต่อวินาที
+    - max_on_screen (int, nullable) -- จำนวนสูงสุดบนหน้าจอของผีชนิดนี้
+
