@@ -72,13 +72,6 @@ Table class {
   pickup_radius int
 }
 
-Table class_skill {
-  id int [pk, increment]
-  class_id int [ref: > class.id]
-  skill_id int [ref: > skill.id]
-  unlock_level int [note: 'level ที่ต้อง unlock ก่อนใช้ได้']
-}
-
 //----------------------------
 // SKILL SYSTEM
 //----------------------------

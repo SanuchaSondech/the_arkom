@@ -10,7 +10,7 @@
 | กลุ่ม | Tables |
 |-------|--------|
 | 🔖 Lookup | `stat_type`, `rarity`, `ai_type`, `enemy_type`, `skill_type`, `item_category` |
-| 👤 Character | `character`, `class`, `class_skill` |
+| 👤 Character | `character`, `class` |
 | ⚔️ Skill | `skill`, `skill_type_mapping`, `damage_scale`, `skill_effect`, `skill_effect_scale`, `bullet` |
 | 🎒 Item | `item`, `item_effect` |
 | 👻 Enemy | `enemy`, `wave`, `wave_enemy` |
@@ -125,20 +125,9 @@
 
 ---
 
-### `class_skill`
-> **Junction table**: class ↔ skill (many-to-many)  
-> กำหนดว่า class ไหนใช้ทักษะอะไรได้บ้าง และต้อง level เท่าไรถึง unlock
-
-| Column | Type | Description |
-|--------|------|-------------|
-| id | INT (PK) | |
-| class_id | INT (FK → class) | |
-| skill_id | INT (FK → skill) | |
-| unlock_level | INT | level ตัวละครที่ต้องถึงก่อน unlock |
-
----
-
 ## ⚔️ Skill System
+
+> **หมายเหตุ:** Skill ไม่ผูกกับ class — ผู้เล่นเลือก upgrade skill ระหว่าง run เองเหมือน Vampire Survivors
 
 ### `skill`
 > ข้อมูลทักษะ — ประเภทกำหนดผ่าน `skill_type_mapping` (many-to-many)
