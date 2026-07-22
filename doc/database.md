@@ -1,141 +1,310 @@
-**character**
-    - id (PK)
-    - image_id (FK)
-    - name (varchar) -- ชื่อตัวละคร
-    - class_id (FK)
-    - background (varchar) -- ข้อมูลพื้นหลังตัวละคร
+# 🗃️ Arkom — Database Design
 
-**class**
-    - id (PK)
-    - description (varchar) -- รายละเอียดของ class
-    - name (varchar) -- ชื่อ class
-    - hp (int) -- พลังชีวิตเมื่อเหลือ 0 จะตาย
-    - defense (int) -- ค่าพลังป้องกัน จะถูกคำนวนเป็น % ลดความเสียหายที่ได้รับแบบสมการลอการิทึม โดยสูงที่สุดคือค่าที่เข้าใกล้ 70%
-    - recovery (int) -- อัตตราการฟื้นฟู recovery/10 หน่วยต่อ 1 วินาที
-    - phisical_attack (int) -- ความเสียหายทางกายภาพ
-    - arkom_attack (int) -- ความเสียหายทางไสยศาสตร์
-    - merit (int) -- ค่าบุญ ใช้เป็นหน่วยพื้นฐานสำหรับทักษะที่ต้องใช้ค่าบุญ
-    - demerit (int) -- ค่าบาป ใช้เป็นหน่วยพื้นฐานสำหรับทักษะที่ต้องใช้ค่าบาป
-    - range (int) -- รัศมีการโจมตี (คลาสส่วนใหญ่จะมีระยะการโจมตีเริ่มต้นอยู่ที่ 1 ช่วงตัว)
-    - cooldown (int) -- ความเร็วการโจมตี (%) เริ่มต้นที่ 100%
-    - speed (int) -- ความเร็วการเคลื่อนที่
-    - critical_chance (float) -- โอกาสติดคริติคอล
-    - critical_damage (float) -- ค่าความเสียหายคริติคอล
-    - luck (int) -- เมื่อโชคสูงขึ้นจะเพิ่มโอกาสระดับของเครื่องราง
-    - pickup_radius (int) -- รัศมีการเก็บไอเทม
+เกมแนว **Roguelive** ธีม หมอผี VS ผีไทย  
+อ้างอิง: Vampire Survivors / Brotato / Magic Survival
 
-**skill**
-    - id (PK)
-    - name (varchar) -- ชื่อทักษะ
-    - description (varchar) -- คำอธิบายทักษะ
-    - image_id (FK) -- ไอดีรูปภาพทักษะ
-    - skill_type_id (FK) -- ไอดีประเภททักษะ
-    - bullet_id (FK) -- ไอดีกระสุน
-    - skill_effect_id (FK, nullable) -- เอฟเฟกต์ที่อาจติดเมื่อกระสุนถูกศัตรู (null = ไม่มีเอฟเฟกต์)
-    - amount (int) -- จำนวนกระสุน
-    - cooldown (int) -- n รอบต่อวินาที
-    - range (int) -- รัศมีการโจมตี (นำไปบวกกับของตัวละคร)
+---
 
-**damage_scale**
-    - id (PK)
-    - skill_id (FK) -- ไอดีทักษะ (1 ทักษะสามารถมีได้หลายค่า)
-    - percentage (int) -- เปอร์เซ็นต์การคูณ
-    - status_name (varchar) -- ชื่อสเตเตสที่นำมาคูณ
-    - skill_level (int) -- เลเวลทักษะ (1 ทักษะมี 7 เลเวล)
+## 📌 สารบัญตาราง
 
-**skill_type**
-    - id (PK) -- ไอดีประเภททักษะ
-    - name (varchar) -- ชื่อประเภททักษะ เช่น โจมตีระยะประชิดระยะไกล โจมตีเป็นกลุ่ม ฯลฯ
-    - description (varchar) -- คำอธิบายประเภททักษะ
+| กลุ่ม | Tables |
+|-------|--------|
+| 🔖 Lookup | `stat_type`, `rarity`, `ai_type`, `enemy_type`, `skill_type`, `item_category` |
+| 👤 Character | `character`, `class`, `class_skill` |
+| ⚔️ Skill | `skill`, `skill_type_mapping`, `damage_scale`, `skill_effect`, `skill_effect_scale`, `bullet` |
+| 🎒 Item | `item`, `item_effect` |
+| 👻 Enemy | `enemy`, `wave`, `wave_enemy` |
 
-**skill_effect**
-    - id (PK)
-    - name (varchar)        -- ชื่อเอฟเฟกต์ เช่น "ติดไฟ", "เดินช้า", "ดูดเลือด"
-    - effect_type (varchar) -- ประเภท เช่น dot, slow, lifesteal, debuff, self_slow
-    - target (varchar)      -- เป้าหมาย: "enemy" หรือ "self"
-    - chance (float)        -- โอกาสที่จะเกิดเอฟเฟกต์ (0.0 - 1.0)
-    - base_value (float)    -- ค่าฐานของเอฟเฟกต์ก่อน scale เช่น ความเสียหาย/วินาที, % ลดความเร็ว
-    - duration (float)      -- ระยะเวลาที่เอฟเฟกต์คงอยู่ (วินาที)
+---
 
-**skill_effect_scale**
-    - id (PK)
-    - skill_effect_id (FK)  -- ไอดีเอฟเฟกต์ (1 เอฟเฟกต์มีได้หลายค่า scale)
-    - stat_name (varchar)   -- ชื่อ stat ที่นำมาคูณ เช่น "arkom_attack", "merit"
-    - percentage (int)      -- เปอร์เซ็นต์ที่นำ stat มาคูณ เช่น 50 = นำ stat × 50% มาบวกกับ base_value
-    - skill_level (int)     -- เลเวลทักษะที่ค่านี้ใช้งาน (1-7)
+## 🔖 Lookup Tables
 
-**bullet**
-    - id (PK)
-    - name (varchar)           -- ชื่อกระสุน
-    - image_id (FK)            -- รูปกระสุน
-    - base_speed (int)         -- ความเร็วฐาน (ถูกคูณด้วย cooldown% ของ class)
-    - base_size (float)        -- ขนาด hitbox ฐาน (ถูกบวกด้วย range ของ class)
-    - pierce (int)             -- จำนวนครั้งที่ทะลุผ่านศัตรูได้ (ฐาน)
-    - bounce (int)             -- จำนวนครั้งที่เด้งได้ (ฐาน)
-    - lifetime (float)         -- อายุกระสุน (วินาที) ก่อนหายไป
-    - shape (varchar)          -- รูปทรง เช่น circle, line, area
+### `stat_type`
+> ใช้แทน free-text stat name ใน `damage_scale`, `item_effect`, `skill_effect_scale` เพื่อป้องกันพิมพ์ผิดและรองรับ FK validation
 
-**rarity**
-    - id (PK)
-    - name (varchar)           -- ชื่อระดับ: F, E, D, C, B, A, S
-    - drop_weight (int)        -- น้ำหนักการ drop (ยิ่งสูงยิ่ง drop ง่าย เช่น F=100, S=1)
+| Column | Type | Description |
+|--------|------|-------------|
+| id | INT (PK) | |
+| name | VARCHAR | เช่น "physical_attack", "arkom_attack", "merit", "demerit", "pierce", "bounce", "pickup_radius" |
 
-**item_category**
-    - id (PK)
-    - name (varchar)           -- ชื่อหมวดหมู่ เช่น "เครื่องราง", "อาวุธ", "ของใช้"
-    - description (varchar)    -- คำอธิบายหมวดหมู่
+---
 
-**item**
-    - id (PK)
-    - name (varchar)           -- ชื่อไอเทม/เครื่องราง
-    - description (varchar)    -- คำอธิบายไอเทม
-    - image_id (FK)            -- รูปไอเทม
-    - rarity_id (FK)           -- ระดับความหายาก (FK → rarity)
-    - category_id (FK)         -- หมวดหมู่ไอเทม (FK → item_category)
+### `rarity`
+> ระดับความหายาก F (ง่าย) → S (หายากที่สุด) ใช้กับ item  
+> drop rate คำนวณร่วมกับ `class.luck`
 
-**item_effect**
-    - id (PK)
-    - item_id (FK)             -- ไอดีไอเทม (1 ไอเทมมีได้หลาย effect)
-    - stat_name (varchar)      -- ชื่อ stat ที่จะปรับ เช่น "pierce", "bounce", "pickup_radius"
-    - value (int)              -- ค่าที่บวกเพิ่ม
+| Column | Type | Description |
+|--------|------|-------------|
+| id | INT (PK) | |
+| name | VARCHAR | F, E, D, C, B, A, S |
+| drop_weight | INT | น้ำหนัก drop (F=100, S=1) |
 
-**ai_type**
-    - id (PK)
-    - name (varchar)           -- ชื่อ AI เช่น "rush", "surround", "patrol", "ranged"
-    - description (varchar)    -- อธิบายพฤติกรรม เช่น "วิ่งตรงเข้าหาผู้เล่น", "ล้อมรอบ"
+---
 
-**enemy_type**
-    - id (PK)
-    - name (varchar)           -- เช่น "ธรรมดา", "elite", "boss"
-    - description (varchar)
+### `ai_type`
+> ประเภทพฤติกรรม AI ของผี กำหนดว่าผีเคลื่อนที่และโจมตีอย่างไร
 
-**enemy**
-    - id (PK)
-    - name (varchar)               -- ชื่อผี เช่น "กระสือ", "ปอบ", "แม่นาคพระโขนง"
-    - description (varchar)
-    - image_id (FK)
-    - enemy_type_id (FK)           -- FK → enemy_type
-    - ai_type_id (FK)              -- FK → ai_type
-    - hp (int)                     -- พลังชีวิต
-    - defense (int)                -- ค่าป้องกัน (ใช้สูตรเดียวกับ class)
-    - speed (int)                  -- ความเร็วเคลื่อนที่
-    - attack (int)                 -- ความเสียหายเมื่อชนผู้เล่น
-    - attack_cooldown (int)        -- ช่วงเวลาระหว่างโจมตี (ms)
-    - xp_reward (int)              -- EXP ที่ได้เมื่อฆ่าตาย
-    - knockback_resist (int)       -- ความต้านทาน knockback (0-100)
-    - skill_effect_id (FK, nullable) -- เอฟเฟกต์ที่ติดผู้เล่นเมื่อโดนโจมตี
+| Column | Type | Description |
+|--------|------|-------------|
+| id | INT (PK) | |
+| name | VARCHAR | เช่น "rush", "surround", "patrol", "ranged" |
+| description | VARCHAR | อธิบายพฤติกรรม เช่น "วิ่งตรงเข้าหาผู้เล่น", "ล้อมรอบแล้วบีบ" |
 
-**wave**
-    - id (PK)
-    - time_start (int)          -- วินาทีที่ wave นี้เริ่ม
-    - time_end (int, nullable)  -- วินาทีที่ wave นี้จบ (null = ไปจนจบเกม)
-    - hp_multiplier (float)     -- ตัวคูณ HP ของผีทุกตัวใน wave นี้
-    - attack_multiplier (float) -- ตัวคูณ attack ของผีทุกตัวใน wave นี้
+---
 
-**wave_enemy**
-    - id (PK)
-    - wave_id (FK)                  -- FK → wave
-    - enemy_id (FK)                 -- FK → enemy (1 wave มีได้หลายตัว)
-    - spawn_rate (float)            -- จำนวนตัวของผีชนิดนี้ต่อวินาที
-    - max_on_screen (int, nullable) -- จำนวนสูงสุดบนหน้าจอของผีชนิดนี้
+### `enemy_type`
+> ระดับความอันตรายของผี ส่งผลต่อ behavior และ UI แสดงผล
 
+| Column | Type | Description |
+|--------|------|-------------|
+| id | INT (PK) | |
+| name | VARCHAR | ธรรมดา, elite, boss |
+| description | VARCHAR | |
+
+---
+
+### `skill_type`
+> ประเภทของทักษะ (1 ทักษะมีได้หลายประเภทผ่าน `skill_type_mapping`)
+
+| Column | Type | Description |
+|--------|------|-------------|
+| id | INT (PK) | |
+| name | VARCHAR | เช่น "ระยะประชิด", "ระยะไกล", "กลุ่ม", "ดอท", "support" |
+| description | VARCHAR | |
+
+---
+
+### `item_category`
+> หมวดหมู่ของไอเทม/เครื่องราง
+
+| Column | Type | Description |
+|--------|------|-------------|
+| id | INT (PK) | |
+| name | VARCHAR | เช่น "เครื่องราง", "อาวุธ", "ของใช้" |
+| description | VARCHAR | |
+
+---
+
+## 👤 Character & Class
+
+### `character`
+> ตัวละครที่ผู้เล่นเลือกก่อนเริ่มเกม แต่ละตัวมี class และ background story
+
+| Column | Type | Description |
+|--------|------|-------------|
+| id | INT (PK) | |
+| image_path | VARCHAR | path รูปตัวละคร |
+| name | VARCHAR | ชื่อตัวละคร |
+| class_id | INT (FK → class) | |
+| background | VARCHAR | ข้อมูลพื้นหลัง |
+
+---
+
+### `class`
+> กำหนด base stats ของตัวละคร ส่งผลต่อสูตรคำนวณทุกอย่างในเกม
+
+| Column | Type | Description |
+|--------|------|-------------|
+| id | INT (PK) | |
+| name | VARCHAR | ชื่อ class |
+| description | VARCHAR | รายละเอียด |
+| merit | INT | ค่าบุญ — หน่วยพื้นฐานทักษะที่ต้องใช้บุญ |
+| demerit | INT | ค่าบาป — หน่วยพื้นฐานทักษะที่ต้องใช้บาป |
+| hp | INT | พลังชีวิต (เหลือ 0 = ตาย) |
+| defense | INT | ป้องกัน → คำนวณเป็น % ลดความเสียหายด้วยสมการลอการิทึม (สูงสุด ~70%) |
+| recovery | INT | ฟื้นฟู HP: recovery/10 หน่วย/วินาที |
+| physical_attack | INT | ความเสียหายกายภาพ |
+| arkom_attack | INT | ความเสียหายไสยศาสตร์ |
+| range | INT | รัศมีโจมตีฐาน (pixel) |
+| cooldown | INT | ความเร็วโจมตี (%) เริ่มต้นที่ 100 |
+| speed | INT | ความเร็วเคลื่อนที่ |
+| critical_chance | FLOAT | โอกาส crit (0.0–1.0) |
+| critical_damage | FLOAT | ตัวคูณความเสียหาย crit เช่น 1.5 = ×1.5 |
+| luck | INT | โชค ส่งผลต่อ drop rate และ card pool ร่วมกับ rarity.drop_weight |
+| pickup_radius | INT | รัศมีดูด XP Gem (pixel) |
+
+---
+
+### `class_skill`
+> **Junction table**: class ↔ skill (many-to-many)  
+> กำหนดว่า class ไหนใช้ทักษะอะไรได้บ้าง และต้อง level เท่าไรถึง unlock
+
+| Column | Type | Description |
+|--------|------|-------------|
+| id | INT (PK) | |
+| class_id | INT (FK → class) | |
+| skill_id | INT (FK → skill) | |
+| unlock_level | INT | level ตัวละครที่ต้องถึงก่อน unlock |
+
+---
+
+## ⚔️ Skill System
+
+### `skill`
+> ข้อมูลทักษะ — ประเภทกำหนดผ่าน `skill_type_mapping` (many-to-many)
+
+| Column | Type | Description |
+|--------|------|-------------|
+| id | INT (PK) | |
+| name | VARCHAR | ชื่อทักษะ |
+| description | VARCHAR | คำอธิบาย |
+| image_path | VARCHAR | |
+| bullet_id | INT (FK → bullet) | กระสุนที่ใช้ |
+| skill_effect_id | INT (FK → skill_effect, **nullable**) | เอฟเฟกต์เมื่อกระสุนถูก (null = ไม่มี) |
+| amount | INT | จำนวนกระสุนต่อครั้ง |
+| cooldown | INT | n รอบต่อวินาที |
+| range | INT | รัศมีโจมตี (บวกกับ class.range) |
+
+---
+
+### `skill_type_mapping`
+> **Junction table**: skill ↔ skill_type (many-to-many)  
+> 1 ทักษะมีได้หลายประเภท / 1 ประเภทมีได้หลายทักษะ
+
+| Column | Type | Description |
+|--------|------|-------------|
+| id | INT (PK) | |
+| skill_id | INT (FK → skill) | |
+| skill_type_id | INT (FK → skill_type) | |
+
+---
+
+### `damage_scale`
+> สูตร damage ของทักษะ: `final_damage = base + Σ(stat × percentage%)`  
+> แต่ละ row คือ 1 stat contribution ใน 1 skill level
+
+| Column | Type | Description |
+|--------|------|-------------|
+| id | INT (PK) | |
+| skill_id | INT (FK → skill) | 1 ทักษะมีได้หลาย row |
+| stat_type_id | INT (FK → stat_type) | stat ที่นำมาคำนวณ |
+| percentage | INT | % ของ stat ที่นำมาบวก เช่น 50 = stat×50% |
+| skill_level | INT | เลเวลทักษะที่ใช้ (1–7) |
+
+---
+
+### `skill_effect`
+> เอฟเฟกต์ที่อาจเกิดเมื่อกระสุนถูก — ติดศัตรูหรือติดผู้เล่นเองก็ได้  
+> ใช้ร่วมกับ `skill_effect_scale` เพื่อ scale ค่าตาม stat และ level
+
+| Column | Type | Description |
+|--------|------|-------------|
+| id | INT (PK) | |
+| name | VARCHAR | เช่น "ติดไฟ", "เดินช้า", "ดูดเลือด" |
+| effect_type | VARCHAR | dot, slow, lifesteal, debuff, self_slow |
+| target | VARCHAR | "enemy" หรือ "self" |
+| chance | FLOAT | โอกาสเกิด (0.0–1.0) |
+| base_value | FLOAT | ค่าฐานก่อน scale (เช่น ความเสียหาย/วินาที, % ลดความเร็ว) |
+| duration | FLOAT | ระยะเวลา (วินาที) |
+
+---
+
+### `skill_effect_scale`
+> Scale ค่าเอฟเฟกต์ตาม stat และ skill level  
+> `final_value = base_value + Σ(stat × percentage%)`
+
+| Column | Type | Description |
+|--------|------|-------------|
+| id | INT (PK) | |
+| skill_effect_id | INT (FK → skill_effect) | |
+| stat_type_id | INT (FK → stat_type) | stat ที่นำมาคูณ |
+| percentage | INT | % ของ stat ที่นำมาบวก |
+| skill_level | INT | เลเวลที่ค่านี้ใช้ (1–7) |
+
+---
+
+### `bullet`
+> กระสุนที่ทักษะใช้ ค่า base ถูก modify ด้วย class stats  
+> pierce / bounce เพิ่มได้ผ่าน `item_effect`
+
+| Column | Type | Description |
+|--------|------|-------------|
+| id | INT (PK) | |
+| name | VARCHAR | ชื่อกระสุน |
+| image_path | VARCHAR | |
+| base_speed | INT | ความเร็วฐาน (× cooldown% ของ class) |
+| base_size | FLOAT | ขนาด hitbox ฐาน (+ range ของ class) |
+| pierce | INT | จำนวนครั้งทะลุศัตรูได้ (ฐาน) |
+| bounce | INT | จำนวนครั้งเด้งได้ (ฐาน) |
+| lifetime | FLOAT | อายุกระสุน (วินาที) |
+| shape | VARCHAR | รูปทรง: circle, line, area |
+
+---
+
+## 🎒 Item System
+
+### `item`
+> ไอเทม/เครื่องรางที่ผู้เล่นสะสมได้ในรอบ มีระดับความหายากและหมวดหมู่
+
+| Column | Type | Description |
+|--------|------|-------------|
+| id | INT (PK) | |
+| name | VARCHAR | ชื่อไอเทม |
+| description | VARCHAR | คำอธิบาย |
+| image_path | VARCHAR | |
+| rarity_id | INT (FK → rarity) | ระดับ F–S |
+| category_id | INT (FK → item_category) | หมวดหมู่ |
+
+---
+
+### `item_effect`
+> effect ของ item แบบ key-value รองรับ stat ใหม่โดยไม่ต้องแก้ schema
+
+| Column | Type | Description |
+|--------|------|-------------|
+| id | INT (PK) | |
+| item_id | INT (FK → item) | 1 item มีได้หลาย effect |
+| stat_type_id | INT (FK → stat_type) | stat ที่เพิ่ม |
+| value | INT | ค่าที่บวกเพิ่ม |
+
+---
+
+## 👻 Enemy System
+
+### `enemy`
+> ข้อมูลผีแต่ละประเภท รวม effect ที่ติดผู้เล่นเมื่อโดนโจมตี
+
+| Column | Type | Description |
+|--------|------|-------------|
+| id | INT (PK) | |
+| name | VARCHAR | เช่น "กระสือ", "ปอบ", "แม่นาคพระโขนง" |
+| description | VARCHAR | |
+| image_path | VARCHAR | |
+| enemy_type_id | INT (FK → enemy_type) | ธรรมดา / elite / boss |
+| ai_type_id | INT (FK → ai_type) | พฤติกรรม AI |
+| hp | INT | พลังชีวิต |
+| defense | INT | ป้องกัน (ใช้สูตรเดียวกับ class) |
+| speed | INT | ความเร็วเคลื่อนที่ |
+| attack | INT | ความเสียหายเมื่อชนผู้เล่น |
+| attack_cooldown | INT | ms ระหว่างโจมตี |
+| xp_reward | INT | EXP ที่ได้เมื่อฆ่า |
+| knockback_resist | INT | ความต้านทาน knockback (0–100) |
+| skill_effect_id | INT (FK → skill_effect, **nullable**) | effect ที่ติดผู้เล่นเมื่อโดนโจมตี |
+
+---
+
+### `wave`
+> กำหนดช่วงเวลาและ difficulty scaling แบบ Magic Survival (time-based)
+
+| Column | Type | Description |
+|--------|------|-------------|
+| id | INT (PK) | |
+| name | VARCHAR | ชื่อ wave เช่น "ยามดึก", "เที่ยงคืน" |
+| time_start | INT | วินาทีที่เริ่ม |
+| time_end | INT (**nullable**) | วินาทีที่จบ (null = ไปจนสิ้นสุดเกม) |
+| hp_multiplier | FLOAT | ตัวคูณ HP ของผีทุกตัวใน wave |
+| attack_multiplier | FLOAT | ตัวคูณ attack ของผีทุกตัวใน wave |
+
+---
+
+### `wave_enemy`
+> **Junction table**: wave ↔ enemy (many-to-many)  
+> 1 wave มีผีได้หลายประเภท แต่ละประเภทมี spawn rate ของตัวเอง
+
+| Column | Type | Description |
+|--------|------|-------------|
+| id | INT (PK) | |
+| wave_id | INT (FK → wave) | |
+| enemy_id | INT (FK → enemy) | |
+| spawn_rate | FLOAT | จำนวนตัว/วินาที |
+| max_on_screen | INT (**nullable**) | จำนวนสูงสุดบนหน้าจอ (null = ไม่จำกัด) |
