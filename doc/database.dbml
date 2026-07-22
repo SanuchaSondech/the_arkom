@@ -142,6 +142,11 @@ Table item {
   description varchar
   image_path varchar
   rarity_id int [ref: > rarity.id]
+}
+
+Table item_category_mapping {
+  id int [pk, increment]
+  item_id int [ref: > item.id]
   category_id int [ref: > item_category.id]
 }
 

@@ -12,7 +12,7 @@
 | 🔖 Lookup | `stat_type`, `rarity`, `ai_type`, `enemy_type`, `skill_type`, `item_category` |
 | 👤 Character | `character`, `class` |
 | ⚔️ Skill | `skill`, `skill_type_mapping`, `damage_scale`, `skill_effect`, `skill_effect_scale`, `bullet` |
-| 🎒 Item | `item`, `item_effect` |
+| 🎒 Item | `item`, `item_category_mapping`, `item_effect` |
 | 👻 Enemy | `enemy`, `wave`, `wave_enemy` |
 
 ---
@@ -223,7 +223,7 @@
 ## 🎒 Item System
 
 ### `item`
-> ไอเทม/เครื่องรางที่ผู้เล่นสะสมได้ในรอบ มีระดับความหายากและหมวดหมู่
+> ไอเทม/เครื่องรางที่ผู้เล่นสะสมได้ในรอบ มีระดับความหายาก (หมวดหมู่กำหนดผ่าน `item_category_mapping`)
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -232,7 +232,18 @@
 | description | VARCHAR | คำอธิบาย |
 | image_path | VARCHAR | |
 | rarity_id | INT (FK → rarity) | ระดับ F–S |
-| category_id | INT (FK → item_category) | หมวดหมู่ |
+
+---
+
+### `item_category_mapping`
+> **Junction table**: item ↔ item_category (many-to-many)  
+> 1 ไอเทมมีได้หลายหมวดหมู่ / 1 หมวดหมู่มีได้หลายไอเทม
+
+| Column | Type | Description |
+|--------|------|-------------|
+| id | INT (PK) | |
+| item_id | INT (FK → item) | |
+| category_id | INT (FK → item_category) | |
 
 ---
 
