@@ -28,8 +28,29 @@
 - **Genre:** Roguelike / Survivors-like (Brotato + Magic Survival + Vampire Survivors)
 - **Theme:** ธีมไสยศาสตร์ไทย (หมอผี VS ผีไทย, เครื่องราง, คาถาอาคม, ค่าบุญ/บาป)
 - **Platform:** Offline Client-Side (Web Browser + Mobile PWA/Capacitor)
-- **Tech Stack:** Phaser 3 + TypeScript + Node.js
+- **Tech Stack:** Phaser 3 + TypeScript + Vite + Node.js
 
+---
+
+## 🛠️ Environment & Development Commands
+
+- **Node.js:** v24.14.0 (npm v11.9.0)
+- **Core Dependencies:** `phaser` (v3)
+- **Dev Dependencies:** `typescript`, `vite`
+
+### 🚀 Available Commands:
+```bash
+# รันพัฒนาในเครื่อง (Local Dev Server)
+npm run dev
+
+# คอมไพล์ประเภทและบิลด์โปรดักชัน
+npm run build
+
+# ทดสอบรันไฟล์ที่บิลด์แล้ว
+npm run preview
+```
+
+---
 ### 핵심 Gameplay Mechanics:
 - **Skills & Items:** ไม่จำกัดจำนวน Slot ที่ถือได้ระหว่าง Run
 - **Skill Ownership:** สกิลเป็นอิสระจาก Class (ผู้เล่นเลือกอัปเกรดการ์ดสกิลสุ่มตอนเลเวลอัปเหมือน Vampire Survivors)
