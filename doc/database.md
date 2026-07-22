@@ -308,30 +308,3 @@
 | enemy_id | INT (FK → enemy) | |
 | spawn_rate | FLOAT | จำนวนตัว/วินาที |
 | max_on_screen | INT (**nullable**) | จำนวนสูงสุดบนหน้าจอ (null = ไม่จำกัด) |
-
----
-
-## 💾 Player Save State Schema (Offline Save Structure)
-
-โครงสร้าง JSON สำหรับจัดเก็บลงใน `LocalStorage` หรือ `IndexedDB` บนเครื่องผู้เล่นเพื่อบันทึก Progress ออฟไลน์:
-
-```json
-{
-  "version": "1.0.0",
-  "player": {
-    "merit_currency": 1500,
-    "demerit_currency": 300,
-    "unlocked_character_ids": [1, 2, 3, 4, 5],
-    "unlocked_stage_ids": [1]
-  },
-  "achievements": [
-    { "id": "first_win", "unlocked": true, "unlocked_at": "2026-07-23T00:00:00Z" }
-  ],
-  "settings": {
-    "bgm_volume": 0.8,
-    "sfx_volume": 1.0,
-    "vibration": true
-  }
-}
-```
-
