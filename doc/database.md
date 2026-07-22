@@ -98,3 +98,39 @@
     - item_id (FK)             -- ไอดีไอเทม (1 ไอเทมมีได้หลาย effect)
     - stat_name (varchar)      -- ชื่อ stat ที่จะปรับ เช่น "pierce", "bounce", "pickup_radius"
     - value (int)              -- ค่าที่บวกเพิ่ม
+
+**ai_type**
+    - id (PK)
+    - name (varchar)           -- ชื่อ AI เช่น "rush", "surround", "patrol", "ranged"
+    - description (varchar)    -- อธิบายพฤติกรรม เช่น "วิ่งตรงเข้าหาผู้เล่น", "ล้อมรอบ"
+
+**enemy_type**
+    - id (PK)
+    - name (varchar)           -- เช่น "ธรรมดา", "elite", "boss"
+    - description (varchar)
+
+**enemy**
+    - id (PK)
+    - name (varchar)               -- ชื่อผี เช่น "กระสือ", "ปอบ", "แม่นาคพระโขนง"
+    - description (varchar)
+    - image_id (FK)
+    - enemy_type_id (FK)           -- FK → enemy_type
+    - ai_type_id (FK)              -- FK → ai_type
+    - hp (int)                     -- พลังชีวิต
+    - defense (int)                -- ค่าป้องกัน (ใช้สูตรเดียวกับ class)
+    - speed (int)                  -- ความเร็วเคลื่อนที่
+    - attack (int)                 -- ความเสียหายเมื่อชนผู้เล่น
+    - attack_cooldown (int)        -- ช่วงเวลาระหว่างโจมตี (ms)
+    - xp_reward (int)              -- EXP ที่ได้เมื่อฆ่าตาย
+    - knockback_resist (int)       -- ความต้านทาน knockback (0-100)
+    - skill_effect_id (FK, nullable) -- เอฟเฟกต์ที่ติดผู้เล่นเมื่อโดนโจมตี
+
+**wave_config**
+    - id (PK)
+    - enemy_id (FK)            -- ผีที่ spawn
+    - time_start (int)         -- วินาทีที่เริ่ม spawn ผีนี้ได้
+    - time_end (int, nullable)  -- วินาทีที่หยุด spawn (null = spawn ตลอด)
+    - spawn_rate (float)        -- จำนวนตัวต่อวินาที
+    - max_on_screen (int, nullable) -- จำนวนสูงสุดบนหน้าจอพร้อมกัน (null = ไม่จำกัด)
+    - hp_multiplier (float)     -- ตัวคูณ HP ตามช่วงเวลา
+    - attack_multiplier (float) -- ตัวคูณ attack ตามช่วงเวลา
