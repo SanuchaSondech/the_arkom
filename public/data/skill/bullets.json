@@ -1,0 +1,24 @@
+[
+  {
+    "id": 1,
+    "name": "หมัดยันต์",
+    "image_path": "assets/bullets/fist_yantra.png",
+    "base_speed": 600,
+    "base_size": 22,
+    "pierce": 0,
+    "bounce": 0,
+    "lifetime": 0.15,
+    "shape": "line"
+  },
+  {
+    "id": 2,
+    "name": "ลมเตะ",
+    "image_path": "assets/bullets/kick_wave.png",
+    "base_speed": 0,
+    "base_size": 150,
+    "pierce": 99,
+    "bounce": 0,
+    "lifetime": 0.3,
+    "shape": "area"
+  }
+]

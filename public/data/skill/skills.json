@@ -1,0 +1,24 @@
+[
+  {
+    "id": 1,
+    "name": "ยันต์พันมือ",
+    "description": "ต่อยด้วยหมัดไปข้างหน้าอย่างเที่ยงตรงโดยพันยันต์ที่ได้รับจากพระไว้เพื่อเพิ่มพลังอาคม",
+    "image_path": "assets/skills/fist_yantra.png",
+    "bullet_id": 1,
+    "skill_effect_id": null,
+    "amount": 1,
+    "cooldown": 3,
+    "range": 20
+  },
+  {
+    "id": 2,
+    "name": "เตะกังหัน",
+    "description": "หมุนตัวเตะรอบด้าน ยันต์ที่พันขาส่งพลังอาคมออกเป็นคลื่นทุกทิศทาง ศัตรูรอบข้างโดนหมด",
+    "image_path": "assets/skills/spin_kick.png",
+    "bullet_id": 2,
+    "skill_effect_id": null,
+    "amount": 1,
+    "cooldown": 5,
+    "range": 50
+  }
+]
