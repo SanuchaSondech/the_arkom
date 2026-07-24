@@ -81,9 +81,38 @@ git push origin plan/soda
 
 ---
 
-## 🔀 5. การรวมงานเข้า `main` (Merge to Main)
+## 🔀 5. การรวมงานเข้า `main` (2 วิธีเลือกตามความเหมาะสม)
 
-ทำเมื่อฟีเจอร์ใน branch ของเราทดสอบแล้วว่าเสร็จสมบูรณ์ และพร้อมรวมเข้ากับโปรเจกต์หลัก:
+### 📌 วิธีที่ 1: ผ่าน Pull Request (แนะนำสำหรับทีม - ต้องการการตรวจทาน)
+
+วิธีนี้ปลอดภัยที่สุด เหมาะสำหรับให้หัวหน้าทีม/เจ้าของโปรเจกต์ (คุณ) ตรวจโค้ดก่อนรวมเข้า `main`
+
+#### ขั้นตอนสำหรับผู้ทำ (เพื่อน/น้อง):
+1. Push branch ของตัวเองขึ้น GitHub:
+   ```powershell
+   git push origin <ชื่อ-branch-ตัวเอง>
+   ```
+2. เปิดเว็บ GitHub: [https://github.com/SanuchaSondech/the-arkom](https://github.com/SanuchaSondech/the-arkom)
+3. จะเห็นแถบสีเหลืองแจ้งเตือนขึ้นว่าเพิ่ง push branch ให้กดปุ่ม **`Compare & pull request`**
+4. พิมพ์หัวข้อและรายละเอียดว่าทำอะไรไปบ้าง แล้วกดปุ่ม **`Create pull request`**
+
+#### ขั้นตอนสำหรับเจ้าของโปรเจกต์ (คุณ - หัวหน้าทีม):
+1. ไปที่แท็บ **`Pull requests`** บนเว็บ GitHub
+2. คลิกดูรายการงานที่ส่งมา ตรวจสอบโค้ดในแท็บ **`Files changed`**
+3. หากถูกต้องเรียบร้อย เลื่อนลงมากดปุ่มสีเขียว **`Merge pull request`** -> **`Confirm merge`**
+4. กลับมาที่ VS Code เครื่องตัวเองเพื่อดึงงานล่าสุด:
+   ```powershell
+   git checkout main
+   git pull origin main
+   git checkout plan/soda
+   git merge main
+   ```
+
+---
+
+### ⚡ วิธีที่ 2: Direct Merge (รวมสายตรงจากเครื่อง - ไม่ต้องรออนุมัติ)
+
+วิธีนี้เหมาะสำหรับงานด่วน หรืองานเล็กๆ ที่ตกลงกันไว้แล้ว:
 
 ```powershell
 # 1. สลับไปหน้า main และดึงข้อมูลล่าสุด
@@ -91,13 +120,13 @@ git checkout main
 git pull origin main
 
 # 2. รวมโค้ดจาก branch ของเราเข้า main
-git merge plan/soda
+git merge <ชื่อ-branch-ตัวเอง>
 
 # 3. ดัน main ที่รวมงานแล้วขึ้น GitHub
 git push origin main
 
 # 4. สลับกลับมาทำงานต่อที่ branch เดิม
-git checkout plan/soda
+git checkout <ชื่อ-branch-ตัวเอง>
 ```
 
 ---
@@ -110,6 +139,7 @@ git checkout plan/soda
    - Logic เกมหลักอยู่ที่ `src/scenes/` หรือ `src/systems/`
 2. **Commit บ่อยๆ:** เมื่อเขียนฟีเจอร์ย่อยเสร็จหนึ่งอย่าง ให้ commit ไว้ทันที
 3. **ถ้าติดปัญหาเรื่องไฟล์ชนกัน (Conflict):** ให้ทักหาเพื่อนหรือให้ AI ช่วยตรวจก่อนกดคำสั่งใดๆ ต่อไป
+
 
 ```
 
