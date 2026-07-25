@@ -1,0 +1,114 @@
+/**
+ * 🏰 ClassMasterData — โครงสร้างข้อมูลหลักของคลาสตัวละคร
+ * ความหมาย: ค่าพลังพื้นฐานประจำคลาส (เช่น นักมวย) ที่โหลดมาจาก JSON
+ * การนำไปใช้: MasterDataManager อ่านจาก JSON และ Back-End นำไปใช้คำนวณสเตตัสเริ่มต้น
+ */
+export interface ClassMasterData {
+  id: number
+  name: string
+  description: string
+  merit: number
+  demerit: number
+  hp: number
+  defense: number
+  recovery: number
+  physical_attack: number
+  arkom_attack: number
+  range: number
+  cooldown: number
+  speed: number
+  critical_chance: number
+  critical_damage: number
+  luck: number
+  pickup_radius: number
+}
+
+/**
+ * 👤 CharacterMasterData — โครงสร้างข้อมูลหลักของตัวละคร
+ * ความหมาย: ข้อมูลตัวละคร (เช่น ชื่อ, รูปภาพ, คลาสประจำตัว) ที่โหลดมาจาก JSON
+ * การนำไปใช้: MasterDataManager อ่านจาก JSON และ หน้าเมนูเลือกตัวละครใช้วาดปุ่มขึ้นหน้าจอ
+ */
+export interface CharacterMasterData {
+  id: number
+  name: string
+  class_id: number
+  description: string
+  image_path?: string
+}
+
+/**
+ * ⚔️ SkillMasterData — โครงสร้างข้อมูลหลักของสกิล/คาถา
+ * ความหมาย: ค่าสถานะพื้นฐานของสกิล (เช่น จำนวนกระสุน, Cooldown, รัศมี) ที่โหลดมาจาก JSON
+ * การนำไปใช้: MasterDataManager อ่านจาก JSON และ ระบบต่อสู้/กระสุนนำไปใช้สร้างออบเจกต์สกิล
+ */
+export interface SkillMasterData {
+  id: number
+  name: string
+  description: string
+  image_path?: string
+  bullet_id: number
+  skill_effect_id?: number
+  amount: number
+  cooldown: number
+  range: number
+}
+
+/**
+ * 👻 EnemyMasterData — โครงสร้างข้อมูลหลักของศัตรู/ผี
+ * ความหมาย: สเตตัสและพฤติกรรมพื้นฐานของมอนสเตอร์ (เช่น HP, ความเร็ว, ค่าตอบแทน XP) ที่โหลดมาจาก JSON
+ * การนำไปใช้: MasterDataManager อ่านจาก JSON และ ระบบสปอนมอนสเตอร์ (`spawnHelper`) นำไปสร้างศัตรูในด่าน
+ */
+export interface EnemyMasterData {
+  id: number
+  name: string
+  description: string
+  image_path?: string
+  enemy_type_id: number
+  ai_type_id: number
+  hp: number
+  defense: number
+  speed: number
+  attack: number
+  attack_cooldown: number
+  xp_reward: number
+  knockback_resist: number
+  skill_effect_id?: number
+}
+
+/**
+ * 🎒 ItemMasterData — โครงสร้างข้อมูลหลักของไอเทม/เครื่องราง
+ * ความหมาย: ข้อมูลไอเทมสะสมในด่านและระดับความหายาก ที่โหลดมาจาก JSON
+ * การนำไปใช้: MasterDataManager อ่านจาก JSON และ ระบบสุ่มไอเทม/หีบบอสใช้อ่านไปแสดงผลให้ผู้เล่นเลือก
+ */
+export interface ItemMasterData {
+  id: number
+  name: string
+  description: string
+  image_path?: string
+  rarity_id: number
+}
+
+/**
+ * 🗺️ MapMasterData — โครงสร้างข้อมูลหลักของแผนที่/ฉากต่อสู้
+ * ความหมาย: ข้อมูลขนาดความกว้างยาวและรูปภาพพื้นหลังของด่าน ที่โหลดมาจาก JSON
+ * การนำไปใช้: MasterDataManager อ่านจาก JSON และ Phaser GameScene นำไปใช้วาดขอบเขตแผนที่และไทล์ฉาก
+ */
+export interface MapMasterData {
+  id: number
+  name: string
+  description: string
+  image_path?: string
+  width: number
+  height: number
+}
+
+/**
+ * 💎 RarityMasterData — โครงสร้างข้อมูลระดับความหายาก
+ * ความหมาย: น้ำหนักดรอปพื้นฐานของไอเทมแต่ละระดับ (F ถึง S) ที่โหลดมาจาก JSON
+ * การนำไปใช้: MasterDataManager อ่านจาก JSON และ `dropHelper` นำไปคำนวณอัตราสุ่มดรอปไอเทมร่วมกับค่า Luck
+ */
+export interface RarityMasterData {
+  id: number
+  name: string
+  drop_weight: number
+}

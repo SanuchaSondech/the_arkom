@@ -1,9 +1,9 @@
 import type { IGameSessionManager, InitialSessionConfig } from '../database_services/IGameSessionManager'
 import type { ActiveRunSnapshot } from '../database_services/ISaveManager'
+import { GamePhase } from '../../types'
 
 export class GameSessionManagerImpl implements IGameSessionManager {
   private selectedCharacterId: number = 1
-  private classId: number = 1
   private selectedMapId: number = 1
 
   private currentWave: number = 1
@@ -11,7 +11,6 @@ export class GameSessionManagerImpl implements IGameSessionManager {
   private currentLevel: number = 1
 
   private playerHp: number = 100
-  private playerMaxHp: number = 100
   private playerX: number = 0
   private playerY: number = 0
 
@@ -19,10 +18,10 @@ export class GameSessionManagerImpl implements IGameSessionManager {
   private inventoryItemIds: number[] = []
 
   private active: boolean = false
+  private phase: GamePhase = GamePhase.RUNNING
 
   public startNewSession(config: InitialSessionConfig): void {
     this.selectedCharacterId = config.characterId
-    this.classId = config.classId
     this.selectedMapId = config.mapId
 
     this.currentWave = 1
@@ -30,7 +29,6 @@ export class GameSessionManagerImpl implements IGameSessionManager {
     this.currentLevel = 1
 
     this.playerHp = config.initialHp
-    this.playerMaxHp = config.maxHp
     this.playerX = 0
     this.playerY = 0
 
@@ -38,24 +36,24 @@ export class GameSessionManagerImpl implements IGameSessionManager {
     this.inventoryItemIds = []
 
     this.active = true
-    console.log(`🎮 [GameSessionManagerImpl] Started session (Char: ${this.selectedCharacterId}, Class: ${this.classId}, Map: ${this.selectedMapId}, HP: ${this.playerHp}/${this.playerMaxHp})`)
+    this.phase = GamePhase.RUNNING
+    console.log(`🎮 [GameSessionManagerImpl] Started session (Char: ${this.selectedCharacterId}, Map: ${this.selectedMapId}, HP: ${this.playerHp})`)
   }
 
   public restoreFromSnapshot(snapshot: ActiveRunSnapshot): void {
     this.selectedCharacterId = snapshot.characterId
-    this.classId = snapshot.classId
     this.selectedMapId = snapshot.mapId
     this.currentWave = snapshot.currentWave
     this.currentXp = snapshot.playerXP
     this.currentLevel = snapshot.playerLevel
     this.playerHp = snapshot.playerHp
-    this.playerMaxHp = snapshot.playerMaxHp
     this.playerX = snapshot.playerX
     this.playerY = snapshot.playerY
     this.equippedSkillIds = [...snapshot.equippedSkillIds]
     this.inventoryItemIds = [...snapshot.inventoryItemIds]
 
     this.active = true
+    this.phase = GamePhase.RUNNING
     console.log(`🔄 [GameSessionManagerImpl] Restored session (Wave ${snapshot.currentWave})`)
   }
 
@@ -66,10 +64,8 @@ export class GameSessionManagerImpl implements IGameSessionManager {
       timestamp: Date.now(),
       mapId: this.selectedMapId,
       characterId: this.selectedCharacterId,
-      classId: this.classId,
       currentWave: this.currentWave,
       playerHp: this.playerHp,
-      playerMaxHp: this.playerMaxHp,
       playerXP: this.currentXp,
       playerLevel: this.currentLevel,
       playerX: this.playerX,
@@ -81,10 +77,14 @@ export class GameSessionManagerImpl implements IGameSessionManager {
 
   public endSession(): void {
     this.active = false
+    this.phase = GamePhase.GAME_OVER
     console.log('🏁 [GameSessionManagerImpl] Session ended.')
   }
 
   public isSessionActive(): boolean { return this.active }
+  public getGamePhase(): GamePhase { return this.phase }
+  public setGamePhase(phase: GamePhase): void { this.phase = phase }
+
   public getSelectedCharacterId(): number { return this.selectedCharacterId }
   public getSelectedMapId(): number { return this.selectedMapId }
   public getCurrentWave(): number { return this.currentWave }
