@@ -30,14 +30,21 @@
 ---
 
 ### `rarity`
-> ระดับความหายาก F (ง่าย) → S (หายากที่สุด) ใช้กับ item  
-> drop rate คำนวณร่วมกับ `class.luck`
+> ระดับความหายาก F (ง่าย) → S (หายากที่สุด) ใช้กับ item
 
 | Column | Type | Description |
-|--------|------|-------------|
+|--------|------|--------------|
 | id | INT (PK) | |
 | name | VARCHAR | F, E, D, C, B, A, S |
-| drop_weight | INT | น้ำหนัก drop (F=100, S=1) |
+| drop_weight | INT | น้ำหนัก drop พื้นฐาน: F=100, E=60, D=30, C=15, B=7, A=3, S=1 |
+
+**กฎ drop pool:**
+- **F–A:** น้ำหนักถูกปรับด้วย luck ของผู้เล่น (Power Compression)
+  ```
+  adjusted_weight = base_weight ^ (50 / (50 + luck))
+  ```
+  ตัวอย่าง: luck=50 → F≈10, A≈1.7 (gap แคบลง — โอกาสเจอ A สูงขึ้นมาก)
+- **S:** **ไม่อยู่ใน drop pool ปกติ** — ดรอปจากบอสเท่านั้น luck ไม่มีผล
 
 ---
 
@@ -111,12 +118,12 @@
 | merit | INT | ค่าบุญ — หน่วยพื้นฐานทักษะที่ต้องใช้บุญ |
 | demerit | INT | ค่าบาป — หน่วยพื้นฐานทักษะที่ต้องใช้บาป |
 | hp | INT | พลังชีวิต (เหลือ 0 = ตาย) |
-| defense | INT | ป้องกัน → คำนวณเป็น % ลดความเสียหายด้วยสมการลอการิทึม (สูงสุด ~70%) |
+| defense | INT | ป้องกันความเสียหายโดยรวม (ใช้กับทั้งผู้เล่นและผี) สูตร: `mitigation% = 90 × (1 - e^(-defense / 24.7))` เพดานที่ 90% — ตัวอย่าง: 0=0%, 10=30%, 20=50%, 30=63%, 50=78% |
 | recovery | INT | ฟื้นฟู HP: recovery/10 หน่วย/วินาที |
 | physical_attack | INT | ความเสียหายกายภาพ |
 | arkom_attack | INT | ความเสียหายไสยศาสตร์ |
 | range | INT | รัศมีโจมตีฐาน (pixel) |
-| cooldown | INT | ความเร็วโจมตี (%) เริ่มต้นที่ 100 |
+| cooldown | INT | ลด cooldown (%) เริ่มต้นที่ 0 — สูตร: `actual_interval = base_interval × (1 - cooldown/100)` เช่น 0=ปกติ, 50=เร็วขึ้น 50%, -10=ช้าลง 10% ไม่มีจำกัดบน |
 | speed | INT | ความเร็วเคลื่อนที่ |
 | critical_chance | FLOAT | โอกาส crit (0.0–1.0) |
 | critical_damage | FLOAT | ตัวคูณความเสียหาย crit เช่น 1.5 = ×1.5 |
@@ -273,7 +280,7 @@
 | enemy_type_id | INT (FK → enemy_type) | ธรรมดา / elite / boss |
 | ai_type_id | INT (FK → ai_type) | พฤติกรรม AI |
 | hp | INT | พลังชีวิต |
-| defense | INT | ป้องกัน (ใช้สูตรเดียวกับ class) |
+| defense | INT | ป้องกันความเสียหายโดยรวม ใช้สูตรเดียวกับ class: `mitigation% = 90 × (1 - e^(-defense / 24.7))` ส่วนใหญ่ผีปกติมีค่า 0 |
 | speed | INT | ความเร็วเคลื่อนที่ |
 | attack | INT | ความเสียหายเมื่อชนผู้เล่น |
 | attack_cooldown | INT | ms ระหว่างโจมตี |
@@ -297,14 +304,19 @@
 
 ---
 
-### `wave_enemy`
-> **Junction table**: wave ↔ enemy (many-to-many)  
-> 1 wave มีผีได้หลายประเภท แต่ละประเภทมี spawn rate ของตัวเอง
+---
+
+## 🗺️ Map System
+
+### `map`
+> ข้อมูลแผนที่/ฉากต่อสู้ในเกม กำหนดขนาดความกว้างยาวขอบเขตของแผนที่
 
 | Column | Type | Description |
 |--------|------|-------------|
 | id | INT (PK) | |
-| wave_id | INT (FK → wave) | |
-| enemy_id | INT (FK → enemy) | |
-| spawn_rate | FLOAT | จำนวนตัว/วินาที |
-| max_on_screen | INT (**nullable**) | จำนวนสูงสุดบนหน้าจอ (null = ไม่จำกัด) |
+| name | VARCHAR | ชื่อแผนที่ |
+| description | VARCHAR | คำอธิบาย |
+| image_path | VARCHAR | path ภาพพื้นหลัง/ไทล์แผนที่ |
+| width | INT | ความกว้างแผนที่ (pixel) |
+| height | INT | ความยาว/ความสูงแผนที่ (pixel) |
+
