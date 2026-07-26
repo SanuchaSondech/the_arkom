@@ -6,11 +6,20 @@ export interface MapSelectableDTO extends MapMasterData {
 }
 
 /**
- * 🗺️ IMapService — Interface สัญญาบริการจัดการแมพ (Spring Boot Style Contract)
+ * 🗺️ IMapService — Interface สัญญาบริการจัดการแมพ/แผนที่ (Spring Boot Style Contract)
  */
 export interface IMapService {
-  /** ดึงรายชื่อแมพทั้งหมดพร้อมข้อมูลการปลดล็อกสำหรับแสดงผลหน้าเลือกแมพ */
+  /**
+   * Input: ไม่มี
+   * Process: อ่าน Master Data ของแผนที่ทั้งหมด และตรวจสอบสถานะการปลดล็อกจาก LocalStorage Save
+   * Output: MapSelectableDTO[] (รายการแผนที่พร้อมสถานะปลดล็อกและสิทธิ์เข้าเล่น)
+   */
   getSelectableMaps(): MapSelectableDTO[]
-  /** ตรวจสอบว่าผู้เล่นสามารถเข้าเล่นแมพนี้ได้หรือไม่ */
+
+  /**
+   * Input: mapId - หมายเลข ID ของแผนที่ที่ต้องการตรวจสอบ
+   * Process: ตรวจสอบว่า mapId นี้ถูกปลดล็อกใน Save Data ของผู้เล่นแล้วหรือไม่
+   * Output: boolean (true = เข้าเล่นได้, false = ยังไม่ปลดล็อก)
+   */
   canEnterMap(mapId: number): boolean
 }
