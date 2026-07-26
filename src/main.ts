@@ -1,23 +1,19 @@
-import Phaser from 'phaser';
-
-class MainScene extends Phaser.Scene {
-  constructor() {
-    super({ key: 'MainScene' });
-  }
-
-  create() {
-    this.add.text(400, 300, 'Arkom Game Initialized', {
-      fontSize: '32px',
-      color: '#00ff88',
-    }).setOrigin(0.5);
-  }
-}
+import Phaser from 'phaser'
+import { BootScene } from './front_end/scenes/boot/BootScene'
+import { MainMenuScene } from './front_end/scenes/menu/MainMenuScene'
+import { CharSelectScene } from './front_end/scenes/menu/CharSelectScene'
+import { MapSelectScene } from './front_end/scenes/menu/MapSelectScene'
+import { GameScene } from './front_end/scenes/game/GameScene'
 
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
   width: 800,
   height: 600,
   parent: 'game-container',
+  scale: {
+    mode: Phaser.Scale.FIT,
+    autoCenter: Phaser.Scale.CENTER_BOTH,
+  },
   physics: {
     default: 'arcade',
     arcade: {
@@ -25,7 +21,13 @@ const config: Phaser.Types.Core.GameConfig = {
       debug: false,
     },
   },
-  scene: MainScene,
-};
+  scene: [
+    BootScene,
+    MainMenuScene,
+    CharSelectScene,
+    MapSelectScene,
+    GameScene,
+  ],
+}
 
-new Phaser.Game(config);
+new Phaser.Game(config)

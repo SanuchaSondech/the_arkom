@@ -42,6 +42,8 @@ JSON_FILES = [
     ("enemy/enemies.json",                 "enemy"),
     ("enemy/waves.json",                   "wave"),
     ("enemy/wave_enemies.json",            "wave_enemy"),
+    # Map
+    ("map/maps.json",                      "map"),
 ]
 
 VIEWS = [

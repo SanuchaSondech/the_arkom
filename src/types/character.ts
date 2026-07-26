@@ -1,0 +1,36 @@
+/**
+ * 📊 CharacterStats — ค่าสเตตัสสุทธิของผู้เล่น
+ * 
+ * ความหมาย: ค่าพลังของตัวละครหลังคำนวณโบนัสจากคลาส และไอเทมเรียบร้อยแล้ว
+ * การนำไปใช้: 
+ * - Back-End (`spawnHelper`, `stats.ts`) ใช้คำนวณความแรงโจมตี, การคริติคอล, ความเร็วเดิน
+ * - Front-End (`HUD.ts`, `GameScene.ts`) ใช้อ่านไปแสดงผลหลอดเลือด และสเตตัสบนหน้าจอ
+ */
+export interface CharacterStats {
+  maxHp: number
+  defense: number
+  recovery: number
+  physical_attack: number
+  arkom_attack: number
+  merit: number
+  demerit: number
+  range: number
+  cooldown: number
+  speed: number
+  critical_chance: number
+  critical_damage: number
+  luck: number
+  pickup_radius: number
+}
+
+/**
+ * 💥 HitInfo — ข้อมูลผลลัพธ์การโจมตีแต่ละครั้ง
+ * 
+ * ความหมาย: รายละเอียดของความเสียหายที่เกิดขึ้นเมื่อกระสุน/สกิลชนเป้าหมาย
+ * การนำไปใช้: Back-End (`damageHelper`, `CombatService`) ใช้คำนวณหักลบล้าง HP ของศัตรู/ผู้เล่น และแสดงตัวเลขคริติคอล
+ */
+export interface HitInfo {
+  damage: number
+  isCritical: boolean
+  weaponType?: string
+}

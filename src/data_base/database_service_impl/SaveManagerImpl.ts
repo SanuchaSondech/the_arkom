@@ -1,0 +1,125 @@
+import type {
+  ISaveManager,
+  PermanentSaveData,
+  ActiveRunSnapshot,
+  SettingsData,
+} from '../database_services/ISaveManager'
+
+const DEFAULT_PERMANENT_SAVE: PermanentSaveData = {
+  gold: 0,
+  unlockedCharacters: [1],
+  unlockedClasses: [1],
+  unlockedMaps: [1],
+  settings: {
+    sfxVolume: 1.0,
+    bgmVolume: 1.0,
+  },
+}
+
+export class SaveManagerImpl implements ISaveManager {
+  private PERMANENT_KEY = 'ARKOM_PERMANENT_SAVE'
+  private CURRENT_RUN_KEY = 'ARKOM_CURRENT_RUN'
+
+  private cacheData: PermanentSaveData | null = null
+  private currentRunSnapshotGetter: (() => ActiveRunSnapshot | null) | null = null
+
+  public initAutoSaveListener(snapshotProvider?: () => ActiveRunSnapshot | null): void {
+    if (snapshotProvider) {
+      this.currentRunSnapshotGetter = snapshotProvider
+    }
+
+    window.addEventListener('pause', () => {
+      console.log('📱 [SaveManagerImpl] App paused — Triggering auto-save...')
+      this.autoSaveCurrentRun()
+    })
+
+    window.addEventListener('beforeunload', () => {
+      this.autoSaveCurrentRun()
+    })
+  }
+
+  public load(): PermanentSaveData {
+    if (this.cacheData) return this.cacheData
+
+    try {
+      const raw = localStorage.getItem(this.PERMANENT_KEY)
+      const data: PermanentSaveData = raw
+        ? { ...DEFAULT_PERMANENT_SAVE, ...JSON.parse(raw) }
+        : { ...DEFAULT_PERMANENT_SAVE }
+
+      this.cacheData = data
+      if (!raw) {
+        localStorage.setItem(this.PERMANENT_KEY, JSON.stringify(data))
+      }
+      return data
+    } catch (error) {
+      console.error('❌ [SaveManagerImpl] Load failed, falling back to default:', error)
+      const fallback = { ...DEFAULT_PERMANENT_SAVE }
+      this.cacheData = fallback
+      return fallback
+    }
+  }
+
+  public savePermanent(data: PermanentSaveData): void {
+    try {
+      this.cacheData = data
+      localStorage.setItem(this.PERMANENT_KEY, JSON.stringify(data))
+    } catch (error) {
+      console.error('❌ [SaveManagerImpl] Save permanent failed:', error)
+    }
+  }
+
+  public updateSettings(settings: Partial<SettingsData>): void {
+    const current = this.load()
+    current.settings = { ...current.settings, ...settings }
+    this.savePermanent(current)
+  }
+
+  public addGold(amount: number): void {
+    const current = this.load()
+    current.gold += amount
+    this.savePermanent(current)
+  }
+
+  public saveCurrentRun(snapshot: ActiveRunSnapshot): void {
+    try {
+      localStorage.setItem(this.CURRENT_RUN_KEY, JSON.stringify(snapshot))
+    } catch (error) {
+      console.error('❌ [SaveManagerImpl] Save active run failed:', error)
+    }
+  }
+
+  public getCurrentRun(): ActiveRunSnapshot | null {
+    try {
+      const raw = localStorage.getItem(this.CURRENT_RUN_KEY)
+      if (!raw) return null
+      return JSON.parse(raw)
+    } catch (error) {
+      console.error('❌ [SaveManagerImpl] Get active run failed:', error)
+      return null
+    }
+  }
+
+  public clearCurrentRun(): void {
+    try {
+      localStorage.removeItem(this.CURRENT_RUN_KEY)
+    } catch (error) {
+      console.error('❌ [SaveManagerImpl] Clear active run failed:', error)
+    }
+  }
+
+  public hasActiveRun(): boolean {
+    return this.getCurrentRun() !== null
+  }
+
+  private autoSaveCurrentRun(): void {
+    if (this.currentRunSnapshotGetter) {
+      const snapshot = this.currentRunSnapshotGetter()
+      if (snapshot) {
+        this.saveCurrentRun(snapshot)
+      }
+    }
+  }
+}
+
+export const SaveManager = new SaveManagerImpl()

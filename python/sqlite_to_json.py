@@ -43,6 +43,8 @@ TABLE_MAPPINGS = [
     ("enemy",                  "enemy/enemies.json"),
     ("wave",                   "enemy/waves.json"),
     ("wave_enemy",             "enemy/wave_enemies.json"),
+    # Map
+    ("map",                    "map/maps.json"),
 ]
 # ──────────────────────────────────────────────────────────────────────────────
 
