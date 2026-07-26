@@ -21,6 +21,9 @@ export class SaveServiceImpl implements ISaveService {
     } else if (newPhase === GamePhase.GAME_OVER || newPhase === GamePhase.VICTORY) {
       this.clearCheckpoint()
       GameSessionManager.endSession()
+    } else if (newPhase === GamePhase.MAIN_MENU) {
+      // ออกจากรอบชั่วคราวโดยเก็บ Checkpoint เดิมไว้สำหรับ Continue
+      GameSessionManager.endSession()
     }
   }
 

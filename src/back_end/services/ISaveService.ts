@@ -12,7 +12,7 @@ export interface ISaveService {
   saveCheckpoint(): boolean
 
   /**
-   * Input: newPhase - เฟสใหม่ของเกม (เช่น PAUSED_CHEST, PAUSED_LEVEL_UP, VICTORY, GAME_OVER)
+   * Input: newPhase - เฟสใหม่ของเกม (เช่น PAUSED_CHEST, PAUSED_LEVEL_UP, VICTORY, GAME_OVER, MAIN_MENU)
    * Process: เปลี่ยนเฟสใน GameSessionManager หากเป็นเฟสสำคัญ (เช่น ฆ่าบอสตาย/ผ่าน Wave) จะสั่ง saveCheckpoint() ให้อัตโนมัติ หากเป็น GAME_OVER/VICTORY จะเคลียร์เซฟ
    * Output: void
    */

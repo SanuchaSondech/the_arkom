@@ -1,3 +1,5 @@
+import type { GamePhase } from './session'
+
 /**
  * 🔊 SettingsData — โครงสร้างข้อมูลการตั้งค่าเกม
  * 
@@ -24,13 +26,39 @@ export interface PermanentSaveData {
 }
 
 /**
+ * ⏱️ SkillCooldownSnapshot — คูลดาวน์ที่เหลืออยู่ของสกิลหนึ่งรายการ
+ *
+ * เก็บเฉพาะ Runtime State ที่จำเป็นต่อการเล่นต่อ ส่วนค่าคูลดาวน์เต็ม
+ * และการลดคูลดาวน์จาก Stat ให้ Back-End คำนวณจาก Master Data
+ */
+export interface SkillCooldownSnapshot {
+  skillId: number
+  remainingMs: number
+}
+
+/**
+ * 🌀 ActiveStatusEffectSnapshot — สถานะที่กำลังมีผลกับผู้เล่น
+ *
+ * effectId อ้างอิง Master Data ส่วนค่าที่คำนวณแล้วไม่บันทึกซ้ำ
+ * sourceId เป็น optional เพราะบางสถานะอาจไม่ได้เกิดจาก Entity ที่ต้องติดตาม
+ */
+export interface ActiveStatusEffectSnapshot {
+  effectId: number
+  remainingMs: number
+  stacks: number
+  sourceId?: number
+}
+
+/**
  * 📸 ActiveRunSnapshot — ข้อมูลเซฟชั่วคราวขณะเล่นในด่าน
  * 
- * ความหมาย: ภาพรวมสถานะเกมขณะเล่นค้างอยู่ (ตำแหน่ง X/Y, HP, Wave, XP, ไอเทมที่ถือ)
+ * ความหมาย: Runtime State ดิบที่จำเป็นต่อการเล่นต่อ
+ * ไม่เก็บ Stat ที่คำนวณแล้ว เช่น maxHp, attack หรือ cooldown เต็ม
  * การนำไปใช้: SaveManager ใช้ออโต้เซฟเมื่อพับจอ/ปิดแอป และใช้ดึงข้อมูลกลับมาเล่นต่อเมื่อผู้เล่นกด Continue
  */
 export interface ActiveRunSnapshot {
   timestamp: number
+  phase: GamePhase
   mapId: number
   characterId: number
   currentWave: number
@@ -41,4 +69,6 @@ export interface ActiveRunSnapshot {
   playerY: number
   equippedSkillIds: number[]
   inventoryItemIds: number[]
+  skillCooldowns: SkillCooldownSnapshot[]
+  activeStatusEffects: ActiveStatusEffectSnapshot[]
 }

@@ -1,4 +1,6 @@
-import { MasterDataManager, GameSessionManager, SaveManager } from '../../../data_base/database_services'
+import { SaveService } from '../../../back_end/services'
+import { MasterDataManager, GameSessionManager } from '../../../data_base/database_services'
+import { GamePhase } from '../../../types'
 import { HUD } from '../../ui/hud/HUD'
 import { UIButton } from '../../ui/components/UIButton'
 
@@ -65,10 +67,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   private handlePause(): void {
-    const snapshot = GameSessionManager.getSnapshot()
-    if (snapshot) {
-      SaveManager.saveCurrentRun(snapshot)
-    }
+    SaveService.saveCheckpoint()
 
     this.scene.pause()
 
@@ -108,7 +107,7 @@ export class GameScene extends Phaser.Scene {
       text: '🚪 บันทึกและออก',
       backgroundColor: 0xc0392b,
       onClick: () => {
-        GameSessionManager.endSession()
+        SaveService.changePhaseAndSave(GamePhase.MAIN_MENU)
         this.scene.stop()
         this.scene.start('MainMenuScene')
       },

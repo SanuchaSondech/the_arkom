@@ -1,13 +1,24 @@
-import type { ActiveRunSnapshot, InitialSessionConfig, GamePhase } from '../../types'
+import type {
+  ActiveRunSnapshot,
+  ActiveStatusEffectSnapshot,
+  InitialSessionConfig,
+  GamePhase,
+  SkillCooldownSnapshot,
+} from '../../types'
 
-export type { InitialSessionConfig, GamePhase }
+export type {
+  ActiveStatusEffectSnapshot,
+  InitialSessionConfig,
+  GamePhase,
+  SkillCooldownSnapshot,
+}
 
 /**
  * 🎮 IGameSessionManager — Interface สำหรับถือ Pure Runtime State (Spring Boot Style Contract)
  */
 export interface IGameSessionManager {
   /**
-   * Input: config - ค่าเริ่มต้นของการเล่นรอบใหม่ (characterId, classId, mapId, initialHp)
+   * Input: config - ค่าเริ่มต้นของการเล่นรอบใหม่ (characterId, mapId, initialHp)
    * Process: ตั้งค่าเริ่มต้นทั้งหมดใน Session ใหม่ (wave=1, level=1, xp=0, active=true, phase=RUNNING)
    * Output: void
    */
@@ -29,7 +40,8 @@ export interface IGameSessionManager {
 
   /**
    * Input: ไม่มี
-   * Process: สั่งจบ Session ปรับสถานะ active เป็น false
+   * Process: สั่งจบ Session ปรับสถานะ active เป็น false โดยไม่เปลี่ยน GamePhase
+   *          เหตุผลของการจบ Session ต้องถูกกำหนดและอนุมัติโดย Back-End ก่อน
    * Output: void
    */
   endSession(): void
@@ -119,9 +131,35 @@ export interface IGameSessionManager {
   getEquippedSkillIds(): number[]
 
   /**
+   * Input: skillIds - รายชื่อ ID สกิลที่ผู้เล่นติดตั้ง
+   * Process: แทนที่รายการสกิลใน Runtime State โดยไม่คำนวณ Stat
+   * Output: void
+   */
+  setEquippedSkillIds(skillIds: number[]): void
+
+  /**
    * Input: ไม่มี
    * Process: ดึงรายชื่อ ID ไอเทมทั้งหมดที่ผู้เล่นถืออยู่
    * Output: number[] (Array ของ Item ID)
    */
   getInventoryItemIds(): number[]
+
+  /**
+   * Input: itemIds - รายชื่อ ID ไอเทมที่ผู้เล่นถืออยู่
+   * Process: แทนที่รายการไอเทมใน Runtime State โดยไม่คำนวณ Stat
+   * Output: void
+   */
+  setInventoryItemIds(itemIds: number[]): void
+
+  /**
+   * ดึง/แทนที่คูลดาวน์ที่เหลืออยู่ของสกิลใน Runtime State
+   */
+  getSkillCooldowns(): SkillCooldownSnapshot[]
+  setSkillCooldowns(cooldowns: SkillCooldownSnapshot[]): void
+
+  /**
+   * ดึง/แทนที่สถานะที่กำลังมีผลกับผู้เล่นใน Runtime State
+   */
+  getActiveStatusEffects(): ActiveStatusEffectSnapshot[]
+  setActiveStatusEffects(effects: ActiveStatusEffectSnapshot[]): void
 }

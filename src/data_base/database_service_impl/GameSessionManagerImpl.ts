@@ -1,4 +1,9 @@
-import type { IGameSessionManager, InitialSessionConfig } from '../database_services/IGameSessionManager'
+import type {
+  ActiveStatusEffectSnapshot,
+  IGameSessionManager,
+  InitialSessionConfig,
+  SkillCooldownSnapshot,
+} from '../database_services/IGameSessionManager'
 import type { ActiveRunSnapshot } from '../database_services/ISaveManager'
 import { GamePhase } from '../../types'
 
@@ -16,9 +21,11 @@ export class GameSessionManagerImpl implements IGameSessionManager {
 
   private equippedSkillIds: number[] = []
   private inventoryItemIds: number[] = []
+  private skillCooldowns: SkillCooldownSnapshot[] = []
+  private activeStatusEffects: ActiveStatusEffectSnapshot[] = []
 
   private active: boolean = false
-  private phase: GamePhase = GamePhase.RUNNING
+  private phase: GamePhase = GamePhase.MAIN_MENU
 
   public startNewSession(config: InitialSessionConfig): void {
     this.selectedCharacterId = config.characterId
@@ -34,6 +41,8 @@ export class GameSessionManagerImpl implements IGameSessionManager {
 
     this.equippedSkillIds = []
     this.inventoryItemIds = []
+    this.skillCooldowns = []
+    this.activeStatusEffects = []
 
     this.active = true
     this.phase = GamePhase.RUNNING
@@ -51,9 +60,11 @@ export class GameSessionManagerImpl implements IGameSessionManager {
     this.playerY = snapshot.playerY
     this.equippedSkillIds = [...snapshot.equippedSkillIds]
     this.inventoryItemIds = [...snapshot.inventoryItemIds]
+    this.skillCooldowns = (snapshot.skillCooldowns ?? []).map((cooldown) => ({ ...cooldown }))
+    this.activeStatusEffects = (snapshot.activeStatusEffects ?? []).map((effect) => ({ ...effect }))
 
     this.active = true
-    this.phase = GamePhase.RUNNING
+    this.phase = snapshot.phase ?? GamePhase.RUNNING
     console.log(`🔄 [GameSessionManagerImpl] Restored session (Wave ${snapshot.currentWave})`)
   }
 
@@ -62,6 +73,7 @@ export class GameSessionManagerImpl implements IGameSessionManager {
 
     return {
       timestamp: Date.now(),
+      phase: this.phase,
       mapId: this.selectedMapId,
       characterId: this.selectedCharacterId,
       currentWave: this.currentWave,
@@ -72,12 +84,13 @@ export class GameSessionManagerImpl implements IGameSessionManager {
       playerY: this.playerY,
       equippedSkillIds: [...this.equippedSkillIds],
       inventoryItemIds: [...this.inventoryItemIds],
+      skillCooldowns: this.skillCooldowns.map((cooldown) => ({ ...cooldown })),
+      activeStatusEffects: this.activeStatusEffects.map((effect) => ({ ...effect })),
     }
   }
 
   public endSession(): void {
     this.active = false
-    this.phase = GamePhase.GAME_OVER
     console.log('🏁 [GameSessionManagerImpl] Session ended.')
   }
 
@@ -93,8 +106,22 @@ export class GameSessionManagerImpl implements IGameSessionManager {
   public setPlayerHp(hp: number): void { this.playerHp = hp }
   public setPlayerPosition(x: number, y: number): void { this.playerX = x; this.playerY = y }
   public getPlayerPosition(): { x: number; y: number } { return { x: this.playerX, y: this.playerY } }
-  public getEquippedSkillIds(): number[] { return this.equippedSkillIds }
-  public getInventoryItemIds(): number[] { return this.inventoryItemIds }
+  public getEquippedSkillIds(): number[] { return [...this.equippedSkillIds] }
+  public setEquippedSkillIds(skillIds: number[]): void { this.equippedSkillIds = [...skillIds] }
+  public getInventoryItemIds(): number[] { return [...this.inventoryItemIds] }
+  public setInventoryItemIds(itemIds: number[]): void { this.inventoryItemIds = [...itemIds] }
+  public getSkillCooldowns(): SkillCooldownSnapshot[] {
+    return this.skillCooldowns.map((cooldown) => ({ ...cooldown }))
+  }
+  public setSkillCooldowns(cooldowns: SkillCooldownSnapshot[]): void {
+    this.skillCooldowns = cooldowns.map((cooldown) => ({ ...cooldown }))
+  }
+  public getActiveStatusEffects(): ActiveStatusEffectSnapshot[] {
+    return this.activeStatusEffects.map((effect) => ({ ...effect }))
+  }
+  public setActiveStatusEffects(effects: ActiveStatusEffectSnapshot[]): void {
+    this.activeStatusEffects = effects.map((effect) => ({ ...effect }))
+  }
 }
 
 export const GameSessionManager = new GameSessionManagerImpl()
