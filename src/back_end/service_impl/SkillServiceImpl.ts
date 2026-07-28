@@ -28,6 +28,11 @@ export class SkillServiceImpl implements ISkillService {
     return {
       ...skill,
       level,
+      speed: bullet ? bullet.base_speed : 0,
+      shape: bullet ? bullet.shape : 'circle',
+      pierce: bullet ? bullet.pierce : 0,
+      bounce: bullet ? bullet.bounce : 0,
+      bulletImagePath: bullet ? bullet.image_path : undefined,
       bullet,
       types,
       damageScales,
