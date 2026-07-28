@@ -19,11 +19,14 @@ import type {
   ItemCategoryMappingMasterData,
   ItemEffectMasterData,
   WaveMasterData,
+  WaveEnemyMasterData,
   DetailedSkillDTO,
   DetailedItemDTO,
   DetailedCharacterDTO,
   DetailedEnemyDTO,
   DetailedMapDTO,
+  DetailedWaveDTO,
+  WaveEnemyDetail,
   DamageScaleDetail,
   SkillEffectScaleDetail,
   ItemEffectDetail,
@@ -50,11 +53,14 @@ export type {
   ItemCategoryMappingMasterData,
   ItemEffectMasterData,
   WaveMasterData,
+  WaveEnemyMasterData,
   DetailedSkillDTO,
   DetailedItemDTO,
   DetailedCharacterDTO,
   DetailedEnemyDTO,
   DetailedMapDTO,
+  DetailedWaveDTO,
+  WaveEnemyDetail,
   DamageScaleDetail,
   SkillEffectScaleDetail,
   ItemEffectDetail,
@@ -145,104 +151,69 @@ export interface IMasterDataManager {
    */
   getAllMapDetails(): DetailedMapDTO[]
 
+  /**
+   * Input: waveId - หมายเลข ID ของ Wave
+   * Process: ประกอบข้อมูล Wave ตัวคูณสเกลความยาก และรายการผีที่จะสปอนพร้อม spawn_rate เป็น DTO ฉบับเต็ม
+   * Output: DetailedWaveDTO | undefined
+   */
+  getWaveDetail(waveId: number): DetailedWaveDTO | undefined
+
+  /**
+   * Input: ไม่มี
+   * Process: ดึง Wave ทั้งหมดมาประกอบข้อมูลรายการผีที่จะสปอนพร้อม spawn_rate
+   * Output: DetailedWaveDTO[]
+   */
+  getAllWaveDetails(): DetailedWaveDTO[]
+
   // ==========================================
   // 📊 LIST ALL ARRAY FUNCTIONS (รายการทั้งหมด)
   // ==========================================
 
-  /**
-   * Input: ไม่มี
-   * Process: แปลงข้อมูลคลาสทั้งหมดใน Map เป็น Array
-   * Output: ClassMasterData[]
-   */
+  /** Input: ไม่มี | Process: แปลงข้อมูลคลาสทั้งหมดใน Map เป็น Array | Output: ClassMasterData[] */
   getAllClasses(): ClassMasterData[]
 
-  /**
-   * Input: ไม่มี
-   * Process: แปลงข้อมูลตัวละครทั้งหมดใน Map เป็น Array
-   * Output: CharacterMasterData[]
-   */
+  /** Input: ไม่มี | Process: แปลงข้อมูลตัวละครทั้งหมดใน Map เป็น Array | Output: CharacterMasterData[] */
   getAllCharacters(): CharacterMasterData[]
 
-  /**
-   * Input: ไม่มี
-   * Process: แปลงข้อมูลสกิลทั้งหมดใน Map เป็น Array
-   * Output: SkillMasterData[]
-   */
+  /** Input: ไม่มี | Process: แปลงข้อมูลสกิลทั้งหมดใน Map เป็น Array | Output: SkillMasterData[] */
   getAllSkills(): SkillMasterData[]
 
-  /**
-   * Input: ไม่มี
-   * Process: แปลงข้อมูลผีทั้งหมดใน Map เป็น Array
-   * Output: EnemyMasterData[]
-   */
+  /** Input: ไม่มี | Process: แปลงข้อมูลผีทั้งหมดใน Map เป็น Array | Output: EnemyMasterData[] */
   getAllEnemies(): EnemyMasterData[]
 
-  /**
-   * Input: ไม่มี
-   * Process: แปลงข้อมูลไอเทมทั้งหมดใน Map เป็น Array
-   * Output: ItemMasterData[]
-   */
+  /** Input: ไม่มี | Process: แปลงข้อมูลไอเทมทั้งหมดใน Map เป็น Array | Output: ItemMasterData[] */
   getAllItems(): ItemMasterData[]
 
-  /**
-   * Input: ไม่มี
-   * Process: แปลงข้อมูลแผนที่ทั้งหมดใน Map เป็น Array
-   * Output: MapMasterData[]
-   */
+  /** Input: ไม่มี | Process: แปลงข้อมูลแผนที่ทั้งหมดใน Map เป็น Array | Output: MapMasterData[] */
   getAllMaps(): MapMasterData[]
 
-  /**
-   * Input: ไม่มี
-   * Process: แปลงข้อมูลระดับความหายากทั้งหมดใน Map เป็น Array
-   * Output: RarityMasterData[]
-   */
+  /** Input: ไม่มี | Process: แปลงข้อมูลระดับความหายากทั้งหมดใน Map เป็น Array | Output: RarityMasterData[] */
   getAllRarities(): RarityMasterData[]
 
-  /**
-   * Input: ไม่มี
-   * Process: แปลงข้อมูล Wave ทั้งหมดใน Map เป็น Array
-   * Output: WaveMasterData[]
-   */
+  /** Input: ไม่มี | Process: แปลงข้อมูล Wave ทั้งหมดใน Map เป็น Array | Output: WaveMasterData[] */
   getAllWaves(): WaveMasterData[]
 
   // ==========================================
   // 🔗 MAPPING & JUNCTION FUNCTIONS (คิวรี่ตารางเชื่อม)
   // ==========================================
 
-  /**
-   * Input: skillId - หมายเลข ID ของสกิล
-   * Process: ค้นหาความสัมพันธ์ประเภทสกิลตาม skillId
-   * Output: SkillTypeMappingMasterData[]
-   */
+  /** Input: skillId - หมายเลข ID สกิล | Process: ค้นหาความสัมพันธ์ประเภทสกิลตาม skillId | Output: SkillTypeMappingMasterData[] */
   getSkillTypeMappingsBySkillId(skillId: number): SkillTypeMappingMasterData[]
 
-  /**
-   * Input: skillId - หมายเลข ID ของสกิล, level - เลเวลของสกิล (optional)
-   * Process: ค้นหาสูตรคูณความแรงสกิลตาม skillId และเลเวล
-   * Output: DamageScaleMasterData[]
-   */
+  /** Input: skillId - หมายเลข ID สกิล, level - เลเวลสกิล (optional) | Process: ค้นหาสูตรคูณความแรงสกิลตาม skillId และเลเวล | Output: DamageScaleMasterData[] */
   getDamageScalesBySkillId(skillId: number, level?: number): DamageScaleMasterData[]
 
-  /**
-   * Input: effectId - หมายเลข ID ของเอฟเฟกต์, level - เลเวลของสกิล (optional)
-   * Process: ค้นหาสเกลเอฟเฟกต์สกิลตาม skillEffectId และเลเวล
-   * Output: SkillEffectScaleMasterData[]
-   */
+  /** Input: effectId - หมายเลข ID เอฟเฟกต์, level - เลเวลสกิล (optional) | Process: ค้นหาสเกลเอฟเฟกต์สกิลตาม skillEffectId และเลเวล | Output: SkillEffectScaleMasterData[] */
   getSkillEffectScalesByEffectId(effectId: number, level?: number): SkillEffectScaleMasterData[]
 
-  /**
-   * Input: itemId - หมายเลข ID ของไอเทม
-   * Process: ค้นหาหมวดหมู่ของไอเทมตาม itemId
-   * Output: ItemCategoryMappingMasterData[]
-   */
+  /** Input: itemId - หมายเลข ID ไอเทม | Process: ค้นหาหมวดหมู่ของไอเทมตาม itemId | Output: ItemCategoryMappingMasterData[] */
   getItemCategoryMappingsByItemId(itemId: number): ItemCategoryMappingMasterData[]
 
-  /**
-   * Input: itemId - หมายเลข ID ของไอเทม
-   * Process: ค้นหาบัฟ/เอฟเฟกต์ของไอเทมตาม itemId
-   * Output: ItemEffectMasterData[]
-   */
+  /** Input: itemId - หมายเลข ID ไอเทม | Process: ค้นหาบัฟ/เอฟเฟกต์ของไอเทมตาม itemId | Output: ItemEffectMasterData[] */
   getItemEffectsByItemId(itemId: number): ItemEffectMasterData[]
+
+  /** Input: waveId - หมายเลข ID Wave | Process: ค้นหารายการผีที่จะเกิดใน Wave ตาม waveId | Output: WaveEnemyMasterData[] */
+  getWaveEnemiesByWaveId(waveId: number): WaveEnemyMasterData[]
 
   // ==========================================
   // 🔍 LOW-LEVEL PRIMITIVE GETTERS (ดึงออบเจกต์ดิบรายตัว อยู่ล่างสุด)

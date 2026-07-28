@@ -20,11 +20,14 @@ import type {
   ItemCategoryMappingMasterData,
   ItemEffectMasterData,
   WaveMasterData,
+  WaveEnemyMasterData,
   DetailedSkillDTO,
   DetailedItemDTO,
   DetailedCharacterDTO,
   DetailedEnemyDTO,
   DetailedMapDTO,
+  DetailedWaveDTO,
+  WaveEnemyDetail,
   DamageScaleDetail,
   SkillEffectScaleDetail,
   ItemEffectDetail,
@@ -53,6 +56,7 @@ export class MasterDataManagerImpl implements IMasterDataManager {
   private skillEffectScales: SkillEffectScaleMasterData[] = []
   private itemCategoryMappings: ItemCategoryMappingMasterData[] = []
   private itemEffects: ItemEffectMasterData[] = []
+  private waveEnemies: WaveEnemyMasterData[] = []
 
   private initialized = false
 
@@ -81,6 +85,7 @@ export class MasterDataManagerImpl implements IMasterDataManager {
     this.skillEffectScales = scene.cache.json.get('skill_effect_scales') || []
     this.itemCategoryMappings = scene.cache.json.get('item_category_mappings') || []
     this.itemEffects = scene.cache.json.get('item_effects') || []
+    this.waveEnemies = scene.cache.json.get('wave_enemies') || []
 
     this.initialized = true
     console.log('✅ [MasterDataManagerImpl] Initialized all master data and mappings in data_base layer.')
@@ -247,6 +252,32 @@ export class MasterDataManagerImpl implements IMasterDataManager {
       .filter((d): d is DetailedMapDTO => d !== undefined)
   }
 
+  public getWaveDetail(waveId: number): DetailedWaveDTO | undefined {
+    const wave = this.getWave(waveId)
+    if (!wave) return undefined
+
+    const rawWaveEnemies = this.getWaveEnemiesByWaveId(waveId)
+    const enemies: WaveEnemyDetail[] = rawWaveEnemies.map((we) => {
+      const enemy = this.getEnemyDetail(we.enemy_id)
+      return {
+        ...we,
+        enemy,
+      }
+    })
+
+    return {
+      ...wave,
+      enemies,
+    }
+  }
+
+  public getAllWaveDetails(): DetailedWaveDTO[] {
+    const waves = this.getAllWaves()
+    return waves
+      .map((w) => this.getWaveDetail(w.id))
+      .filter((d): d is DetailedWaveDTO => d !== undefined)
+  }
+
   // ==========================================
   // 📊 LIST ALL ARRAY FUNCTIONS (รายการทั้งหมด)
   // ==========================================
@@ -282,6 +313,10 @@ export class MasterDataManagerImpl implements IMasterDataManager {
 
   public getItemEffectsByItemId(itemId: number): ItemEffectMasterData[] {
     return this.itemEffects.filter((e) => e.item_id === itemId)
+  }
+
+  public getWaveEnemiesByWaveId(waveId: number): WaveEnemyMasterData[] {
+    return this.waveEnemies.filter((we) => we.wave_id === waveId)
   }
 
   // ==========================================

@@ -246,3 +246,14 @@ export interface WaveMasterData {
   hp_multiplier: number
   attack_multiplier: number
 }
+
+/**
+ * 🌊 WaveEnemyMasterData — ความสัมพันธ์ Wave ↔ ศัตรู (อัตราการสปอนมอนสเตอร์)
+ */
+export interface WaveEnemyMasterData {
+  id: number
+  wave_id: number
+  enemy_id: number
+  spawn_rate: number
+  max_on_screen?: number
+}
