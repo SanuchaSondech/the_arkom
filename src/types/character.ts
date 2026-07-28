@@ -9,7 +9,6 @@ import type { CharacterMasterData, ClassMasterData } from './masterData'
  * - Front-End (`HUD.ts`, `GameScene.ts`) ใช้อ่านไปแสดงผลหลอดเลือด และสเตตัสบนหน้าจอ
  */
 export interface CharacterStats {
-  hp: number
   maxHp: number
   defense: number
   recovery: number

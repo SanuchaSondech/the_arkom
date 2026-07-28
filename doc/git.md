@@ -45,7 +45,7 @@ git merge origin/main
 
 - `main` : โค้ดหลักที่ผ่านการสอบแล้ว ห้ามเขียนตรงนี้โดยไม่จำเป็น
 - `plan/soda` : สายงาน Master Data & Database & Core Architecture (คุณ)
-- `feature/logic-[name]` : สายงาน Game Logic & Systems (เพื่อน)
+- `feature/logic-Tonkla` : สายงาน Game Logic & Systems (เพื่อน)
 - `feature/art-[name]` : สายงาน 2D Vector & Assets (น้อง)
 
 ```powershell

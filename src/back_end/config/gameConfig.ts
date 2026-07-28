@@ -1,0 +1,136 @@
+/**
+ * gameConfig — ปรับสมดุลของเกมทั้งหมด
+ *
+ * กฎเหล็ก: ห้ามฮาร์ดโค้ดตัวเลขสมดุลลงใน `formulas/`, `helpers/` หรือ `services/`
+ * ถ้าจะปรับความยากง่ายของเกม ต้องแก้ได้จบในไฟล์นี้ไฟล์เดียว
+ */
+
+// ==========================================
+// COMBAT — การคำนวณความเสียหาย
+// ==========================================
+
+export const COMBAT_CONFIG = {
+  /** เพดานการลดความเสียหายจาก defense (%) — ต่อให้ defense สูงแค่ไหนก็ไม่เกินนี้ */
+  DEFENSE_MAX_MITIGATION: 90,
+  /** ค่าคงที่ควบคุมความชันของเส้นโค้ง defense ยิ่งน้อยยิ่งอิ่มตัวเร็ว */
+  DEFENSE_SOFTCAP: 24.7,
+  /** ความเสียหายขั้นต่ำที่โจมตีติดเสมอ (กันเคสตีไม่เข้าเลย) */
+  MIN_DAMAGE: 1,
+} as const
+
+// ==========================================
+// XP & LEVEL — เส้นโค้งเลเวลผู้เล่น
+// ==========================================
+
+export const XP_CONFIG = {
+  /**
+   * ตัวคูณเส้นโค้ง XP สะสม: totalXp(level) = FACTOR × level × (level - 1)
+   * ผลพลอยได้คือ XP ที่ต้องใช้เลื่อนขั้นถัดไป = FACTOR × 2 × level
+   */
+  CURVE_FACTOR: 5,
+  /** เลเวลต่ำสุดของผู้เล่น */
+  MIN_LEVEL: 1,
+} as const
+
+// ==========================================
+// WAVE — ระบบ wave ศัตรูและบอส
+// ==========================================
+
+export const WAVE_CONFIG = {
+  /** ความยาว wave แรก (วินาที) = 1 นาที */
+  FIRST_WAVE_DURATION_SEC: 60,
+  /** ความยาว wave สูงสุด (วินาที) = 4 นาที */
+  MAX_WAVE_DURATION_SEC: 240,
+  /** ไต่จาก FIRST ถึง MAX ภายในกี่ wave (wave ที่เกินนี้ใช้ MAX ตลอด) */
+  DURATION_RAMP_WAVES: 10,
+
+  /** โอกาสเกิดหัวหน้า (elite) ต่อวินาที ระหว่างที่ wave กำลังดำเนินอยู่ */
+  ELITE_SPAWN_CHANCE_PER_SEC: 0.02,
+  /** เว้นระยะขั้นต่ำระหว่างหัวหน้าสองตัว (วินาที) */
+  ELITE_MIN_INTERVAL_SEC: 30,
+  /** โอกาสที่หัวหน้าจะดรอปไอเทมเมื่อถูกฆ่า */
+  ELITE_DROP_CHANCE: 0.5,
+
+  /** ตัวคูณ HP/ATK ที่ใช้เมื่อ master data ของ wave ยังไม่มี */
+  FALLBACK_HP_MULTIPLIER: 1.0,
+  FALLBACK_ATTACK_MULTIPLIER: 1.0,
+  /** เพดานศัตรูบนจอเมื่อ wave_enemy ไม่ได้ระบุ max_on_screen */
+  DEFAULT_MAX_ON_SCREEN: 200,
+} as const
+
+// ==========================================
+// SKILL — เลเวลสกิลและการสุ่มการ์ดตอนเลเวลอัป
+// ==========================================
+
+export const SKILL_CONFIG = {
+  /** เลเวลสูงสุดของสกิล (ตาม requirement.md) */
+  MAX_LEVEL: 6,
+  /** เลเวลที่สกิลแตกออกเป็นสายย่อย */
+  BRANCH_LEVEL: 5,
+  /** จำนวนการ์ดที่ยื่นให้ผู้เล่นเลือกตอนเลเวลอัป */
+  CARD_CHOICES: 5,
+
+  /** น้ำหนักตั้งต้นของทุกสกิล (เท่ากันหมด) */
+  BASE_WEIGHT: 100,
+  /** ตัวคูณน้ำหนักของสกิลที่ถืออยู่แล้วและยังไม่ตัน */
+  OWNED_UPGRADE_MULTIPLIER: 2.0,
+  /** ตัวคูณน้ำหนักต่อ 1 category ที่ตรงกับสกิลที่ถืออยู่ */
+  SAME_CATEGORY_MULTIPLIER: 1.4,
+  /** จำกัดจำนวนครั้งที่โบนัส category ทบกันได้ */
+  MAX_CATEGORY_STACK: 3,
+} as const
+
+// ==========================================
+// ITEM & CHEST — หีบสมบัติและอัตราดรอป
+// ==========================================
+
+/** ประเภทหีบทั้ง 3 แบบตาม requirement.md */
+export enum ChestType {
+  /** หีบธรรมดา — ดรอประหว่างเล่น */
+  NORMAL = 'NORMAL',
+  /** หีบหัวหน้า — ได้จากการฆ่า elite */
+  ELITE = 'ELITE',
+  /** หีบบอส — ได้เมื่อจบ wave */
+  BOSS = 'BOSS',
+}
+
+/** ลำดับความหายากจากหาง่ายสุดไปหายากสุด (ตรงกับ note ใน database.dbml) */
+export const RARITY_ORDER = ['F', 'E', 'D', 'C', 'B', 'A', 'S'] as const
+
+export type RarityName = (typeof RARITY_ORDER)[number]
+
+export interface ChestRule {
+  /** จำนวนตัวเลือกที่ยื่นให้ผู้เล่น */
+  optionCount: number
+  /** ช่วงความหายากที่หีบนี้สุ่มได้ */
+  minRarity: RarityName
+  maxRarity: RarityName
+}
+
+export const CHEST_CONFIG: Record<ChestType, ChestRule> = {
+  [ChestType.NORMAL]: { optionCount: 5, minRarity: 'F', maxRarity: 'C' },
+  [ChestType.ELITE]: { optionCount: 5, minRarity: 'D', maxRarity: 'A' },
+  [ChestType.BOSS]: { optionCount: 3, minRarity: 'S', maxRarity: 'S' },
+}
+
+export const DROP_CONFIG = {
+  /**
+   * ค่าคงที่ควบคุมผลของ luck ต่อการดรอปของหายาก
+   * น้ำหนักปรับแล้ว = baseWeight ^ (SCALE / (SCALE + luck))
+   * ยิ่ง luck สูง เลขชี้กำลังยิ่งเข้าใกล้ 0 ทำให้ทุก rarity มีน้ำหนักใกล้เคียงกัน
+   */
+  LUCK_SCALE: 50,
+} as const
+
+// ==========================================
+// PLAYER — ค่าเริ่มต้นและเพดานสเตตัส
+// ==========================================
+
+export const PLAYER_CONFIG = {
+  /** คูลดาวน์ลดได้สูงสุดกี่ % (กันสกิลยิงถี่เกินไป) */
+  MAX_COOLDOWN_REDUCTION: 80,
+  /** ช่วงเวลาถี่สุดที่สกิลยิงได้ (วินาที) */
+  MIN_SKILL_INTERVAL_SEC: 0.05,
+  /** โอกาสคริติคอลสูงสุด (1.0 = 100%) */
+  MAX_CRITICAL_CHANCE: 1.0,
+} as const

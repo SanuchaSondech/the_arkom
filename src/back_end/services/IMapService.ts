@@ -1,25 +1,40 @@
 import type { MapMasterData } from '../../data_base/database_services'
 
+/** แผนที่พร้อมสถานะสิทธิ์เข้าเล่น */
 export interface MapSelectableDTO extends MapMasterData {
   isUnlocked: boolean
   canEnter: boolean
 }
 
 /**
- * 🗺️ IMapService — Interface สัญญาบริการจัดการแมพ/แผนที่ (Spring Boot Style Contract)
+ * IMapService — บริการจัดการแผนที่และขอบเขตฉาก
  */
 export interface IMapService {
   /**
    * Input: ไม่มี
-   * Process: อ่าน Master Data ของแผนที่ทั้งหมด และตรวจสอบสถานะการปลดล็อกจาก LocalStorage Save
-   * Output: MapSelectableDTO[] (รายการแผนที่พร้อมสถานะปลดล็อกและสิทธิ์เข้าเล่น)
+   * Process: รวมแผนที่ทั้งหมดกับสถานะปลดล็อกจากเซฟถาวร
+   * Output: MapSelectableDTO[]
    */
   getSelectableMaps(): MapSelectableDTO[]
 
   /**
-   * Input: mapId - หมายเลข ID ของแผนที่ที่ต้องการตรวจสอบ
-   * Process: ตรวจสอบว่า mapId นี้ถูกปลดล็อกใน Save Data ของผู้เล่นแล้วหรือไม่
-   * Output: boolean (true = เข้าเล่นได้, false = ยังไม่ปลดล็อก)
+   * Input: mapId - แผนที่ที่ต้องการตรวจ
+   * Process: ตรวจสิทธิ์เข้าเล่นจากเซฟถาวร
+   * Output: boolean
    */
   canEnterMap(mapId: number): boolean
+
+  /**
+   * Input: mapId - แผนที่
+   * Process: ดึงขนาดขอบเขตของแผนที่สำหรับตั้งค่า world bounds และกรอบกล้อง
+   * Output: { width, height } (คืนค่าเริ่มต้นถ้าหาแผนที่ไม่เจอ เพื่อให้ฉากยังเปิดได้)
+   */
+  getMapBounds(mapId: number): { width: number; height: number }
+
+  /**
+   * Input: x, y - พิกัดที่ต้องการ, mapId - แผนที่
+   * Process: บีบพิกัดให้อยู่ในขอบเขตแผนที่ ตาม requirement ที่ผู้เล่นออกนอกขอบไม่ได้
+   * Output: { x, y } ที่อยู่ในขอบเขตแน่นอน
+   */
+  clampToMap(x: number, y: number, mapId: number): { x: number; y: number }
 }

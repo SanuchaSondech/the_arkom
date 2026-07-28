@@ -1,15 +1,39 @@
-import { MapServiceImpl } from '../service_impl/MapServiceImpl'
-import { CharacterServiceImpl } from '../service_impl/CharacterServiceImpl'
-import { CombatServiceImpl } from '../service_impl/CombatServiceImpl'
-import { SaveServiceImpl } from '../service_impl/SaveServiceImpl'
+/**
+ * services — Facade ชั้นเดียวที่ front_end ได้รับอนุญาตให้เรียก
+ *
+ * กฎของชั้นนี้:
+ * 1. front_end ห้าม import helpers / formulas / domain ตรงๆ ต้องผ่าน service เท่านั้น
+ * 2. service ไม่เก็บ state เอง — อ่าน/เขียนผ่าน GameSessionManager และ SaveManager
+ * 3. ทุกเมธอดต้องคืนค่าที่ปลอดภัยเมื่อข้อมูลไม่ครบ (null / [] / false)
+ *
+ * CharacterService, MapService และ SaveService ถูกเรียกจาก front_end อยู่แล้ว
+ *    (CharSelectScene, MapSelectScene, GameScene) ห้ามเปลี่ยนชื่อหรือ signature
+ *    ของเมธอดที่ถูกใช้อยู่ ถ้าไม่ได้แก้ฝั่ง front_end พร้อมกัน
+ */
 
-export * from './IMapService'
 export * from './ICharacterService'
+export * from './IMapService'
 export * from './ICombatService'
 export * from './ISaveService'
+export * from './IWaveService'
+export * from './ISkillService'
+export * from './IItemService'
+export * from './IProgressionService'
 
-// 🌟 Spring Boot Singleton Services Ready for UI / Game Engine Use
-export const MapService = new MapServiceImpl()
+import { CharacterServiceImpl } from '../service_impl/CharacterServiceImpl'
+import { MapServiceImpl } from '../service_impl/MapServiceImpl'
+import { CombatServiceImpl } from '../service_impl/CombatServiceImpl'
+import { SaveServiceImpl } from '../service_impl/SaveServiceImpl'
+import { WaveServiceImpl } from '../service_impl/WaveServiceImpl'
+import { SkillServiceImpl } from '../service_impl/SkillServiceImpl'
+import { ItemServiceImpl } from '../service_impl/ItemServiceImpl'
+import { ProgressionServiceImpl } from '../service_impl/ProgressionServiceImpl'
+
 export const CharacterService = new CharacterServiceImpl()
+export const MapService = new MapServiceImpl()
 export const CombatService = new CombatServiceImpl()
 export const SaveService = new SaveServiceImpl()
+export const WaveService = new WaveServiceImpl()
+export const SkillService = new SkillServiceImpl()
+export const ItemService = new ItemServiceImpl()
+export const ProgressionService = new ProgressionServiceImpl()

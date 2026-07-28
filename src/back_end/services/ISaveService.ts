@@ -1,34 +1,44 @@
 import type { GamePhase } from '../../types'
 
 /**
- * 💾 ISaveService — Interface สัญญาบริการจัดการเซฟ Checkpoint ขณะเล่นในด่าน (Spring Boot Style Contract)
+ * ISaveService — บริการจัดการ Checkpoint ระหว่างเล่นและการเปลี่ยนเฟสเกม
  */
 export interface ISaveService {
   /**
    * Input: ไม่มี
-   * Process: ดึง Snapshot ปัจจุบันจาก GameSessionManager แล้วบันทึกลง LocalStorage เป็น Checkpoint
-   * Output: boolean (true = บันทึกสำเร็จ, false = ไม่มี Session รันอยู่)
+   * Process: ถ่าย Snapshot จาก GameSessionManager แล้วบันทึกลง LocalStorage
+   * Output: boolean (false = ไม่มี session รันอยู่)
    */
   saveCheckpoint(): boolean
 
   /**
-   * Input: newPhase - เฟสใหม่ของเกม (เช่น PAUSED_CHEST, PAUSED_LEVEL_UP, VICTORY, GAME_OVER, MAIN_MENU)
-   * Process: เปลี่ยนเฟสใน GameSessionManager หากเป็นเฟสสำคัญ (เช่น ฆ่าบอสตาย/ผ่าน Wave) จะสั่ง saveCheckpoint() ให้อัตโนมัติ หากเป็น GAME_OVER/VICTORY จะเคลียร์เซฟ
+   * Input: newPhase - เฟสใหม่ของเกม
+   * Process: เปลี่ยนเฟสใน session แล้วตัดสินใจว่าจะเซฟหรือเคลียร์เซฟตามเฟสนั้น
+   *          - PAUSED_CHEST / PAUSED_LEVEL_UP → เซฟ checkpoint อัตโนมัติ
+   *          - GAME_OVER / VICTORY → เคลียร์เซฟและปิด session
+   *          - MAIN_MENU → เซฟไว้ก่อนปิด session เพื่อให้กด Continue ได้
    * Output: void
    */
   changePhaseAndSave(newPhase: GamePhase): void
 
   /**
    * Input: ไม่มี
-   * Process: ลบข้อมูลเซฟเกมเล่นค้างออกจากดิสก์ (ใช้เมื่อเล่นจบด่านไม่ว่าชนะหรือแพ้)
+   * Process: ลบเซฟเล่นค้างออกจากดิสก์
    * Output: void
    */
   clearCheckpoint(): void
 
   /**
    * Input: ไม่มี
-   * Process: ตรวจสอบว่าผู้เล่นมีไฟล์เซฟ Checkpoint เล่นค้างอยู่ในดิสก์หรือไม่
-   * Output: boolean (true = มีเซฟค้าง, false = ไม่มี)
+   * Process: ตรวจว่ามีเซฟเล่นค้างอยู่หรือไม่
+   * Output: boolean
    */
   hasSavedCheckpoint(): boolean
+
+  /**
+   * Input: ไม่มี
+   * Process: กู้ session จากเซฟเล่นค้างกลับเข้า GameSessionManager
+   * Output: boolean (false = ไม่มีเซฟค้าง)
+   */
+  resumeFromCheckpoint(): boolean
 }

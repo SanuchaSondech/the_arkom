@@ -1,6 +1,6 @@
-import type { ISaveService } from '../services/ISaveService'
-import { GameSessionManager, SaveManager } from '../../data_base/database_services'
 import { GamePhase } from '../../types'
+import { GameSessionManager, SaveManager } from '../../data_base/database_services'
+import type { ISaveService } from '../services/ISaveService'
 
 export class SaveServiceImpl implements ISaveService {
   public saveCheckpoint(): boolean {
@@ -8,31 +8,50 @@ export class SaveServiceImpl implements ISaveService {
     if (!snapshot) return false
 
     SaveManager.saveCurrentRun(snapshot)
-    console.log(`💾 [SaveService] Checkpoint saved automatically! (Wave ${snapshot.currentWave}, HP: ${snapshot.playerHp})`)
     return true
   }
 
   public changePhaseAndSave(newPhase: GamePhase): void {
     GameSessionManager.setGamePhase(newPhase)
 
-    // บันทึก Checkpoint อัตโนมัติเมื่อเกิดเหตุการณ์สำคัญหลังจบเฟส/ฆ่าบอสตาย/อัปเลเวล
-    if (newPhase === GamePhase.PAUSED_CHEST || newPhase === GamePhase.PAUSED_LEVEL_UP) {
-      this.saveCheckpoint()
-    } else if (newPhase === GamePhase.GAME_OVER || newPhase === GamePhase.VICTORY) {
-      this.clearCheckpoint()
-      GameSessionManager.endSession()
-    } else if (newPhase === GamePhase.MAIN_MENU) {
-      // ออกจากรอบชั่วคราวโดยเก็บ Checkpoint เดิมไว้สำหรับ Continue
-      GameSessionManager.endSession()
+    switch (newPhase) {
+      // จุดพักที่ปลอดภัย — เซฟทันทีเผื่อผู้เล่นปิดแอปตอนกำลังเลือกการ์ด/ไอเทม
+      case GamePhase.PAUSED_CHEST:
+      case GamePhase.PAUSED_LEVEL_UP:
+        this.saveCheckpoint()
+        break
+
+      // จบรอบแล้ว ไม่ว่าชนะหรือแพ้ — เซฟเล่นค้างไม่มีความหมายอีกต่อไป
+      case GamePhase.GAME_OVER:
+      case GamePhase.VICTORY:
+        this.clearCheckpoint()
+        GameSessionManager.endSession()
+        break
+
+      // ออกกลางคัน — เซฟไว้ก่อนปิด session เพื่อให้กด Continue กลับมาเล่นต่อได้
+      case GamePhase.MAIN_MENU:
+        this.saveCheckpoint()
+        GameSessionManager.endSession()
+        break
+
+      default:
+        break
     }
   }
 
   public clearCheckpoint(): void {
     SaveManager.clearCurrentRun()
-    console.log('🧹 [SaveService] Checkpoint cleared.')
   }
 
   public hasSavedCheckpoint(): boolean {
     return SaveManager.hasActiveRun()
+  }
+
+  public resumeFromCheckpoint(): boolean {
+    const snapshot = SaveManager.getCurrentRun()
+    if (!snapshot) return false
+
+    GameSessionManager.restoreFromSnapshot(snapshot)
+    return true
   }
 }
