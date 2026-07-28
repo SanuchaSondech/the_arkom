@@ -27,11 +27,14 @@ import type {
   DetailedEnemyDTO,
   DetailedMapDTO,
   DetailedWaveDTO,
-  WaveEnemyDetail,
-  DamageScaleDetail,
-  SkillEffectScaleDetail,
-  ItemEffectDetail,
 } from '../database_services/IMasterDataManager'
+
+import { buildCharacterDetail, buildAllCharacterDetails } from './helpers/characterHelper'
+import { buildSkillDetail, buildAllSkillLevelDetails } from './helpers/skillHelper'
+import { buildItemDetail, buildAllItemDetails } from './helpers/itemHelper'
+import { buildEnemyDetail, buildAllEnemyDetails } from './helpers/enemyHelper'
+import { buildMapDetail, buildAllMapDetails } from './helpers/mapHelper'
+import { buildWaveDetail, buildAllWaveDetails } from './helpers/waveHelper'
 
 export class MasterDataManagerImpl implements IMasterDataManager {
   private classes = new Map<number, ClassMasterData>()
@@ -104,182 +107,29 @@ export class MasterDataManagerImpl implements IMasterDataManager {
   }
 
   // ==========================================
-  // ⭐ HIGH-LEVEL DETAILED DTO FUNCTIONS (ใช้ง่าย อยู่บนสุด)
+  // ⭐ HIGH-LEVEL DETAILED DTO FUNCTIONS (ส่งต่อให้ Helpers)
   // ==========================================
 
-  public getCharacterDetail(characterId: number): DetailedCharacterDTO | undefined {
-    const character = this.getCharacter(characterId)
-    if (!character) return undefined
+  public getCharacterDetail(id: number): DetailedCharacterDTO | undefined { return buildCharacterDetail(id, this) }
+  public getAllCharacterDetails(): DetailedCharacterDTO[] { return buildAllCharacterDetails(this) }
 
-    const classData = this.getClass(character.class_id)
-    return {
-      ...character,
-      classData,
-    }
-  }
+  public getSkillDetail(id: number, level: number): DetailedSkillDTO | undefined { return buildSkillDetail(id, level, this) }
+  public getAllSkillLevelDetails(id: number): DetailedSkillDTO[] { return buildAllSkillLevelDetails(id, this) }
 
-  public getAllCharacterDetails(): DetailedCharacterDTO[] {
-    const characters = this.getAllCharacters()
-    return characters
-      .map((c) => this.getCharacterDetail(c.id))
-      .filter((d): d is DetailedCharacterDTO => d !== undefined)
-  }
+  public getItemDetail(id: number): DetailedItemDTO | undefined { return buildItemDetail(id, this) }
+  public getAllItemDetails(): DetailedItemDTO[] { return buildAllItemDetails(this) }
 
-  public getSkillDetail(skillId: number, level: number): DetailedSkillDTO | undefined {
-    const skill = this.getSkill(skillId)
-    if (!skill) return undefined
+  public getEnemyDetail(id: number): DetailedEnemyDTO | undefined { return buildEnemyDetail(id, this) }
+  public getAllEnemyDetails(): DetailedEnemyDTO[] { return buildAllEnemyDetails(this) }
 
-    const bullet = this.getBullet(skill.bullet_id)
-    const typeMappings = this.getSkillTypeMappingsBySkillId(skillId)
-    const types = typeMappings
-      .map((m) => this.getSkillType(m.skill_type_id))
-      .filter((t): t is NonNullable<typeof t> => t !== undefined)
+  public getMapDetail(id: number): DetailedMapDTO | undefined { return buildMapDetail(id, this) }
+  public getAllMapDetails(): DetailedMapDTO[] { return buildAllMapDetails(this) }
 
-    const rawDamageScales = this.getDamageScalesBySkillId(skillId, level)
-    const damageScales: DamageScaleDetail[] = rawDamageScales.map((s) => {
-      const statType = this.getStatType(s.stat_type_id)
-      return {
-        ...s,
-        statName: statType ? statType.name : 'unknown',
-      }
-    })
-
-    const effect = skill.skill_effect_id ? this.getSkillEffect(skill.skill_effect_id) : undefined
-    const rawEffectScales = effect ? this.getSkillEffectScalesByEffectId(effect.id, level) : []
-    const effectScales: SkillEffectScaleDetail[] = rawEffectScales.map((s) => {
-      const statType = this.getStatType(s.stat_type_id)
-      return {
-        ...s,
-        statName: statType ? statType.name : 'unknown',
-      }
-    })
-
-    return {
-      ...skill,
-      level,
-      bullet,
-      types,
-      damageScales,
-      effect,
-      effectScales,
-    }
-  }
-
-  public getAllSkillLevelDetails(skillId: number): DetailedSkillDTO[] {
-    const details: DetailedSkillDTO[] = []
-    const MAX_LEVEL = 7
-
-    for (let level = 1; level <= MAX_LEVEL; level++) {
-      const detail = this.getSkillDetail(skillId, level)
-      if (detail) {
-        details.push(detail)
-      }
-    }
-
-    return details
-  }
-
-  public getItemDetail(itemId: number): DetailedItemDTO | undefined {
-    const item = this.getItem(itemId)
-    if (!item) return undefined
-
-    const rarity = this.getRarity(item.rarity_id)
-    const categoryMappings = this.getItemCategoryMappingsByItemId(itemId)
-    const categories = categoryMappings
-      .map((m) => this.getItemCategory(m.category_id))
-      .filter((c): c is NonNullable<typeof c> => c !== undefined)
-
-    const rawEffects = this.getItemEffectsByItemId(itemId)
-    const effects: ItemEffectDetail[] = rawEffects.map((e) => {
-      const statType = this.getStatType(e.stat_type_id)
-      return {
-        ...e,
-        statName: statType ? statType.name : 'unknown',
-      }
-    })
-
-    return {
-      ...item,
-      rarity,
-      categories,
-      effects,
-    }
-  }
-
-  public getAllItemDetails(): DetailedItemDTO[] {
-    const items = this.getAllItems()
-    return items
-      .map((item) => this.getItemDetail(item.id))
-      .filter((d): d is DetailedItemDTO => d !== undefined)
-  }
-
-  public getEnemyDetail(enemyId: number): DetailedEnemyDTO | undefined {
-    const enemy = this.getEnemy(enemyId)
-    if (!enemy) return undefined
-
-    const enemyType = this.getEnemyType(enemy.enemy_type_id)
-    const aiType = this.getAiType(enemy.ai_type_id)
-    const skillEffect = enemy.skill_effect_id ? this.getSkillEffect(enemy.skill_effect_id) : undefined
-
-    return {
-      ...enemy,
-      enemyType,
-      aiType,
-      skillEffect,
-    }
-  }
-
-  public getAllEnemyDetails(): DetailedEnemyDTO[] {
-    const enemies = this.getAllEnemies()
-    return enemies
-      .map((e) => this.getEnemyDetail(e.id))
-      .filter((d): d is DetailedEnemyDTO => d !== undefined)
-  }
-
-  public getMapDetail(mapId: number): DetailedMapDTO | undefined {
-    const map = this.getMap(mapId)
-    if (!map) return undefined
-
-    return {
-      ...map,
-    }
-  }
-
-  public getAllMapDetails(): DetailedMapDTO[] {
-    const maps = this.getAllMaps()
-    return maps
-      .map((m) => this.getMapDetail(m.id))
-      .filter((d): d is DetailedMapDTO => d !== undefined)
-  }
-
-  public getWaveDetail(waveId: number): DetailedWaveDTO | undefined {
-    const wave = this.getWave(waveId)
-    if (!wave) return undefined
-
-    const rawWaveEnemies = this.getWaveEnemiesByWaveId(waveId)
-    const enemies: WaveEnemyDetail[] = rawWaveEnemies.map((we) => {
-      const enemy = this.getEnemyDetail(we.enemy_id)
-      return {
-        ...we,
-        enemy,
-      }
-    })
-
-    return {
-      ...wave,
-      enemies,
-    }
-  }
-
-  public getAllWaveDetails(): DetailedWaveDTO[] {
-    const waves = this.getAllWaves()
-    return waves
-      .map((w) => this.getWaveDetail(w.id))
-      .filter((d): d is DetailedWaveDTO => d !== undefined)
-  }
+  public getWaveDetail(id: number): DetailedWaveDTO | undefined { return buildWaveDetail(id, this) }
+  public getAllWaveDetails(): DetailedWaveDTO[] { return buildAllWaveDetails(this) }
 
   // ==========================================
-  // 📊 LIST ALL ARRAY FUNCTIONS (รายการทั้งหมด)
+  // 📊 LIST ALL ARRAY FUNCTIONS
   // ==========================================
 
   public getAllClasses(): ClassMasterData[] { return Array.from(this.classes.values()) }
@@ -292,7 +142,7 @@ export class MasterDataManagerImpl implements IMasterDataManager {
   public getAllWaves(): WaveMasterData[] { return Array.from(this.waves.values()) }
 
   // ==========================================
-  // 🔗 MAPPING & JUNCTION FUNCTIONS (คิวรี่ตารางเชื่อม)
+  // 🔗 MAPPING & JUNCTION FUNCTIONS
   // ==========================================
 
   public getSkillTypeMappingsBySkillId(skillId: number): SkillTypeMappingMasterData[] {
@@ -320,7 +170,7 @@ export class MasterDataManagerImpl implements IMasterDataManager {
   }
 
   // ==========================================
-  // 🔍 LOW-LEVEL PRIMITIVE GETTERS (ดึงออบเจกต์ดิบ อยู่ล่างสุด)
+  // 🔍 LOW-LEVEL PRIMITIVE GETTERS
   // ==========================================
 
   public getClass(id: number): ClassMasterData | undefined { return this.classes.get(id) }
