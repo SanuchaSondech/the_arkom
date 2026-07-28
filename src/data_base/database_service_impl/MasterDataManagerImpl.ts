@@ -22,6 +22,7 @@ import type {
   WaveMasterData,
   DetailedSkillDTO,
   DetailedItemDTO,
+  DetailedCharacterDTO,
   DamageScaleDetail,
   SkillEffectScaleDetail,
   ItemEffectDetail,
@@ -139,6 +140,24 @@ export class MasterDataManagerImpl implements IMasterDataManager {
 
   public getItemEffectsByItemId(itemId: number): ItemEffectMasterData[] {
     return this.itemEffects.filter((e) => e.item_id === itemId)
+  }
+
+  public getCharacterDetail(characterId: number): DetailedCharacterDTO | undefined {
+    const character = this.getCharacter(characterId)
+    if (!character) return undefined
+
+    const classData = this.getClass(character.class_id)
+    return {
+      ...character,
+      classData,
+    }
+  }
+
+  public getAllCharacterDetails(): DetailedCharacterDTO[] {
+    const characters = this.getAllCharacters()
+    return characters
+      .map((c) => this.getCharacterDetail(c.id))
+      .filter((d): d is DetailedCharacterDTO => d !== undefined)
   }
 
   public getSkillDetail(skillId: number, level: number): DetailedSkillDTO | undefined {

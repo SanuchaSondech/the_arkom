@@ -21,6 +21,7 @@ import type {
   WaveMasterData,
   DetailedSkillDTO,
   DetailedItemDTO,
+  DetailedCharacterDTO,
   DamageScaleDetail,
   SkillEffectScaleDetail,
   ItemEffectDetail,
@@ -49,6 +50,7 @@ export type {
   WaveMasterData,
   DetailedSkillDTO,
   DetailedItemDTO,
+  DetailedCharacterDTO,
   DamageScaleDetail,
   SkillEffectScaleDetail,
   ItemEffectDetail,
@@ -101,6 +103,20 @@ export interface IMasterDataManager {
   getItemCategoryMappingsByItemId(itemId: number): ItemCategoryMappingMasterData[]
   /** ค้นหาบัฟ/เอฟเฟกต์ของไอเทมตาม itemId */
   getItemEffectsByItemId(itemId: number): ItemEffectMasterData[]
+
+  /**
+   * Input: characterId - หมายเลข ID ของตัวละคร
+   * Process: ประกอบข้อมูลตัวละครและคลาสประจำตัวละคร ใน Data Layer เป็น DTO ฉบับเต็ม
+   * Output: DetailedCharacterDTO | undefined
+   */
+  getCharacterDetail(characterId: number): DetailedCharacterDTO | undefined
+
+  /**
+   * Input: ไม่มี
+   * Process: ดึงตัวละครทั้งหมดมาประกอบข้อมูลคลาสประจำตัวละคร
+   * Output: DetailedCharacterDTO[]
+   */
+  getAllCharacterDetails(): DetailedCharacterDTO[]
 
   /**
    * Input: skillId - หมายเลข ID ของสกิล, level - เลเวลของสกิล (1-7)

@@ -1,3 +1,5 @@
+import type { CharacterMasterData, ClassMasterData } from './masterData'
+
 /**
  * 📊 CharacterStats — ค่าสเตตัสสุทธิของผู้เล่น
  * 
@@ -34,4 +36,15 @@ export interface HitInfo {
   damage: number
   isCritical: boolean
   weaponType?: string
+}
+
+/**
+ * 👤 DetailedCharacterDTO — ข้อมูลตัวละครแบบรายละเอียดครบถ้วนพร้อมคลาสประจำตัว
+ * 
+ * ความหมาย: รวบรวมข้อมูลตัวละครร่วมกับข้อมูลคลาสประจำตัวละคร ( base stats, บุญ/บาป)
+ * การนำไปใช้: Back-End/Front-End นำไปใช้วาดหน้าเลือกตัวละคร คำนวณสเตตัสเริ่มต้น และแสดงผลประวัติพื้นหลัง
+ */
+export interface DetailedCharacterDTO extends CharacterMasterData {
+  /** ข้อมูลคลาสประจำตัวละคร (ClassMasterData) */
+  classData?: ClassMasterData
 }
