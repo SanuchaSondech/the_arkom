@@ -1,0 +1,21 @@
+import type {
+  EnemyMasterData,
+  EnemyTypeMasterData,
+  AiTypeMasterData,
+  SkillEffectMasterData,
+} from './masterData'
+
+/**
+ * 👻 DetailedEnemyDTO — ข้อมูลศัตรู/ผีแบบรายละเอียดครบถ้วนทุกความสัมพันธ์
+ * 
+ * ความหมาย: รวบรวมข้อมูลผี (สเตตัส HP/Atk, รูปแบบ AI, ประเภทผี ธรรมดา/Elite/Boss, เอฟเฟกต์ติดผู้เล่น)
+ * การนำไปใช้: Back-End (`spawnHelper`, `CombatService`) และ Front-End นำไปใช้วาดตัวผี สเกลความยาก และประมวลผลการชน
+ */
+export interface DetailedEnemyDTO extends EnemyMasterData {
+  /** ประเภทความอันตรายของผี (ธรรมดา, elite, boss) */
+  enemyType?: EnemyTypeMasterData
+  /** รูปแบบพฤติกรรม AI ของผี (rush, surround, patrol, ranged) */
+  aiType?: AiTypeMasterData
+  /** เอฟเฟกต์ที่ติดตัวผู้เล่นเมื่อโดนผีตัวนี้โจมตี (ถ้ามี) */
+  skillEffect?: SkillEffectMasterData
+}

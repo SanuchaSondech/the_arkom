@@ -22,6 +22,8 @@ import type {
   DetailedSkillDTO,
   DetailedItemDTO,
   DetailedCharacterDTO,
+  DetailedEnemyDTO,
+  DetailedMapDTO,
   DamageScaleDetail,
   SkillEffectScaleDetail,
   ItemEffectDetail,
@@ -51,6 +53,8 @@ export type {
   DetailedSkillDTO,
   DetailedItemDTO,
   DetailedCharacterDTO,
+  DetailedEnemyDTO,
+  DetailedMapDTO,
   DamageScaleDetail,
   SkillEffectScaleDetail,
   ItemEffectDetail,
@@ -66,6 +70,52 @@ export interface IMasterDataManager {
    * Output: void
    */
   init(scene: Phaser.Scene): void
+
+  // ==========================================
+  // ⭐ HIGH-LEVEL DETAILED DTO FUNCTIONS (ใช้ง่าย สรุปมาให้ครบ)
+  // ==========================================
+
+  getCharacterDetail(characterId: number): DetailedCharacterDTO | undefined
+  getAllCharacterDetails(): DetailedCharacterDTO[]
+
+  getSkillDetail(skillId: number, level: number): DetailedSkillDTO | undefined
+  getAllSkillLevelDetails(skillId: number): DetailedSkillDTO[]
+
+  getItemDetail(itemId: number): DetailedItemDTO | undefined
+  getAllItemDetails(): DetailedItemDTO[]
+
+  getEnemyDetail(enemyId: number): DetailedEnemyDTO | undefined
+  getAllEnemyDetails(): DetailedEnemyDTO[]
+
+  getMapDetail(mapId: number): DetailedMapDTO | undefined
+  getAllMapDetails(): DetailedMapDTO[]
+
+  // ==========================================
+  // 📊 LIST ALL ARRAY FUNCTIONS (รายการทั้งหมด)
+  // ==========================================
+
+  getAllClasses(): ClassMasterData[]
+  getAllCharacters(): CharacterMasterData[]
+  getAllSkills(): SkillMasterData[]
+  getAllEnemies(): EnemyMasterData[]
+  getAllItems(): ItemMasterData[]
+  getAllMaps(): MapMasterData[]
+  getAllRarities(): RarityMasterData[]
+  getAllWaves(): WaveMasterData[]
+
+  // ==========================================
+  // 🔗 MAPPING & JUNCTION FUNCTIONS (คิวรี่ตารางเชื่อม)
+  // ==========================================
+
+  getSkillTypeMappingsBySkillId(skillId: number): SkillTypeMappingMasterData[]
+  getDamageScalesBySkillId(skillId: number, level?: number): DamageScaleMasterData[]
+  getSkillEffectScalesByEffectId(effectId: number, level?: number): SkillEffectScaleMasterData[]
+  getItemCategoryMappingsByItemId(itemId: number): ItemCategoryMappingMasterData[]
+  getItemEffectsByItemId(itemId: number): ItemEffectMasterData[]
+
+  // ==========================================
+  // 🔍 LOW-LEVEL PRIMITIVE GETTERS (ดึงออบเจกต์ดิบรายตัว อยู่ล่างสุด)
+  // ==========================================
 
   getClass(id: number): ClassMasterData | undefined
   getCharacter(id: number): CharacterMasterData | undefined
@@ -83,66 +133,4 @@ export interface IMasterDataManager {
   getBullet(id: number): BulletMasterData | undefined
   getSkillEffect(id: number): SkillEffectMasterData | undefined
   getWave(id: number): WaveMasterData | undefined
-
-  getAllClasses(): ClassMasterData[]
-  getAllCharacters(): CharacterMasterData[]
-  getAllMaps(): MapMasterData[]
-  getAllRarities(): RarityMasterData[]
-  getAllItems(): ItemMasterData[]
-  getAllSkills(): SkillMasterData[]
-  getAllEnemies(): EnemyMasterData[]
-  getAllWaves(): WaveMasterData[]
-
-  /** ค้นหาความสัมพันธ์ประเภทสกิลตาม skillId */
-  getSkillTypeMappingsBySkillId(skillId: number): SkillTypeMappingMasterData[]
-  /** ค้นหาสูตรคูณความแรงสกิลตาม skillId และเลเวล */
-  getDamageScalesBySkillId(skillId: number, level?: number): DamageScaleMasterData[]
-  /** ค้นหาสเกลเอฟเฟกต์สกิลตาม skillEffectId และเลเวล */
-  getSkillEffectScalesByEffectId(effectId: number, level?: number): SkillEffectScaleMasterData[]
-  /** ค้นหาหมวดหมู่ของไอเทมตาม itemId */
-  getItemCategoryMappingsByItemId(itemId: number): ItemCategoryMappingMasterData[]
-  /** ค้นหาบัฟ/เอฟเฟกต์ของไอเทมตาม itemId */
-  getItemEffectsByItemId(itemId: number): ItemEffectMasterData[]
-
-  /**
-   * Input: characterId - หมายเลข ID ของตัวละคร
-   * Process: ประกอบข้อมูลตัวละครและคลาสประจำตัวละคร ใน Data Layer เป็น DTO ฉบับเต็ม
-   * Output: DetailedCharacterDTO | undefined
-   */
-  getCharacterDetail(characterId: number): DetailedCharacterDTO | undefined
-
-  /**
-   * Input: ไม่มี
-   * Process: ดึงตัวละครทั้งหมดมาประกอบข้อมูลคลาสประจำตัวละคร
-   * Output: DetailedCharacterDTO[]
-   */
-  getAllCharacterDetails(): DetailedCharacterDTO[]
-
-  /**
-   * Input: skillId - หมายเลข ID ของสกิล, level - เลเวลของสกิล (1-7)
-   * Process: ประกอบข้อมูลสกิล กระสุน ประเภท สูตรความเสียหาย และเอฟเฟกต์ ใน Data Layer เป็น DTO ฉบับเต็ม
-   * Output: DetailedSkillDTO | undefined
-   */
-  getSkillDetail(skillId: number, level: number): DetailedSkillDTO | undefined
-
-  /**
-   * Input: skillId - หมายเลข ID ของสกิล
-   * Process: วนลูปประกอบข้อมูลสกิลแบบละเอียดตั้งแต่เลเวล 1 ถึง 7
-   * Output: DetailedSkillDTO[]
-   */
-  getAllSkillLevelDetails(skillId: number): DetailedSkillDTO[]
-
-  /**
-   * Input: itemId - หมายเลข ID ของไอเทม
-   * Process: ประกอบข้อมูลไอเทม ความหายาก หมวดหมู่ และเอฟเฟกต์/บัฟสเตตัส ใน Data Layer เป็น DTO ฉบับเต็ม
-   * Output: DetailedItemDTO | undefined
-   */
-  getItemDetail(itemId: number): DetailedItemDTO | undefined
-
-  /**
-   * Input: ไม่มี
-   * Process: ดึงไอเทมทั้งหมดมาประกอบข้อมูลความหายาก หมวดหมู่ และเอฟเฟกต์บัฟ
-   * Output: DetailedItemDTO[]
-   */
-  getAllItemDetails(): DetailedItemDTO[]
 }
