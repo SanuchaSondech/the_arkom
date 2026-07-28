@@ -145,7 +145,7 @@ export class MasterDataManagerImpl implements IMasterDataManager {
     const skill = this.getSkill(skillId)
     if (!skill) return undefined
 
-    const bullet = this.getBullet(skill.bullet_id) || null
+    const bullet = this.getBullet(skill.bullet_id)
     const typeMappings = this.getSkillTypeMappingsBySkillId(skillId)
     const types = typeMappings
       .map((m) => this.getSkillType(m.skill_type_id))
@@ -160,7 +160,7 @@ export class MasterDataManagerImpl implements IMasterDataManager {
       }
     })
 
-    const effect = skill.skill_effect_id ? this.getSkillEffect(skill.skill_effect_id) || null : null
+    const effect = skill.skill_effect_id ? this.getSkillEffect(skill.skill_effect_id) : undefined
     const rawEffectScales = effect ? this.getSkillEffectScalesByEffectId(effect.id, level) : []
     const effectScales: SkillEffectScaleDetail[] = rawEffectScales.map((s) => {
       const statType = this.getStatType(s.stat_type_id)
@@ -173,13 +173,6 @@ export class MasterDataManagerImpl implements IMasterDataManager {
     return {
       ...skill,
       level,
-      speed: bullet ? bullet.base_speed : 0,
-      size: bullet ? bullet.base_size : 0,
-      shape: bullet ? bullet.shape : 'circle',
-      pierce: bullet ? bullet.pierce : 0,
-      bounce: bullet ? bullet.bounce : 0,
-      lifetime: bullet ? bullet.lifetime : 0,
-      bulletImagePath: bullet ? bullet.image_path : undefined,
       bullet,
       types,
       damageScales,
@@ -206,7 +199,7 @@ export class MasterDataManagerImpl implements IMasterDataManager {
     const item = this.getItem(itemId)
     if (!item) return undefined
 
-    const rarity = this.getRarity(item.rarity_id) || null
+    const rarity = this.getRarity(item.rarity_id)
     const categoryMappings = this.getItemCategoryMappingsByItemId(itemId)
     const categories = categoryMappings
       .map((m) => this.getItemCategory(m.category_id))

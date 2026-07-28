@@ -14,14 +14,14 @@ export interface ItemEffectDetail extends ItemEffectMasterData {
 }
 
 /**
- * 🎒 DetailedItemDTO — ข้อมูลไอเทมแบบละเอียดครบถ้วนทุกความสัมพันธ์
+ * 🎒 DetailedItemDTO — ข้อมูลไอเทมแบบรายละเอียดครบถ้วนทุกความสัมพันธ์
  * 
  * ความหมาย: รวบรวมข้อมูลทุกมิติของไอเทม (ชื่อ, คำอธิบาย, รูปภาพ, ความหายาก, หมวดหมู่, บัฟสเตตัส)
  * การนำไปใช้: Back-End/Front-End นำไปใช้วาดหน้าต่างสุ่มหีบบอส ร้านค้าซื้อของ และหน้ารายการไอเทมในกระเป๋า
  */
 export interface DetailedItemDTO extends ItemMasterData {
   /** ข้อมูลระดับความหายาก (F ถึง S พร้อม drop_weight) */
-  rarity: RarityMasterData | null
+  rarity?: RarityMasterData
   /** รายการหมวดหมู่ของไอเทม (เครื่องราง, อาวุธ, ของใช้) */
   categories: ItemCategoryMasterData[]
   /** รายการบัฟ/เอฟเฟกต์ที่ไอเทมนี้บวกเพิ่มให้ผู้เล่น (พร้อมชื่อ statName) */
