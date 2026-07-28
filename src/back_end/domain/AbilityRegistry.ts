@@ -3,7 +3,7 @@ import { DefaultAbility } from './BaseAbility'
 import { YodAbility } from './implementations/YodAbility'
 
 /**
- * 📇 AbilityRegistry — ทะเบียนความสามารถเฉพาะตัว แยกตาม character.id
+ * AbilityRegistry — ทะเบียนความสามารถเฉพาะตัว แยกตาม character.id
  *
  * เพิ่มตัวละครใหม่ = เขียนคลาส Ability แล้วมาลงทะเบียนบรรทัดเดียวตรงนี้
  * ตัวละครที่ยังไม่ลงทะเบียนจะได้ DefaultAbility ที่ไม่มีผลใดๆ แทนการพัง

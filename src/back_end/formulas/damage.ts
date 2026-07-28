@@ -2,7 +2,7 @@ import { COMBAT_CONFIG } from '../config/gameConfig'
 import { rollChance, type RandomFn, defaultRng } from './rng'
 
 /**
- * ⚔️ damage — สูตรคำนวณความเสียหาย (ฟังก์ชันบริสุทธิ์ล้วน)
+ * damage — สูตรคำนวณความเสียหาย
  *
  * สูตรหลักตาม god.md:
  *   Final Damage = Σ (Stat Value × Percentage / 100)
@@ -27,7 +27,7 @@ export function calcRawDamage(scales: readonly DamageScaleInput[]): number {
 /**
  * Input: defense - ค่าพลังป้องกันของเป้าหมาย
  * Process: แปลง defense เป็นเปอร์เซ็นต์การลดความเสียหายด้วยเส้นโค้งอิ่มตัว
- *          ทำให้ defense ช่วงแรกคุ้มมาก แต่ยิ่งสะสมยิ่งได้ผลน้อยลง และไม่มีทางกัน 100%
+ *          ทำให้ defense ช่วงแรกเพิ้่มป้องกันเยอะ แต่ยิ่งสะสมยิ่งได้ผลน้อยลง และไม่มีทางกัน 100%
  * Output: number (เปอร์เซ็นต์การลดความเสียหาย 0 - DEFENSE_MAX_MITIGATION)
  */
 export function calcDefenseMitigation(defense: number): number {
@@ -37,7 +37,7 @@ export function calcDefenseMitigation(defense: number): number {
 
 /**
  * Input: rawDamage - ความเสียหายก่อนหักลด, defense - พลังป้องกันของเป้าหมาย
- * Process: หักความเสียหายตามเส้นโค้ง defense แล้วบีบไม่ให้ต่ำกว่าความเสียหายขั้นต่ำ
+ * Process: หักความเสียหายตามเส้นโค้ง defense แล้วไม่ให้ต่ำกว่าความเสียหายขั้นต่ำ
  * Output: number (ความเสียหายหลังหัก defense เป็นจำนวนเต็ม)
  */
 export function applyDefense(rawDamage: number, defense: number): number {

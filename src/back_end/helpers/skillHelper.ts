@@ -13,7 +13,7 @@ import {
 } from '../formulas'
 
 /**
- * 🎴 skillHelper — เตรียมข้อมูลสกิลสำหรับหน้าจอเลือกการ์ดตอนเลเวลอัป
+ * skillHelper — เตรียมข้อมูลสกิลสำหรับหน้าจอเลือกการ์ดตอนเลเวลอัป
  *
  * รับหน้าที่ดึง skill_type_mapping มาทำเป็น "category" ให้สูตรถ่วงน้ำหนัก
  * แล้วแปลง skillId ที่สุ่มได้กลับเป็น DTO ฉบับเต็มพร้อมวาดการ์ด
@@ -91,7 +91,7 @@ export function drawLevelUpCards(params: {
  * Process: อัปเลเวลสกิลเดิม หรือเพิ่มสกิลใหม่ที่เลเวล 1
  *          ผลลัพธ์เป็นชุดใหม่ ผู้เรียกต้องเอาไปเขียนกลับเข้า GameSessionManager เอง
  *
- * 🔧 REQUEST (data_base): GameSessionManager เก็บสกิลเป็น `equippedSkillIds: number[]`
+ * REQUEST (data_base): GameSessionManager เก็บสกิลเป็น `equippedSkillIds: number[]`
  * ซึ่งไม่มีที่เก็บเลเวล ทำให้ระบบสกิล 6 เลเวลบันทึกความคืบหน้าไม่ได้
  * → ขอเปลี่ยนเป็น `equippedSkills: { skillId: number; level: number }[]`
  *   พร้อม getter/setter คู่กัน และเพิ่มฟิลด์เดียวกันใน ActiveRunSnapshot

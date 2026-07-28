@@ -2,7 +2,7 @@ import type { StatModifier } from '../formulas'
 import type { IAbility, SkillDamageContext } from './IAbility'
 
 /**
- * 🧱 BaseAbility — ค่าเริ่มต้นของทุกความสามารถ
+ * BaseAbility — ค่าเริ่มต้นของทุกความสามารถ
  *
  * สืบทอดแล้ว override เฉพาะ hook ที่ตัวละครนั้นใช้จริง
  * ที่เหลือจะเป็น "ไม่มีผลใดๆ" โดยอัตโนมัติ
@@ -30,7 +30,7 @@ export abstract class BaseAbility implements IAbility {
 }
 
 /**
- * 🕳️ DefaultAbility — ใช้กับตัวละครที่ยังไม่ได้เขียนความสามารถเฉพาะตัว
+ * DefaultAbility — ใช้กับตัวละครที่ยังไม่ได้เขียนความสามารถเฉพาะตัว
  * ทำให้ระบบเดินต่อได้โดยไม่ต้องเช็ก null ทุกจุด
  */
 export class DefaultAbility extends BaseAbility {

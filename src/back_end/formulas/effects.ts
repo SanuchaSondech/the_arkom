@@ -3,7 +3,7 @@ import { rollChance, type RandomFn, defaultRng } from './rng'
 import { calcRawDamage, type DamageScaleInput } from './damage'
 
 /**
- * ✨ effects — สูตรเอฟเฟกต์พิเศษของสกิล (ติดไฟ, สโลว์, ดูดเลือด ฯลฯ)
+ * effects — สูตรเอฟเฟกต์พิเศษของสกิล (ติดไฟ, สโลว์, ดูดเลือด ฯลฯ)
  *
  * ค่า base_value และ duration มาจากตาราง skill_effect
  * ส่วนสเกลตามสเตตัสมาจาก skill_effect_scale ซึ่งใช้สูตรเดียวกับความเสียหาย
@@ -12,7 +12,7 @@ import { calcRawDamage, type DamageScaleInput } from './damage'
 /**
  * Input: baseValue - ค่าพื้นฐานของเอฟเฟกต์, scales - สเกลตามสเตตัส ณ เลเวลนั้น
  * Process: รวมค่าพื้นฐานกับโบนัสจากสเตตัส ได้ความเสียหายต่อเนื่องต่อ 1 ครั้ง
- * Output: number
+ * Output: ความเสียหาย dot (ความเสียหายแบบช่วงเวลา) (number)
  */
 export function calcDotDamage(
   baseValue: number,
@@ -33,7 +33,7 @@ export function calcSlowMultiplier(baseValue: number): number {
 /**
  * Input: damageDealt - ความเสียหายที่ทำได้, baseValue - เปอร์เซ็นต์การดูดเลือด
  * Process: คำนวณเลือดที่ผู้เล่นได้คืนจากการโจมตี
- * Output: number
+ * Output: ค่าฮีลจากการโจมตี (number)
  */
 export function calcLifesteal(damageDealt: number, baseValue: number): number {
   return Math.max(0, Math.floor(damageDealt * (baseValue / 100)))
@@ -42,7 +42,7 @@ export function calcLifesteal(damageDealt: number, baseValue: number): number {
 /**
  * Input: chance - โอกาสติดเอฟเฟกต์ (0-1), rng - ตัวสุ่ม
  * Process: ทอยว่าการโจมตีครั้งนี้ทำให้ติดเอฟเฟกต์หรือไม่
- * Output: boolean
+ * Output: ติด/ไม่ติด สถานะ (boolean)
  */
 export function rollEffectTrigger(chance: number, rng: RandomFn = defaultRng): boolean {
   return rollChance(chance, rng)
@@ -51,7 +51,7 @@ export function rollEffectTrigger(chance: number, rng: RandomFn = defaultRng): b
 /**
  * Input: durationSec - ระยะเวลาของเอฟเฟกต์ (วินาที)
  * Process: แปลงเป็นมิลลิวินาทีให้ตรงกับหน่วยของ ActiveStatusEffectSnapshot.remainingMs
- * Output: number
+ * Output: เวลาของ effect (number)
  */
 export function toRemainingMs(durationSec: number): number {
   return Math.max(0, Math.floor(durationSec * 1000))

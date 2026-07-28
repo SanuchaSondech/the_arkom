@@ -2,7 +2,7 @@ import { WAVE_CONFIG } from '../config/gameConfig'
 import { rollChance, type RandomFn, defaultRng } from './rng'
 
 /**
- * 🌊 wave — สูตรและสถานะของระบบคลื่นศัตรู (ฟังก์ชันบริสุทธิ์ล้วน)
+ * wave — สูตรและสถานะของระบบคลื่นศัตรู 
  *
  * Loop ตาม requirement.md:
  *   เริ่ม wave → ครบเวลา → ลูกน้องหายหมด → บอสเกิด → บอสตาย → หีบบอส → wave ถัดไป
@@ -27,7 +27,7 @@ export enum WavePhase {
  * Input: waveNumber - หมายเลข wave (เริ่มที่ 1)
  * Process: คำนวณความยาวของ wave โดยไต่เชิงเส้นจาก 1 นาทีไปถึง 4 นาที
  *          ตาม requirement "ยิ่ง wave สูงยิ่งใช้เวลานาน" และคงที่หลังไต่สุด
- * Output: number (วินาที)
+ * Output: วินาที (number)
  */
 export function calcWaveDuration(waveNumber: number): number {
   const { FIRST_WAVE_DURATION_SEC, MAX_WAVE_DURATION_SEC, DURATION_RAMP_WAVES } = WAVE_CONFIG
@@ -43,7 +43,7 @@ export function calcWaveDuration(waveNumber: number): number {
 /**
  * Input: baseHp - HP พื้นฐานของศัตรู, hpMultiplier - ตัวคูณประจำ wave
  * Process: สเกล HP ตามความยากของ wave
- * Output: number
+ * Output: ปริมาณเลือดของ monster (number)
  */
 export function calcEnemyHp(baseHp: number, hpMultiplier: number): number {
   return Math.max(1, Math.floor(baseHp * hpMultiplier))
@@ -52,7 +52,7 @@ export function calcEnemyHp(baseHp: number, hpMultiplier: number): number {
 /**
  * Input: baseAttack - พลังโจมตีพื้นฐาน, attackMultiplier - ตัวคูณประจำ wave
  * Process: สเกลพลังโจมตีตามความยากของ wave
- * Output: number
+ * Output: พลังโจมตีของ monster (number)
  */
 export function calcEnemyAttack(baseAttack: number, attackMultiplier: number): number {
   return Math.max(0, Math.floor(baseAttack * attackMultiplier))
@@ -60,8 +60,8 @@ export function calcEnemyAttack(baseAttack: number, attackMultiplier: number): n
 
 /**
  * Input: spawnRate - อัตราการเกิด (ตัวต่อวินาที ตาม note ใน database.dbml)
- * Process: แปลงอัตราการเกิดเป็นระยะเวลาห่างระหว่างการสปอนแต่ละตัว
- * Output: number (วินาที, Infinity เมื่อ spawnRate <= 0 = ไม่สปอนเลย)
+ * Process: แปลงอัตราการเกิดเป็นระยะเวลาระหว่างการสปอนแต่ละตัว
+ * Output: วินาที, Infinity เมื่อ spawnRate <= 0 = ไม่สปอนเลย (number)
  */
 export function calcSpawnInterval(spawnRate: number): number {
   if (spawnRate <= 0) return Infinity
@@ -71,7 +71,7 @@ export function calcSpawnInterval(spawnRate: number): number {
 /**
  * Input: elapsedSec - เวลาที่ผ่านไปใน wave, durationSec - ความยาว wave
  * Process: ตรวจว่าหมดเวลา wave แล้วหรือยัง
- * Output: boolean
+ * Output: หมดเวฟ/ยังไม่หมด (boolean)
  */
 export function isWaveTimeUp(elapsedSec: number, durationSec: number): boolean {
   return elapsedSec >= durationSec
@@ -81,7 +81,7 @@ export function isWaveTimeUp(elapsedSec: number, durationSec: number): boolean {
  * Input: deltaSec - เวลาที่ผ่านไปตั้งแต่เฟรมก่อน, secSinceLastElite - เวลาตั้งแต่หัวหน้าตัวก่อน, rng - ตัวสุ่ม
  * Process: ทอยว่าจะสปอนหัวหน้า (elite) ระหว่าง wave หรือไม่
  *          โดยเว้นระยะขั้นต่ำไม่ให้หัวหน้าโผล่ติดกันรัวๆ
- * Output: boolean
+ * Output: การเกิดของ monster elite (boolean)
  */
 export function shouldSpawnElite(
   deltaSec: number,
@@ -95,7 +95,7 @@ export function shouldSpawnElite(
 /**
  * Input: rng - ตัวสุ่ม
  * Process: ทอยว่าหัวหน้าที่เพิ่งตายจะดรอปไอเทมหรือไม่
- * Output: boolean
+ * Output: มอน elit ดรอป/ไม่ดรอป item (boolean)
  */
 export function shouldEliteDropItem(rng: RandomFn = defaultRng): boolean {
   return rollChance(WAVE_CONFIG.ELITE_DROP_CHANCE, rng)

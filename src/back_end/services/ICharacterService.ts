@@ -1,33 +1,45 @@
 import type { CharacterMasterData } from '../../data_base/database_services'
 import type { CharacterStats } from '../../types'
 
+/** ตัวละครพร้อมข้อมูลที่หน้าจอเลือกตัวละครต้องใช้ */
 export interface CharacterSelectableDTO extends CharacterMasterData {
   className: string
   isUnlocked: boolean
+  /** true = มีความสามารถเฉพาะตัวเขียนไว้แล้วใน domain layer */
+  hasAbility: boolean
+  /** ชื่อความสามารถเฉพาะตัว ('' เมื่อยังไม่ได้เขียน) */
+  abilityName: string
 }
 
 /**
- * 👤 ICharacterService — Interface สัญญาบริการจัดการตัวละคร (Spring Boot Style Contract)
+ * ICharacterService — บริการจัดการตัวละครและการเริ่มรอบการเล่น
  */
 export interface ICharacterService {
   /**
    * Input: ไม่มี
-   * Process: อ่าน Master Data ตัวละครทั้งหมด ร่วมกับชื่อคลาสประจำตัว และตรวจสอบสถานะปลดล็อกจาก Save Data
-   * Output: CharacterSelectableDTO[] (รายการตัวละครพร้อมชื่อคลาสและสถานะการปลดล็อก)
+   * Process: รวมตัวละครทั้งหมดกับชื่อคลาส สถานะปลดล็อกจากเซฟ และความสามารถเฉพาะตัว
+   * Output: CharacterSelectableDTO[]
    */
   getSelectableCharacters(): CharacterSelectableDTO[]
 
   /**
-   * Input: characterId - หมายเลข ID ของตัวละครที่เลือก
-   * Process: อ่าน Master Data ของตัวละครและคลาส นำไปคำนวณผ่าน Class Modifiers เพื่อหาค่าสเตตัสเริ่มต้นสุทธิ
-   * Output: CharacterStats | null (สเตตัสสุทธิเริ่มต้นของผู้เล่น หรือ null ถ้าไม่พบตัวละคร)
+   * Input: characterId - ตัวละครที่เลือก, itemIds - ไอเทมที่ถืออยู่ (ไม่ส่ง = ยังไม่มีไอเทม)
+   * Process: คำนวณสเตตัสสุทธิจากคลาส + ความสามารถเฉพาะตัว + ไอเทม
+   * Output: CharacterStats | null
    */
-  getInitialStats(characterId: number): CharacterStats | null
+  getStats(characterId: number, itemIds?: readonly number[]): CharacterStats | null
 
   /**
-   * Input: characterId - หมายเลข ID ของตัวละครที่เลือก, mapId - หมายเลข ID ของแผนที่ที่เลือก
-   * Process: คำนวณสเตตัสเริ่มต้น แล้วสั่งสร้าง Session ใหม่ใน Data Layer (GameSessionManager.startNewSession)
-   * Output: void
+   * Input: characterId - ตัวละคร
+   * Process: ตรวจว่าปลดล็อกแล้วหรือยังจากเซฟถาวร
+   * Output: boolean
    */
-  startSession(characterId: number, mapId: number): void
+  isUnlocked(characterId: number): boolean
+
+  /**
+   * Input: characterId - ตัวละคร, mapId - แผนที่
+   * Process: ตรวจสิทธิ์ → คำนวณสเตตัสเริ่มต้น → สั่ง GameSessionManager เปิด session ใหม่
+   * Output: boolean (false = เริ่มไม่ได้ เช่น ยังไม่ปลดล็อกหรือหาข้อมูลไม่เจอ)
+   */
+  startSession(characterId: number, mapId: number): boolean
 }

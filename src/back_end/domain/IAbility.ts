@@ -2,7 +2,7 @@ import type { CharacterStats } from '../../types'
 import type { StatModifier } from '../formulas'
 
 /**
- * 🧙 IAbility — สัญญาของ "ความสามารถเฉพาะตัว" ของตัวละครแต่ละตัว
+ * IAbility — สัญญาของ "ความสามารถเฉพาะตัว" ของตัวละครแต่ละตัว
  *
  * ตาม requirement.md ความสามารถผูกกับ **ตัวละคร** ไม่ใช่คลาส
  * (คลาสเหลือหน้าที่แค่ถือค่าสเตตัสพื้นฐานใน master data)

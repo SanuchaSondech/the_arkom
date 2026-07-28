@@ -1,23 +1,44 @@
-import type { ICombatService } from '../services/ICombatService'
-import { dealDamage, DamageInput, DamageResult } from '../helpers/damageHelper'
-import { buildEnemyStats, EnemyStats } from '../helpers/spawnHelper'
-import { MasterDataManager } from '../../data_base/database_services'
+import type { CharacterStats } from '../../types'
+import { GameSessionManager } from '../../data_base/database_services'
+import { buildEnemyStats, getWaveByNumber, resolveEnemyHit, resolvePlayerHit, resolveSkillEffect } from '../helpers'
+import type { EnemyRuntimeStats, ICombatService, PlayerHitResult } from '../services/ICombatService'
 
 export class CombatServiceImpl implements ICombatService {
-  public processHit(input: DamageInput): DamageResult {
-    return dealDamage(input)
+  public processPlayerHit(params: {
+    characterId: number
+    skillId: number
+    level: number
+    attackerStats: CharacterStats
+    targetDefense: number
+  }): PlayerHitResult | null {
+    const damage = resolvePlayerHit(params)
+    if (!damage) return null
+
+    const effect = resolveSkillEffect({
+      skillId: params.skillId,
+      level: params.level,
+      attackerStats: params.attackerStats,
+      damageDealt: damage.finalDamage,
+    })
+
+    return { damage, effect }
   }
 
-  public createEnemyStats(enemyId: number, waveHpMult: number = 1.0, waveAtkMult: number = 1.0): EnemyStats | null {
-    const enemyData = MasterDataManager.getEnemy(enemyId)
-    if (!enemyData) return null
+  public processEnemyHit(params: {
+    enemyAttack: number
+    characterId: number
+    playerStats: CharacterStats
+  }): number {
+    return resolveEnemyHit(params)
+  }
 
-    return buildEnemyStats({
-      enemyData,
-      wave: {
-        hp_multiplier: waveHpMult,
-        attack_multiplier: waveAtkMult,
-      },
-    })
+  public createEnemyStats(enemyId: number, waveNumber: number): EnemyRuntimeStats | null {
+    return buildEnemyStats(enemyId, getWaveByNumber(waveNumber))
+  }
+
+  public applyDamageToPlayer(currentHp: number, damage: number): { hp: number; isDead: boolean } {
+    const hp = Math.max(0, currentHp - damage)
+    GameSessionManager.setPlayerHp(hp)
+    return { hp, isDead: hp <= 0 }
   }
 }

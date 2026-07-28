@@ -2,7 +2,7 @@ import type { CharacterStats } from '../../types'
 import { PLAYER_CONFIG } from '../config/gameConfig'
 
 /**
- * 📊 stats — สูตรจัดการค่าสเตตัสของผู้เล่น (ฟังก์ชันบริสุทธิ์ล้วน)
+ * stats — สูตรจัดการค่าสเตตัสของผู้เล่น (ฟังก์ชันบริสุทธิ์ล้วน)
  *
  * ชั้นนี้ไม่รู้จัก master data และไม่ยุ่งกับ session
  * หน้าที่คือ "รับตัวเลขเข้า คำนวณ แล้วคืนตัวเลขออก" เท่านั้น
@@ -15,9 +15,9 @@ export type StatKey = keyof CharacterStats
 export type ModifierMode = 'flat' | 'percent'
 
 /**
- * 🔧 ตัวปรับสเตตัส 1 รายการ ใช้ได้ทั้งกับไอเทมและความสามารถเฉพาะตัวของตัวละคร
+ * ตัวปรับสเตตัส 1 รายการ ใช้ได้ทั้งกับไอเทมและความสามารถเฉพาะตัวของตัวละคร
  *
- * 🔧 REQUEST (data_base): `item_effect` ใน database.dbml มีแค่ `value`
+ * REQUEST (data_base): `item_effect` ใน database.dbml มีแค่ `value`
  * ยังไม่มีฟิลด์บอกว่าค่านั้นเป็นหน่วยหรือเปอร์เซ็นต์
  * requirement.md ระบุว่า "ไอเทมส่วนใหญ่ให้เป็นหน่วย แต่มีไม่กี่ชิ้นที่ให้เป็น %"
  * → ขอเพิ่มฟิลด์ `is_percent boolean` (หรือ `mode varchar`) ในตาราง item_effect
@@ -31,8 +31,8 @@ export interface StatModifier {
 
 /**
  * Input: stats - ชุดสเตตัส, statName - ชื่อสเตตัสแบบสตริงที่มาจาก master data
- * Process: แปลงชื่อสเตตัสเป็นค่าจริง โดยถ้าไม่รู้จักชื่อนั้นจะคืน 0 แทนการพัง
- * Output: number
+ * Process: แปลงชื่อสเตตัสเป็นค่าจริง โดยถ้าไม่รู้จักชื่อนั้นจะคืน 0 แทนการหยุด
+ * Output: สเตตัส number
  */
 export function resolveStatValue(stats: CharacterStats, statName: string): number {
   const value = stats[statName as StatKey]
@@ -69,7 +69,7 @@ export function applyModifiers(
 /**
  * Input: stats - สเตตัสที่คำนวณเสร็จแล้ว
  * Process: บีบทุกค่าให้อยู่ในขอบเขตที่เกมรับได้ กันค่าติดลบหรือทะลุเพดาน
- * Output: CharacterStats ชุดใหม่ที่ปลอดภัยต่อการนำไปใช้
+ * Output: CharacterStats 
  */
 export function clampStats(stats: CharacterStats): CharacterStats {
   return {
@@ -93,8 +93,8 @@ export function clampStats(stats: CharacterStats): CharacterStats {
 
 /**
  * Input: baseIntervalSec - คูลดาวน์พื้นฐานของสกิล (วินาที), cooldownStat - สเตตัส cooldown ของผู้เล่น (%)
- * Process: ลดคูลดาวน์ตามสเตตัส แล้วบีบไม่ให้ต่ำกว่าเพดานถี่สุดที่เกมรับได้
- * Output: number (วินาทีจริงระหว่างการยิงแต่ละครั้ง)
+ * Process: ลดคูลดาวน์ตามสเตตัส แล้วกำหนดไม่ให้ลดคูลดาวน์ต่ำกว่าที่กำหนด
+ * Output: วินาทีระหว่างการยิงแต่ละครั้ง (number)
  */
 export function calcActualInterval(baseIntervalSec: number, cooldownStat: number): number {
   const reduction = Math.min(PLAYER_CONFIG.MAX_COOLDOWN_REDUCTION, Math.max(0, cooldownStat))
@@ -105,7 +105,7 @@ export function calcActualInterval(baseIntervalSec: number, cooldownStat: number
 /**
  * Input: currentHp, maxHp - เลือดปัจจุบันและสูงสุด, recovery - สเตตัสฟื้นฟูต่อวินาที, deltaSec - เวลาที่ผ่านไป
  * Process: ฟื้นเลือดตามเวลา โดยไม่ให้เกิน maxHp
- * Output: number (HP ใหม่)
+ * Output: HP ใหม่หลังฟื้นฟู (number)
  */
 export function applyRecovery(
   currentHp: number,

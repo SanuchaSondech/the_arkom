@@ -2,7 +2,7 @@ import { ChestType, CHEST_CONFIG, DROP_CONFIG, RARITY_ORDER, type RarityName } f
 import { pickWeightedDistinct, type RandomFn, type Weighted, defaultRng } from './rng'
 
 /**
- * 🎁 drop — สูตรสุ่มไอเทมและหีบสมบัติ (ฟังก์ชันบริสุทธิ์ล้วน)
+ * drop — สูตรสุ่มไอเทมและหีบสมบัติ (ฟังก์ชันบริสุทธิ์ล้วน)
  *
  * ตาม requirement.md หีบมี 3 ประเภท และแต่ละใบ "ยื่นตัวเลือกให้ผู้เล่นเลือก 1 ชิ้น"
  * ไม่ใช่ดรอปมาชิ้นเดียว ฟังก์ชันหลักจึงคืนเป็น "รายการตัวเลือก"
@@ -43,7 +43,7 @@ export function rarityRank(rarityName: string): number {
 }
 
 /**
- * Input: rarities - รายการความหายากทั้งหมด, chestType - ประเภทหีบ
+ * Input: rarities - list ความหายากทั้งหมด, chestType - ประเภทหีบ
  * Process: กรองเหลือเฉพาะความหายากที่หีบประเภทนั้นสุ่มได้ (เช่น หีบธรรมดา = F ถึง C)
  * Output: RarityEntry[]
  */

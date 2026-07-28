@@ -1,23 +1,34 @@
-import type { IMapService, MapSelectableDTO } from '../services/IMapService'
 import { MasterDataManager, SaveManager } from '../../data_base/database_services'
+import type { IMapService, MapSelectableDTO } from '../services/IMapService'
+
+/** ขนาดฉากที่ใช้เมื่อยังหาแผนที่ไม่เจอ เพื่อให้เปิดฉากได้โดยไม่พัง */
+const FALLBACK_BOUNDS = { width: 2000, height: 2000 }
 
 export class MapServiceImpl implements IMapService {
   public getSelectableMaps(): MapSelectableDTO[] {
-    const maps = MasterDataManager.getAllMaps()
     const save = SaveManager.load()
 
-    return maps.map((map) => {
+    return MasterDataManager.getAllMaps().map((map) => {
       const isUnlocked = save.unlockedMaps.includes(map.id)
-      return {
-        ...map,
-        isUnlocked,
-        canEnter: isUnlocked,
-      }
+      return { ...map, isUnlocked, canEnter: isUnlocked }
     })
   }
 
   public canEnterMap(mapId: number): boolean {
-    const save = SaveManager.load()
-    return save.unlockedMaps.includes(mapId)
+    return SaveManager.load().unlockedMaps.includes(mapId)
+  }
+
+  public getMapBounds(mapId: number): { width: number; height: number } {
+    const map = MasterDataManager.getMap(mapId)
+    if (!map) return { ...FALLBACK_BOUNDS }
+    return { width: map.width, height: map.height }
+  }
+
+  public clampToMap(x: number, y: number, mapId: number): { x: number; y: number } {
+    const { width, height } = this.getMapBounds(mapId)
+    return {
+      x: Math.min(width, Math.max(0, x)),
+      y: Math.min(height, Math.max(0, y)),
+    }
   }
 }

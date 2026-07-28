@@ -2,16 +2,16 @@ import type { StatModifier } from '../../formulas'
 import { BaseAbility } from '../BaseAbility'
 
 /**
- * 🥊 skill_type_id ของสกิล "มือเปล่า" ใน master data (public/data/lookup/skill_type.json)
+ * skill_type_id ของสกิล "มือเปล่า" ใน master data (public/data/lookup/skill_type.json)
  *
- * 🔧 REQUEST (data_base): ตอนนี้ต้องฮาร์ดโค้ด id ตรงนี้เพราะ IMasterDataManager
+ * REQUEST (data_base): ตอนนี้ต้องฮาร์ดโค้ด id ตรงนี้เพราะ IMasterDataManager
  * ค้นหา skill_type ด้วย id ได้อย่างเดียว ยังไม่มี method ค้นด้วยชื่อ
  * → ขอ `getSkillTypeByName(name: string)` เพื่อให้เลิกผูกกับเลข id
  */
 const BAREHAND_SKILL_TYPE_ID = 6
 
 /**
- * 🥊 YodAbility — ความสามารถเฉพาะตัวของ "ยอด" (character.id = 1, คลาสนักมวย)
+ * YodAbility — ความสามารถเฉพาะตัวของ "ยอด" (character.id = 1, คลาสนักมวย)
  *
  * อ้างอิงตามคำอธิบายใน public/data/character/classes.json:
  *   "physical_attack+30%, arkom_attack+10%, demerit-100%

@@ -1,11 +1,11 @@
 /**
- * 🎲 rng — ตัวสุ่มกลางของ Back-End
+ * rng — ตัวสุ่มกลางของ Back-End
  *
  * ทุกฟังก์ชันที่ต้องสุ่มในเกมต้องรับ `RandomFn` เข้ามาได้เสมอ (ค่าเริ่มต้นคือ Math.random)
  * เหตุผล: เวลาทดสอบสมดุลเกม เราส่งตัวสุ่มปลอมที่คืนค่าคงที่เข้าไปได้
  * ทำให้เขียนเทสต์และไล่บั๊กได้โดยไม่ต้องเปิดเกมจริง
  */
-
+ 
 /** ฟังก์ชันสุ่มที่คืนค่าในช่วง [0, 1) เหมือน Math.random */
 export type RandomFn = () => number
 
@@ -23,7 +23,7 @@ export function rollChance(chance: number, rng: RandomFn = defaultRng): boolean 
 }
 
 /**
- * Input: min, max - ขอบเขตจำนวนเต็ม (รวมปลายทั้งสองข้าง), rng - ตัวสุ่ม
+ * Input: min, max - ขอบเขตจำนวนเต็ม, rng - ตัวสุ่ม
  * Process: สุ่มจำนวนเต็มในช่วงที่กำหนด
  * Output: number
  */
@@ -35,14 +35,14 @@ export function randomInt(min: number, max: number, rng: RandomFn = defaultRng):
 /**
  * Input: list - รายการตัวเลือก, rng - ตัวสุ่ม
  * Process: หยิบสมาชิก 1 ตัวแบบสุ่มโอกาสเท่ากัน
- * Output: T | undefined (undefined เมื่อรายการว่าง)
+ * Output: T (สิ่งที่เป็นไปได้) | undefined 
  */
 export function pickOne<T>(list: readonly T[], rng: RandomFn = defaultRng): T | undefined {
   if (list.length === 0) return undefined
   return list[Math.floor(rng() * list.length)]
 }
 
-/** รายการตัวเลือกพร้อมน้ำหนักสำหรับการสุ่มแบบถ่วงน้ำหนัก */
+/** list ตัวเลือกพร้อมน้ำหนักสำหรับการสุ่มแบบถ่วงน้ำหนัก */
 export interface Weighted<T> {
   value: T
   weight: number
@@ -51,7 +51,7 @@ export interface Weighted<T> {
 /**
  * Input: entries - รายการพร้อมน้ำหนัก, rng - ตัวสุ่ม
  * Process: สุ่มแบบถ่วงน้ำหนัก (น้ำหนักมาก = โอกาสออกมาก) โดยข้ามรายการที่น้ำหนัก <= 0
- * Output: T | undefined (undefined เมื่อไม่มีรายการที่น้ำหนักเป็นบวกเลย)
+ * Output: T (สิ่งที่เป็นไปได้) | undefined 
  */
 export function pickWeighted<T>(
   entries: readonly Weighted<T>[],
@@ -76,7 +76,7 @@ export function pickWeighted<T>(
  * Input: entries - รายการพร้อมน้ำหนัก, count - จำนวนที่ต้องการ, rng - ตัวสุ่ม
  * Process: สุ่มแบบถ่วงน้ำหนัก "ไม่ซ้ำตัว" โดยตัดตัวที่ถูกเลือกออกจากกองทุกรอบ
  *          ใช้กับการยื่นการ์ดสกิล 5 ใบ หรือไอเทมในหีบ ที่ห้ามซ้ำกันเอง
- * Output: T[] (อาจได้น้อยกว่า count ถ้าตัวเลือกในกองมีไม่พอ)
+ * Output: T[] (สิ่งที่เป็นไปได้) (อาจได้น้อยกว่า count ถ้าตัวเลือกในกองมีไม่พอ)
  */
 export function pickWeightedDistinct<T>(
   entries: readonly Weighted<T>[],

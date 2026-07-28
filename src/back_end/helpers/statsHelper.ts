@@ -11,7 +11,7 @@ import {
 } from '../formulas'
 
 /**
- * 📊 statsHelper — ประกอบสเตตัสสุทธิของผู้เล่นจาก master data
+ * statsHelper — ประกอบสเตตัสสุทธิของผู้เล่นจาก master data
  *
  * ชั้นนี้เป็นที่แรกที่แตะ MasterDataManager หน้าที่คือ
  * "อ่านข้อมูลดิบ → แปลงเป็น input ที่ formulas กินได้ → เรียกสูตร"
@@ -48,7 +48,7 @@ export function toBaseStats(classData: ClassMasterData): CharacterStats {
  * Input: effects - เอฟเฟกต์ของไอเทมพร้อมชื่อ stat ที่ถอดรหัสแล้ว, reference - สเตตัสไว้เทียบว่าชื่อ stat ถูกต้อง
  * Process: แปลงเอฟเฟกต์ไอเทมเป็น StatModifier โดยข้ามชื่อ stat ที่ระบบไม่รู้จัก
  *
- * 🔧 REQUEST (data_base): ตาราง item_effect มีแค่ `value` ยังไม่มีฟิลด์บอกว่าเป็นหน่วยหรือเปอร์เซ็นต์
+ * REQUEST (data_base): ตาราง item_effect มีแค่ `value` ยังไม่มีฟิลด์บอกว่าเป็นหน่วยหรือเปอร์เซ็นต์
  * requirement.md ระบุว่า "ไอเทมส่วนใหญ่ให้เป็นหน่วย แต่มีไม่กี่ชิ้นที่ให้เป็น %"
  * → ขอเพิ่ม `is_percent boolean` ในตาราง item_effect
  *   ระหว่างนี้แปลงเป็น 'flat' ทั้งหมดไปก่อน

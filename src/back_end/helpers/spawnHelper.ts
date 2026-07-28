@@ -4,9 +4,9 @@ import { WAVE_CONFIG } from '../config/gameConfig'
 import { calcEnemyAttack, calcEnemyHp, calcSpawnInterval } from '../formulas'
 
 /**
- * 👻 spawnHelper — เตรียมข้อมูลศัตรูและแผนการสปอนประจำ wave
+ * spawnHelper — เตรียมข้อมูลศัตรูและแผนการสปอนประจำ wave
  *
- * 🔧 REQUEST (data_base): ตาราง wave ไม่มีฟิลด์ระบุว่าตัวไหนคือบอสของ wave นั้น
+ * REQUEST (data_base): ตาราง wave ไม่มีฟิลด์ระบุว่าตัวไหนคือบอสของ wave นั้น
  * ตอนนี้จึงต้องดูจากชื่อใน enemy_type แทน (ตาม note ใน database.dbml คือ 'ธรรมดา, elite, boss')
  * → ถ้ามี `wave.boss_enemy_id` หรือ method `getEnemiesByType(typeName)` จะแม่นกว่านี้มาก
  */
@@ -51,6 +51,16 @@ export function isBoss(enemy: DetailedEnemyDTO): boolean {
  */
 export function isElite(enemy: DetailedEnemyDTO): boolean {
   return enemy.enemyType?.name.toLowerCase() === ENEMY_TYPE_ELITE
+}
+
+/**
+ * Input: ไม่มี
+ * Process: นับจำนวน wave ที่มีข้อมูลจริงใน master data
+ *          ใช้แยกว่า wave นั้น "มีข้อมูลของตัวเอง" หรือกำลังเล่นเลยข้อมูลไปแล้ว
+ * Output: number
+ */
+export function getWaveCount(): number {
+  return MasterDataManager.getAllWaveDetails().length
 }
 
 /**

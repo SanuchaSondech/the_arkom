@@ -18,7 +18,7 @@ import {
 } from '../formulas'
 
 /**
- * ⚔️ combatHelper — ประกอบข้อมูลการต่อสู้จาก master data แล้วส่งเข้าสูตร
+ * combatHelper — ประกอบข้อมูลการต่อสู้จาก master data แล้วส่งเข้าสูตร
  *
  * งานหลักคือแปลง `statName` ที่เป็นสตริงใน damage_scale ให้กลายเป็นค่าจริง
  * จากสเตตัสของผู้เล่น ก่อนส่งเข้า resolveDamage()

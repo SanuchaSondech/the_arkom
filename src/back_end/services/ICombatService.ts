@@ -1,21 +1,56 @@
-import type { DamageInput, DamageResult } from '../helpers/damageHelper'
-import type { EnemyStats } from '../helpers/spawnHelper'
+import type { CharacterStats } from '../../types'
+import type { DamageOutcome } from '../formulas'
+import type { SkillEffectOutcome } from '../helpers'
+import type { EnemyRuntimeStats } from '../helpers'
+
+export type { DamageOutcome, SkillEffectOutcome, EnemyRuntimeStats }
+
+/** ผลลัพธ์ครบชุดของการที่สกิลผู้เล่นชนศัตรู 1 ครั้ง */
+export interface PlayerHitResult {
+  damage: DamageOutcome
+  /** เอฟเฟกต์พิเศษที่ติดไปด้วย (null = ไม่ติด หรือสกิลนี้ไม่มีเอฟเฟกต์) */
+  effect: SkillEffectOutcome | null
+}
 
 /**
- * ⚔️ ICombatService — Interface สัญญาบริการประมวลผลการต่อสู้ (Spring Boot Style Contract)
+ * ICombatService — บริการประมวลผลการต่อสู้
  */
 export interface ICombatService {
   /**
-   * Input: input - ข้อมูลผู้โจมตี ผู้ถูกโจมตี สเตตัส และประเภทอาวุธ (DamageInput)
-   * Process: คำนวณความเสียหาย คริติคอล พลังป้องกัน และตัวคูณแพ้ทางตามสูตรการต่อสู้
-   * Output: DamageResult (ผลลัพธ์ความเสียหายสุทธิ, สถานะติดคริติคอล, HP ที่เหลืออยู่)
+   * Input: characterId, skillId, level - สกิลที่ยิง, attackerStats - สเตตัสผู้เล่น, targetDefense - เกราะเป้าหมาย
+   * Process: คำนวณดาเมจผ่านสูตรสเกล + คริ + เกราะ แล้วทอยเอฟเฟกต์พิเศษต่อ
+   * Output: PlayerHitResult | null (null เมื่อหาสกิลไม่เจอ)
    */
-  processHit(input: DamageInput): DamageResult
+  processPlayerHit(params: {
+    characterId: number
+    skillId: number
+    level: number
+    attackerStats: CharacterStats
+    targetDefense: number
+  }): PlayerHitResult | null
 
   /**
-   * Input: enemyId - หมายเลข ID มอนสเตอร์, waveHpMult - ตัวคูณ HP ตาม Wave, waveAtkMult - ตัวคูณ Atk ตาม Wave
-   * Process: อ่าน Master Data มอนสเตอร์ และปรับสเกลค่าพลังตามความยากของ Wave ปัจจุบัน
-   * Output: EnemyStats | null (สเตตัสสุทธิของมอนสเตอร์พร้อมเกิดในด่าน หรือ null ถ้าไม่พบ ID)
+   * Input: enemyAttack - พลังโจมตีศัตรูที่สเกลแล้ว, characterId - ตัวละคร, playerStats - สเตตัสผู้เล่น
+   * Process: หักเกราะผู้เล่นและเปิดช่องให้ความสามารถเฉพาะตัวลดดาเมจ
+   * Output: number (ดาเมจที่เข้าตัวผู้เล่นจริง)
    */
-  createEnemyStats(enemyId: number, waveHpMult?: number, waveAtkMult?: number): EnemyStats | null
+  processEnemyHit(params: {
+    enemyAttack: number
+    characterId: number
+    playerStats: CharacterStats
+  }): number
+
+  /**
+   * Input: enemyId - ศัตรู, waveNumber - wave ปัจจุบัน
+   * Process: ดึงสเตตัสศัตรูแล้วสเกลตามความยากของ wave นั้น
+   * Output: EnemyRuntimeStats | null
+   */
+  createEnemyStats(enemyId: number, waveNumber: number): EnemyRuntimeStats | null
+
+  /**
+   * Input: currentHp - เลือดปัจจุบัน, damage - ดาเมจที่รับ
+   * Process: หักเลือดแล้วเขียนกลับเข้า session พร้อมบอกว่าตายหรือยัง
+   * Output: { hp, isDead }
+   */
+  applyDamageToPlayer(currentHp: number, damage: number): { hp: number; isDead: boolean }
 }
