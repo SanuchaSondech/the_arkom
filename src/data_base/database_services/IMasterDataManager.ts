@@ -6,6 +6,19 @@ import type {
   ItemMasterData,
   MapMasterData,
   RarityMasterData,
+  StatTypeMasterData,
+  AiTypeMasterData,
+  EnemyTypeMasterData,
+  SkillTypeMasterData,
+  ItemCategoryMasterData,
+  SkillTypeMappingMasterData,
+  DamageScaleMasterData,
+  SkillEffectMasterData,
+  SkillEffectScaleMasterData,
+  BulletMasterData,
+  ItemCategoryMappingMasterData,
+  ItemEffectMasterData,
+  WaveMasterData,
 } from '../../types'
 
 export type {
@@ -16,6 +29,19 @@ export type {
   ItemMasterData,
   MapMasterData,
   RarityMasterData,
+  StatTypeMasterData,
+  AiTypeMasterData,
+  EnemyTypeMasterData,
+  SkillTypeMasterData,
+  ItemCategoryMasterData,
+  SkillTypeMappingMasterData,
+  DamageScaleMasterData,
+  SkillEffectMasterData,
+  SkillEffectScaleMasterData,
+  BulletMasterData,
+  ItemCategoryMappingMasterData,
+  ItemEffectMasterData,
+  WaveMasterData,
 }
 
 /**
@@ -29,87 +55,40 @@ export interface IMasterDataManager {
    */
   init(scene: Phaser.Scene): void
 
-  /**
-   * Input: id - หมายเลข ID ของคลาส
-   * Process: ค้นหาข้อมูลคลาสใน Map ด้วย ID
-   * Output: ClassMasterData หรือ undefined (ถ้าไม่พบ)
-   */
   getClass(id: number): ClassMasterData | undefined
-
-  /**
-   * Input: id - หมายเลข ID ของตัวละคร
-   * Process: ค้นหาข้อมูลตัวละครใน Map ด้วย ID
-   * Output: CharacterMasterData หรือ undefined (ถ้าไม่พบ)
-   */
   getCharacter(id: number): CharacterMasterData | undefined
-
-  /**
-   * Input: id - หมายเลข ID ของสกิล
-   * Process: ค้นหาข้อมูลสกิลใน Map ด้วย ID
-   * Output: SkillMasterData หรือ undefined (ถ้าไม่พบ)
-   */
   getSkill(id: number): SkillMasterData | undefined
-
-  /**
-   * Input: id - หมายเลข ID ของมอนสเตอร์
-   * Process: ค้นหาข้อมูลมอนสเตอร์ใน Map ด้วย ID
-   * Output: EnemyMasterData หรือ undefined (ถ้าไม่พบ)
-   */
   getEnemy(id: number): EnemyMasterData | undefined
-
-  /**
-   * Input: id - หมายเลข ID ของไอเทม
-   * Process: ค้นหาข้อมูลไอเทมใน Map ด้วย ID
-   * Output: ItemMasterData หรือ undefined (ถ้าไม่พบ)
-   */
   getItem(id: number): ItemMasterData | undefined
-
-  /**
-   * Input: id - หมายเลข ID ของแผนที่
-   * Process: ค้นหาข้อมูลแผนที่ใน Map ด้วย ID
-   * Output: MapMasterData หรือ undefined (ถ้าไม่พบ)
-   */
   getMap(id: number): MapMasterData | undefined
-
-  /**
-   * Input: id - หมายเลข ID ของระดับความหายาก
-   * Process: ค้นหาข้อมูลความหายากใน Map ด้วย ID
-   * Output: RarityMasterData หรือ undefined (ถ้าไม่พบ)
-   */
   getRarity(id: number): RarityMasterData | undefined
 
-  /**
-   * Input: ไม่มี
-   * Process: แปลงข้อมูลคลาสทั้งหมดใน Map เป็น Array
-   * Output: ClassMasterData[] (รายการคลาสทั้งหมด)
-   */
+  getStatType(id: number): StatTypeMasterData | undefined
+  getAiType(id: number): AiTypeMasterData | undefined
+  getEnemyType(id: number): EnemyTypeMasterData | undefined
+  getSkillType(id: number): SkillTypeMasterData | undefined
+  getItemCategory(id: number): ItemCategoryMasterData | undefined
+  getBullet(id: number): BulletMasterData | undefined
+  getSkillEffect(id: number): SkillEffectMasterData | undefined
+  getWave(id: number): WaveMasterData | undefined
+
   getAllClasses(): ClassMasterData[]
-
-  /**
-   * Input: ไม่มี
-   * Process: แปลงข้อมูลตัวละครทั้งหมดใน Map เป็น Array
-   * Output: CharacterMasterData[] (รายการตัวละครทั้งหมด)
-   */
   getAllCharacters(): CharacterMasterData[]
-
-  /**
-   * Input: ไม่มี
-   * Process: แปลงข้อมูลแผนที่ทั้งหมดใน Map เป็น Array
-   * Output: MapMasterData[] (รายการแผนที่ทั้งหมด)
-   */
   getAllMaps(): MapMasterData[]
-
-  /**
-   * Input: ไม่มี
-   * Process: แปลงข้อมูลความหายากทั้งหมดใน Map เป็น Array
-   * Output: RarityMasterData[] (รายการความหายากทั้งหมด)
-   */
   getAllRarities(): RarityMasterData[]
-
-  /**
-   * Input: ไม่มี
-   * Process: แปลงข้อมูลไอเทมทั้งหมดใน Map เป็น Array
-   * Output: ItemMasterData[] (รายการไอเทมทั้งหมด)
-   */
   getAllItems(): ItemMasterData[]
+  getAllSkills(): SkillMasterData[]
+  getAllEnemies(): EnemyMasterData[]
+  getAllWaves(): WaveMasterData[]
+
+  /** ค้นหาความสัมพันธ์ประเภทสกิลตาม skillId */
+  getSkillTypeMappingsBySkillId(skillId: number): SkillTypeMappingMasterData[]
+  /** ค้นหาสูตรคูณความแรงสกิลตาม skillId และเลเวล */
+  getDamageScalesBySkillId(skillId: number, level?: number): DamageScaleMasterData[]
+  /** ค้นหาสเกลเอฟเฟกต์สกิลตาม skillEffectId และเลเวล */
+  getSkillEffectScalesByEffectId(effectId: number, level?: number): SkillEffectScaleMasterData[]
+  /** ค้นหาหมวดหมู่ของไอเทมตาม itemId */
+  getItemCategoryMappingsByItemId(itemId: number): ItemCategoryMappingMasterData[]
+  /** ค้นหาบัฟ/เอฟเฟกต์ของไอเทมตาม itemId */
+  getItemEffectsByItemId(itemId: number): ItemEffectMasterData[]
 }
