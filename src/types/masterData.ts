@@ -112,3 +112,148 @@ export interface RarityMasterData {
   name: string
   drop_weight: number
 }
+
+/**
+ * 🔖 StatTypeMasterData — ประเภทชื่อสเตตัสอ้างอิง
+ */
+export interface StatTypeMasterData {
+  id: number
+  name: string
+}
+
+/**
+ * 🤖 AiTypeMasterData — พฤติกรรม AI ของผี
+ */
+export interface AiTypeMasterData {
+  id: number
+  name: string
+  description: string
+}
+
+/**
+ * ☠️ EnemyTypeMasterData — ระดับความอันตรายของผี (ธรรมดา, elite, boss)
+ */
+export interface EnemyTypeMasterData {
+  id: number
+  name: string
+  description: string
+}
+
+/**
+ * 🏷️ SkillTypeMasterData — ประเภทของทักษะ (ระยะประชิด, ระยะไกล, กลุ่ม ฯลฯ)
+ */
+export interface SkillTypeMasterData {
+  id: number
+  name: string
+  description: string
+}
+
+/**
+ * 🗂️ ItemCategoryMasterData — หมวดหมู่ของไอเทม (เครื่องราง, อาวุธ, ของใช้)
+ */
+export interface ItemCategoryMasterData {
+  id: number
+  name: string
+  description: string
+}
+
+/**
+ * 🔗 SkillTypeMappingMasterData — ความสัมพันธ์ทักษะ ↔ ประเภททักษะ
+ */
+export interface SkillTypeMappingMasterData {
+  id: number
+  skill_id: number
+  skill_type_id: number
+}
+
+/**
+ * 📈 DamageScaleMasterData — สูตรคูณความแรงทักษะตามสเตตัสและเลเวล
+ */
+export interface DamageScaleMasterData {
+  id: number
+  skill_id: number
+  stat_type_id: number
+  percentage: number
+  skill_level: number
+}
+
+/**
+ * ✨ SkillEffectMasterData — ข้อมูลเอฟเฟกต์พิเศษของสกิล (ติดไฟ, สโลว์, ดูดเลือด)
+ */
+export interface SkillEffectMasterData {
+  id: number
+  name: string
+  effect_type: string
+  target: string
+  chance: number
+  base_value: number
+  duration: number
+}
+
+/**
+ * 📊 SkillEffectScaleMasterData — ข้อมูลสเกลเอฟเฟกต์พิเศษตามสเตตัสและเลเวล
+ */
+export interface SkillEffectScaleMasterData {
+  id: number
+  skill_effect_id: number
+  stat_type_id: number
+  percentage: number
+  skill_level: number
+}
+
+/**
+ * 🔫 BulletMasterData — ข้อมูลกระสุนที่สกิลใช้
+ */
+export interface BulletMasterData {
+  id: number
+  name: string
+  image_path?: string
+  base_speed: number
+  base_size: number
+  pierce: number
+  bounce: number
+  lifetime: number
+  shape: string
+}
+
+/**
+ * 🏷️ ItemCategoryMappingMasterData — ความสัมพันธ์ไอเทม ↔ หมวดหมู่ไอเทม
+ */
+export interface ItemCategoryMappingMasterData {
+  id: number
+  item_id: number
+  category_id: number
+}
+
+/**
+ * ⚡ ItemEffectMasterData — บัฟ/สเตตัสที่ไอเทมเพิ่มให้ผู้เล่น
+ */
+export interface ItemEffectMasterData {
+  id: number
+  item_id: number
+  stat_type_id: number
+  value: number
+}
+
+/**
+ * 🌊 WaveMasterData — ข้อมูล Wave เวลา และตัวคูณสเกลความยาก
+ */
+export interface WaveMasterData {
+  id: number
+  name: string
+  time_start: number
+  time_end?: number
+  hp_multiplier: number
+  attack_multiplier: number
+}
+
+/**
+ * 🌊 WaveEnemyMasterData — ความสัมพันธ์ Wave ↔ ศัตรู (อัตราการสปอนมอนสเตอร์)
+ */
+export interface WaveEnemyMasterData {
+  id: number
+  wave_id: number
+  enemy_id: number
+  spawn_rate: number
+  max_on_screen?: number
+}

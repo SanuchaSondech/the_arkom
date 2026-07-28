@@ -20,7 +20,6 @@ export function applyItemEffects(
 export function clampStats(stats: CharacterStats): CharacterStats {
   return {
     ...stats,
-    hp:             Math.max(1,    stats.hp),
     maxHp:          Math.max(1,    stats.maxHp),
     defense:        Math.max(0,    stats.defense),
     recovery:       Math.max(0,    stats.recovery),

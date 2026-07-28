@@ -33,7 +33,6 @@ export function buildPlayerStats(params: {
   const { classData, classId, items = [] } = params
 
   const base: CharacterStats = {
-    hp:              classData.hp,
     maxHp:           classData.hp,
     defense:         classData.defense,
     recovery:        classData.recovery,

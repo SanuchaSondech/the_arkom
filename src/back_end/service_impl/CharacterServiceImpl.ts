@@ -41,7 +41,7 @@ export class CharacterServiceImpl implements ICharacterService {
     if (!classData) return
 
     const stats = this.getInitialStats(characterId)
-    const initialHp = stats ? stats.hp : classData.hp
+    const initialHp = stats ? stats.maxHp : classData.hp
 
     GameSessionManager.startNewSession({
       characterId,
