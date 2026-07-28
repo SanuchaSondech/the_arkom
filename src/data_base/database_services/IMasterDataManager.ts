@@ -19,6 +19,11 @@ import type {
   ItemCategoryMappingMasterData,
   ItemEffectMasterData,
   WaveMasterData,
+  DetailedSkillDTO,
+  DetailedItemDTO,
+  DamageScaleDetail,
+  SkillEffectScaleDetail,
+  ItemEffectDetail,
 } from '../../types'
 
 export type {
@@ -42,10 +47,15 @@ export type {
   ItemCategoryMappingMasterData,
   ItemEffectMasterData,
   WaveMasterData,
+  DetailedSkillDTO,
+  DetailedItemDTO,
+  DamageScaleDetail,
+  SkillEffectScaleDetail,
+  ItemEffectDetail,
 }
 
 /**
- * 📦 IMasterDataManager — Interface สัญญาบริการจัดการข้อมูลหลักแบบอ่านอย่างเดียว (Master Data)
+ * 📦 IMasterDataManager — Interface สัญญาบริการจัดการข้อมูลหลักแบบอ่านอย่างเดียว (Master Data Layer)
  */
 export interface IMasterDataManager {
   /**
@@ -91,4 +101,32 @@ export interface IMasterDataManager {
   getItemCategoryMappingsByItemId(itemId: number): ItemCategoryMappingMasterData[]
   /** ค้นหาบัฟ/เอฟเฟกต์ของไอเทมตาม itemId */
   getItemEffectsByItemId(itemId: number): ItemEffectMasterData[]
+
+  /**
+   * Input: skillId - หมายเลข ID ของสกิล, level - เลเวลของสกิล (1-7)
+   * Process: ประกอบข้อมูลสกิล กระสุน ประเภท สูตรความเสียหาย และเอฟเฟกต์ ใน Data Layer เป็น DTO ฉบับเต็ม
+   * Output: DetailedSkillDTO | undefined
+   */
+  getSkillDetail(skillId: number, level: number): DetailedSkillDTO | undefined
+
+  /**
+   * Input: skillId - หมายเลข ID ของสกิล
+   * Process: วนลูปประกอบข้อมูลสกิลแบบละเอียดตั้งแต่เลเวล 1 ถึง 7
+   * Output: DetailedSkillDTO[]
+   */
+  getAllSkillLevelDetails(skillId: number): DetailedSkillDTO[]
+
+  /**
+   * Input: itemId - หมายเลข ID ของไอเทม
+   * Process: ประกอบข้อมูลไอเทม ความหายาก หมวดหมู่ และเอฟเฟกต์/บัฟสเตตัส ใน Data Layer เป็น DTO ฉบับเต็ม
+   * Output: DetailedItemDTO | undefined
+   */
+  getItemDetail(itemId: number): DetailedItemDTO | undefined
+
+  /**
+   * Input: ไม่มี
+   * Process: ดึงไอเทมทั้งหมดมาประกอบข้อมูลความหายาก หมวดหมู่ และเอฟเฟกต์บัฟ
+   * Output: DetailedItemDTO[]
+   */
+  getAllItemDetails(): DetailedItemDTO[]
 }

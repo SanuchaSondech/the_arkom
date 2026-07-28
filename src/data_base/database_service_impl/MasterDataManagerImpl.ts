@@ -20,6 +20,11 @@ import type {
   ItemCategoryMappingMasterData,
   ItemEffectMasterData,
   WaveMasterData,
+  DetailedSkillDTO,
+  DetailedItemDTO,
+  DamageScaleDetail,
+  SkillEffectScaleDetail,
+  ItemEffectDetail,
 } from '../database_services/IMasterDataManager'
 
 export class MasterDataManagerImpl implements IMasterDataManager {
@@ -134,6 +139,101 @@ export class MasterDataManagerImpl implements IMasterDataManager {
 
   public getItemEffectsByItemId(itemId: number): ItemEffectMasterData[] {
     return this.itemEffects.filter((e) => e.item_id === itemId)
+  }
+
+  public getSkillDetail(skillId: number, level: number): DetailedSkillDTO | undefined {
+    const skill = this.getSkill(skillId)
+    if (!skill) return undefined
+
+    const bullet = this.getBullet(skill.bullet_id) || null
+    const typeMappings = this.getSkillTypeMappingsBySkillId(skillId)
+    const types = typeMappings
+      .map((m) => this.getSkillType(m.skill_type_id))
+      .filter((t): t is NonNullable<typeof t> => t !== undefined)
+
+    const rawDamageScales = this.getDamageScalesBySkillId(skillId, level)
+    const damageScales: DamageScaleDetail[] = rawDamageScales.map((s) => {
+      const statType = this.getStatType(s.stat_type_id)
+      return {
+        ...s,
+        statName: statType ? statType.name : 'unknown',
+      }
+    })
+
+    const effect = skill.skill_effect_id ? this.getSkillEffect(skill.skill_effect_id) || null : null
+    const rawEffectScales = effect ? this.getSkillEffectScalesByEffectId(effect.id, level) : []
+    const effectScales: SkillEffectScaleDetail[] = rawEffectScales.map((s) => {
+      const statType = this.getStatType(s.stat_type_id)
+      return {
+        ...s,
+        statName: statType ? statType.name : 'unknown',
+      }
+    })
+
+    return {
+      ...skill,
+      level,
+      speed: bullet ? bullet.base_speed : 0,
+      size: bullet ? bullet.base_size : 0,
+      shape: bullet ? bullet.shape : 'circle',
+      pierce: bullet ? bullet.pierce : 0,
+      bounce: bullet ? bullet.bounce : 0,
+      lifetime: bullet ? bullet.lifetime : 0,
+      bulletImagePath: bullet ? bullet.image_path : undefined,
+      bullet,
+      types,
+      damageScales,
+      effect,
+      effectScales,
+    }
+  }
+
+  public getAllSkillLevelDetails(skillId: number): DetailedSkillDTO[] {
+    const details: DetailedSkillDTO[] = []
+    const MAX_LEVEL = 7
+
+    for (let level = 1; level <= MAX_LEVEL; level++) {
+      const detail = this.getSkillDetail(skillId, level)
+      if (detail) {
+        details.push(detail)
+      }
+    }
+
+    return details
+  }
+
+  public getItemDetail(itemId: number): DetailedItemDTO | undefined {
+    const item = this.getItem(itemId)
+    if (!item) return undefined
+
+    const rarity = this.getRarity(item.rarity_id) || null
+    const categoryMappings = this.getItemCategoryMappingsByItemId(itemId)
+    const categories = categoryMappings
+      .map((m) => this.getItemCategory(m.category_id))
+      .filter((c): c is NonNullable<typeof c> => c !== undefined)
+
+    const rawEffects = this.getItemEffectsByItemId(itemId)
+    const effects: ItemEffectDetail[] = rawEffects.map((e) => {
+      const statType = this.getStatType(e.stat_type_id)
+      return {
+        ...e,
+        statName: statType ? statType.name : 'unknown',
+      }
+    })
+
+    return {
+      ...item,
+      rarity,
+      categories,
+      effects,
+    }
+  }
+
+  public getAllItemDetails(): DetailedItemDTO[] {
+    const items = this.getAllItems()
+    return items
+      .map((item) => this.getItemDetail(item.id))
+      .filter((d): d is DetailedItemDTO => d !== undefined)
   }
 }
 
