@@ -25,6 +25,9 @@ export class GameSessionManagerImpl implements IGameSessionManager {
   private playerY: number = 0
 
   private equippedSkillsMap = new Map<number, number>()
+  private cachedEquippedSkillIds: number[] | null = null
+  private cachedEquippedSkills: EquippedSkillEntry[] | null = null
+
   private inventoryItemIds: number[] = []
   private skillCooldowns: SkillCooldownSnapshot[] = []
   private activeStatusEffects: ActiveStatusEffectSnapshot[] = []
@@ -48,6 +51,8 @@ export class GameSessionManagerImpl implements IGameSessionManager {
     this.playerY = 0
 
     this.equippedSkillsMap.clear()
+    this.cachedEquippedSkillIds = null
+    this.cachedEquippedSkills = null
     this.inventoryItemIds = []
     this.skillCooldowns = []
     this.activeStatusEffects = []
@@ -71,6 +76,8 @@ export class GameSessionManagerImpl implements IGameSessionManager {
     this.playerY = snapshot.playerY
 
     this.equippedSkillsMap.clear()
+    this.cachedEquippedSkillIds = null
+    this.cachedEquippedSkills = null
     if (snapshot.equippedSkills && snapshot.equippedSkills.length > 0) {
       for (const s of snapshot.equippedSkills) {
         this.equippedSkillsMap.set(s.skillId, s.level)
@@ -156,33 +163,45 @@ export class GameSessionManagerImpl implements IGameSessionManager {
   public getPlayerPosition(): { x: number; y: number } { return { x: this.playerX, y: this.playerY } }
 
   public getEquippedSkillIds(): number[] {
-    return Array.from(this.equippedSkillsMap.keys())
+    if (!this.cachedEquippedSkillIds) {
+      this.cachedEquippedSkillIds = Array.from(this.equippedSkillsMap.keys())
+    }
+    return this.cachedEquippedSkillIds
   }
   public setEquippedSkillIds(skillIds: number[]): void {
     this.equippedSkillsMap.clear()
     for (const id of skillIds) {
       this.equippedSkillsMap.set(id, 1)
     }
+    this.cachedEquippedSkillIds = null
+    this.cachedEquippedSkills = null
   }
 
   public getEquippedSkills(): EquippedSkillEntry[] {
-    const list: EquippedSkillEntry[] = []
-    for (const [skillId, level] of this.equippedSkillsMap.entries()) {
-      list.push({ skillId, level })
+    if (!this.cachedEquippedSkills) {
+      const list: EquippedSkillEntry[] = []
+      for (const [skillId, level] of this.equippedSkillsMap.entries()) {
+        list.push({ skillId, level })
+      }
+      this.cachedEquippedSkills = list
     }
-    return list
+    return this.cachedEquippedSkills
   }
   public setEquippedSkills(skills: EquippedSkillEntry[]): void {
     this.equippedSkillsMap.clear()
     for (const s of skills) {
       this.equippedSkillsMap.set(s.skillId, s.level)
     }
+    this.cachedEquippedSkillIds = null
+    this.cachedEquippedSkills = null
   }
 
   public addOrUpgradeSkill(skillId: number): number {
     const current = this.equippedSkillsMap.get(skillId) ?? 0
     const newLevel = current + 1
     this.equippedSkillsMap.set(skillId, newLevel)
+    this.cachedEquippedSkillIds = null
+    this.cachedEquippedSkills = null
     return newLevel
   }
 
@@ -190,21 +209,21 @@ export class GameSessionManagerImpl implements IGameSessionManager {
     return this.equippedSkillsMap.get(skillId) ?? 0
   }
 
-  public getInventoryItemIds(): number[] { return [...this.inventoryItemIds] }
+  public getInventoryItemIds(): number[] { return this.inventoryItemIds }
   public setInventoryItemIds(itemIds: number[]): void { this.inventoryItemIds = [...itemIds] }
 
   public getSkillCooldowns(): SkillCooldownSnapshot[] {
-    return this.skillCooldowns.map((cooldown) => ({ ...cooldown }))
+    return this.skillCooldowns
   }
   public setSkillCooldowns(cooldowns: SkillCooldownSnapshot[]): void {
-    this.skillCooldowns = cooldowns.map((cooldown) => ({ ...cooldown }))
+    this.skillCooldowns = cooldowns
   }
 
   public getActiveStatusEffects(): ActiveStatusEffectSnapshot[] {
-    return this.activeStatusEffects.map((effect) => ({ ...effect }))
+    return this.activeStatusEffects
   }
   public setActiveStatusEffects(effects: ActiveStatusEffectSnapshot[]): void {
-    this.activeStatusEffects = effects.map((effect) => ({ ...effect }))
+    this.activeStatusEffects = effects
   }
 }
 

@@ -1,36 +1,15 @@
+import type { IMasterDataManager } from '../database_services/IMasterDataManager'
 import type {
-  IMasterDataManager,
-  ClassMasterData,
-  CharacterMasterData,
-  SkillMasterData,
-  SkillBranchMasterData,
-  EnemyMasterData,
-  ItemMasterData,
-  MapMasterData,
-  RarityMasterData,
-  StatTypeMasterData,
-  AiTypeMasterData,
-  EnemyTypeMasterData,
-  SkillTypeMasterData,
-  ItemCategoryMasterData,
-  SkillTypeMappingMasterData,
-  DamageScaleMasterData,
-  SkillEffectMasterData,
-  SkillEffectScaleMasterData,
-  BulletMasterData,
-  ItemCategoryMappingMasterData,
-  ItemEffectMasterData,
-  WaveMasterData,
-  WaveEnemyMasterData,
-  DetailedSkillDTO,
-  DetailedItemDTO,
-  DetailedCharacterDTO,
-  DetailedEnemyDTO,
-  DetailedMapDTO,
-  DetailedWaveDTO,
-  ChestTypeMasterData,
-  DetailedChestTypeDTO,
-} from '../database_services/IMasterDataManager'
+  ClassMasterData, CharacterMasterData, SkillMasterData, SkillBranchMasterData,
+  EnemyMasterData, ItemMasterData, MapMasterData, RarityMasterData,
+  StatTypeMasterData, AiTypeMasterData, EnemyTypeMasterData, SkillTypeMasterData,
+  ItemCategoryMasterData, SkillTypeMappingMasterData, DamageScaleMasterData,
+  SkillEffectMasterData, SkillEffectScaleMasterData, BulletMasterData,
+  ItemCategoryMappingMasterData, ItemEffectMasterData, WaveMasterData,
+  WaveEnemyMasterData, ChestTypeMasterData,
+  DetailedSkillDTO, DetailedItemDTO, DetailedCharacterDTO, DetailedEnemyDTO,
+  DetailedMapDTO, DetailedWaveDTO, DetailedChestTypeDTO,
+} from '../../types'
 
 import { buildCharacterDetail, buildAllCharacterDetails } from './helpers/characterHelper'
 import { buildSkillDetail, buildAllSkillLevelDetails } from './helpers/skillHelper'
@@ -59,13 +38,49 @@ export class MasterDataManagerImpl implements IMasterDataManager {
   private waves = new Map<number, WaveMasterData>()
 
   private skillTypeMappings: SkillTypeMappingMasterData[] = []
+  private skillTypeMappingsBySkillId = new Map<number, SkillTypeMappingMasterData[]>()
+
   private skillBranches: SkillBranchMasterData[] = []
   private skillBranchesByParentId = new Map<number, SkillBranchMasterData[]>()
+
   private damageScales: DamageScaleMasterData[] = []
+  private damageScalesBySkillId = new Map<number, DamageScaleMasterData[]>()
+  private damageScalesBySkillIdAndLevel = new Map<string, DamageScaleMasterData[]>()
+
   private skillEffectScales: SkillEffectScaleMasterData[] = []
+  private skillEffectScalesByEffectId = new Map<number, SkillEffectScaleMasterData[]>()
+  private skillEffectScalesByEffectIdAndLevel = new Map<string, SkillEffectScaleMasterData[]>()
+
   private itemCategoryMappings: ItemCategoryMappingMasterData[] = []
+  private itemCategoryMappingsByItemId = new Map<number, ItemCategoryMappingMasterData[]>()
+
   private itemEffects: ItemEffectMasterData[] = []
+  private itemEffectsByItemId = new Map<number, ItemEffectMasterData[]>()
+
   private waveEnemies: WaveEnemyMasterData[] = []
+  private waveEnemiesByWaveId = new Map<number, WaveEnemyMasterData[]>()
+
+  // High-level DTO Caches (0 CPU, 0 allocation per frame/hit)
+  private characterDetailCache = new Map<number, DetailedCharacterDTO>()
+  private allCharacterDetailsCache: DetailedCharacterDTO[] | null = null
+
+  private skillDetailCache = new Map<string, DetailedSkillDTO>()
+  private allSkillLevelDetailsCache = new Map<number, DetailedSkillDTO[]>()
+
+  private itemDetailCache = new Map<number, DetailedItemDTO>()
+  private allItemDetailsCache: DetailedItemDTO[] | null = null
+
+  private chestTypeDetailCache = new Map<number, DetailedChestTypeDTO>()
+  private allChestTypeDetailsCache: DetailedChestTypeDTO[] | null = null
+
+  private enemyDetailCache = new Map<number, DetailedEnemyDTO>()
+  private allEnemyDetailsCache: DetailedEnemyDTO[] | null = null
+
+  private mapDetailCache = new Map<number, DetailedMapDTO>()
+  private allMapDetailsCache: DetailedMapDTO[] | null = null
+
+  private waveDetailCache = new Map<number, DetailedWaveDTO>()
+  private allWaveDetailsCache: DetailedWaveDTO[] | null = null
 
   private initialized = false
 
@@ -90,7 +105,15 @@ export class MasterDataManagerImpl implements IMasterDataManager {
     this.loadMap(scene, 'skill_effects', this.skillEffects)
     this.loadMap(scene, 'waves', this.waves)
 
+    // Build Junction & Mapping Tables with O(1) Index Maps
     this.skillTypeMappings = scene.cache.json.get('skill_type_mappings') || []
+    this.skillTypeMappingsBySkillId.clear()
+    for (const m of this.skillTypeMappings) {
+      const list = this.skillTypeMappingsBySkillId.get(m.skill_id) || []
+      list.push(m)
+      this.skillTypeMappingsBySkillId.set(m.skill_id, list)
+    }
+
     this.skillBranches = scene.cache.json.get('skill_branches') || []
     this.skillBranchesByParentId.clear()
     for (const b of this.skillBranches) {
@@ -100,13 +123,85 @@ export class MasterDataManagerImpl implements IMasterDataManager {
     }
 
     this.damageScales = scene.cache.json.get('damage_scales') || []
+    this.damageScalesBySkillId.clear()
+    this.damageScalesBySkillIdAndLevel.clear()
+    for (const s of this.damageScales) {
+      const bySkill = this.damageScalesBySkillId.get(s.skill_id) || []
+      bySkill.push(s)
+      this.damageScalesBySkillId.set(s.skill_id, bySkill)
+
+      const key = `${s.skill_id}_${s.skill_level}`
+      const bySkillLevel = this.damageScalesBySkillIdAndLevel.get(key) || []
+      bySkillLevel.push(s)
+      this.damageScalesBySkillIdAndLevel.set(key, bySkillLevel)
+    }
+
     this.skillEffectScales = scene.cache.json.get('skill_effect_scales') || []
+    this.skillEffectScalesByEffectId.clear()
+    this.skillEffectScalesByEffectIdAndLevel.clear()
+    for (const s of this.skillEffectScales) {
+      const byEffect = this.skillEffectScalesByEffectId.get(s.skill_effect_id) || []
+      byEffect.push(s)
+      this.skillEffectScalesByEffectId.set(s.skill_effect_id, byEffect)
+
+      const key = `${s.skill_effect_id}_${s.skill_level}`
+      const byEffectLevel = this.skillEffectScalesByEffectIdAndLevel.get(key) || []
+      byEffectLevel.push(s)
+      this.skillEffectScalesByEffectIdAndLevel.set(key, byEffectLevel)
+    }
+
     this.itemCategoryMappings = scene.cache.json.get('item_category_mappings') || []
+    this.itemCategoryMappingsByItemId.clear()
+    for (const m of this.itemCategoryMappings) {
+      const list = this.itemCategoryMappingsByItemId.get(m.item_id) || []
+      list.push(m)
+      this.itemCategoryMappingsByItemId.set(m.item_id, list)
+    }
+
     this.itemEffects = scene.cache.json.get('item_effects') || []
+    this.itemEffectsByItemId.clear()
+    for (const e of this.itemEffects) {
+      const list = this.itemEffectsByItemId.get(e.item_id) || []
+      list.push(e)
+      this.itemEffectsByItemId.set(e.item_id, list)
+    }
+
     this.waveEnemies = scene.cache.json.get('wave_enemies') || []
+    this.waveEnemiesByWaveId.clear()
+    for (const we of this.waveEnemies) {
+      const list = this.waveEnemiesByWaveId.get(we.wave_id) || []
+      list.push(we)
+      this.waveEnemiesByWaveId.set(we.wave_id, list)
+    }
+
+    // Invalidate and reset high-level DTO caches
+    this.clearDToCaches()
 
     this.initialized = true
-    console.log('✅ [MasterDataManagerImpl] Initialized all master data and mappings in data_base layer.')
+    console.log('✅ [MasterDataManagerImpl] Initialized all master data, mapping indexes, and caches in data_base layer.')
+  }
+
+  private clearDToCaches(): void {
+    this.characterDetailCache.clear()
+    this.allCharacterDetailsCache = null
+
+    this.skillDetailCache.clear()
+    this.allSkillLevelDetailsCache.clear()
+
+    this.itemDetailCache.clear()
+    this.allItemDetailsCache = null
+
+    this.chestTypeDetailCache.clear()
+    this.allChestTypeDetailsCache = null
+
+    this.enemyDetailCache.clear()
+    this.allEnemyDetailsCache = null
+
+    this.mapDetailCache.clear()
+    this.allMapDetailsCache = null
+
+    this.waveDetailCache.clear()
+    this.allWaveDetailsCache = null
   }
 
   private loadMap<T extends { id: number }>(
@@ -122,29 +217,147 @@ export class MasterDataManagerImpl implements IMasterDataManager {
   }
 
   // ==========================================
-  // ⭐ HIGH-LEVEL DETAILED DTO FUNCTIONS (ส่งต่อให้ Helpers)
+  // ⭐ HIGH-LEVEL DETAILED DTO FUNCTIONS (Cached)
   // ==========================================
 
-  public getCharacterDetail(id: number): DetailedCharacterDTO | undefined { return buildCharacterDetail(id, this) }
-  public getAllCharacterDetails(): DetailedCharacterDTO[] { return buildAllCharacterDetails(this) }
+  public getCharacterDetail(id: number): DetailedCharacterDTO | undefined {
+    let detail = this.characterDetailCache.get(id)
+    if (!detail) {
+      detail = buildCharacterDetail(id, this)
+      if (detail) this.characterDetailCache.set(id, detail)
+    }
+    return detail
+  }
 
-  public getSkillDetail(id: number, level: number): DetailedSkillDTO | undefined { return buildSkillDetail(id, level, this) }
-  public getAllSkillLevelDetails(id: number): DetailedSkillDTO[] { return buildAllSkillLevelDetails(id, this) }
+  public getAllCharacterDetails(): DetailedCharacterDTO[] {
+    if (!this.allCharacterDetailsCache) {
+      this.allCharacterDetailsCache = buildAllCharacterDetails(this)
+      for (const d of this.allCharacterDetailsCache) {
+        this.characterDetailCache.set(d.id, d)
+      }
+    }
+    return this.allCharacterDetailsCache
+  }
 
-  public getItemDetail(id: number): DetailedItemDTO | undefined { return buildItemDetail(id, this) }
-  public getAllItemDetails(): DetailedItemDTO[] { return buildAllItemDetails(this) }
+  public getSkillDetail(id: number, level: number): DetailedSkillDTO | undefined {
+    const key = `${id}_${level}`
+    let detail = this.skillDetailCache.get(key)
+    if (!detail) {
+      detail = buildSkillDetail(id, level, this)
+      if (detail) this.skillDetailCache.set(key, detail)
+    }
+    return detail
+  }
 
-  public getChestTypeDetail(id: number): DetailedChestTypeDTO | undefined { return buildChestTypeDetail(id, this) }
-  public getAllChestTypeDetails(): DetailedChestTypeDTO[] { return buildAllChestTypeDetails(this) }
+  public getAllSkillLevelDetails(id: number): DetailedSkillDTO[] {
+    let list = this.allSkillLevelDetailsCache.get(id)
+    if (!list) {
+      list = buildAllSkillLevelDetails(id, this)
+      this.allSkillLevelDetailsCache.set(id, list)
+      for (const d of list) {
+        this.skillDetailCache.set(`${d.id}_${d.level}`, d)
+      }
+    }
+    return list
+  }
 
-  public getEnemyDetail(id: number): DetailedEnemyDTO | undefined { return buildEnemyDetail(id, this) }
-  public getAllEnemyDetails(): DetailedEnemyDTO[] { return buildAllEnemyDetails(this) }
+  public getItemDetail(id: number): DetailedItemDTO | undefined {
+    let detail = this.itemDetailCache.get(id)
+    if (!detail) {
+      detail = buildItemDetail(id, this)
+      if (detail) this.itemDetailCache.set(id, detail)
+    }
+    return detail
+  }
 
-  public getMapDetail(id: number): DetailedMapDTO | undefined { return buildMapDetail(id, this) }
-  public getAllMapDetails(): DetailedMapDTO[] { return buildAllMapDetails(this) }
+  public getAllItemDetails(): DetailedItemDTO[] {
+    if (!this.allItemDetailsCache) {
+      this.allItemDetailsCache = buildAllItemDetails(this)
+      for (const d of this.allItemDetailsCache) {
+        this.itemDetailCache.set(d.id, d)
+      }
+    }
+    return this.allItemDetailsCache
+  }
 
-  public getWaveDetail(id: number): DetailedWaveDTO | undefined { return buildWaveDetail(id, this) }
-  public getAllWaveDetails(): DetailedWaveDTO[] { return buildAllWaveDetails(this) }
+  public getChestTypeDetail(id: number): DetailedChestTypeDTO | undefined {
+    let detail = this.chestTypeDetailCache.get(id)
+    if (!detail) {
+      detail = buildChestTypeDetail(id, this)
+      if (detail) this.chestTypeDetailCache.set(id, detail)
+    }
+    return detail
+  }
+
+  public getAllChestTypeDetails(): DetailedChestTypeDTO[] {
+    if (!this.allChestTypeDetailsCache) {
+      this.allChestTypeDetailsCache = buildAllChestTypeDetails(this)
+      for (const d of this.allChestTypeDetailsCache) {
+        this.chestTypeDetailCache.set(d.id, d)
+      }
+    }
+    return this.allChestTypeDetailsCache
+  }
+
+  public getEnemyDetail(id: number): DetailedEnemyDTO | undefined {
+    let detail = this.enemyDetailCache.get(id)
+    if (!detail) {
+      detail = buildEnemyDetail(id, this)
+      if (detail) this.enemyDetailCache.set(id, detail)
+    }
+    return detail
+  }
+
+  public getAllEnemyDetails(): DetailedEnemyDTO[] {
+    if (!this.allEnemyDetailsCache) {
+      this.allEnemyDetailsCache = buildAllEnemyDetails(this)
+      for (const d of this.allEnemyDetailsCache) {
+        this.enemyDetailCache.set(d.id, d)
+      }
+    }
+    return this.allEnemyDetailsCache
+  }
+
+  public getMapDetail(id: number): DetailedMapDTO | undefined {
+    let detail = this.mapDetailCache.get(id)
+    if (!detail) {
+      detail = buildMapDetail(id, this)
+      if (detail) this.mapDetailCache.set(id, detail)
+    }
+    return detail
+  }
+
+  public getAllMapDetails(): DetailedMapDTO[] {
+    if (!this.allMapDetailsCache) {
+      this.allMapDetailsCache = buildAllMapDetails(this)
+      for (const d of this.allMapDetailsCache) {
+        this.mapDetailCache.set(d.id, d)
+      }
+    }
+    return this.allMapDetailsCache
+  }
+
+  public getWaveDetail(id: number): DetailedWaveDTO | undefined {
+    let detail = this.waveDetailCache.get(id)
+    if (!detail) {
+      detail = buildWaveDetail(id, this)
+      if (detail) this.waveDetailCache.set(id, detail)
+    }
+    return detail
+  }
+
+  public getAllWaveDetails(): DetailedWaveDTO[] {
+    if (!this.allWaveDetailsCache) {
+      const details = buildAllWaveDetails(this)
+      // Sort by time_start at cache build time so all callers receive pre-sorted data
+      details.sort((a, b) => a.time_start - b.time_start)
+      this.allWaveDetailsCache = details
+      for (const d of this.allWaveDetailsCache) {
+        this.waveDetailCache.set(d.id, d)
+      }
+    }
+    return this.allWaveDetailsCache
+  }
 
   // ==========================================
   // 📊 LIST ALL ARRAY FUNCTIONS
@@ -161,11 +374,11 @@ export class MasterDataManagerImpl implements IMasterDataManager {
   public getAllWaves(): WaveMasterData[] { return Array.from(this.waves.values()) }
 
   // ==========================================
-  // 🔗 MAPPING & JUNCTION FUNCTIONS
+  // 🔗 MAPPING & JUNCTION FUNCTIONS (O(1) Hash Lookup)
   // ==========================================
 
   public getSkillTypeMappingsBySkillId(skillId: number): SkillTypeMappingMasterData[] {
-    return this.skillTypeMappings.filter((m) => m.skill_id === skillId)
+    return this.skillTypeMappingsBySkillId.get(skillId) ?? []
   }
 
   public getSkillBranchesBySkillId(skillId: number): SkillBranchMasterData[] {
@@ -173,23 +386,29 @@ export class MasterDataManagerImpl implements IMasterDataManager {
   }
 
   public getDamageScalesBySkillId(skillId: number, level?: number): DamageScaleMasterData[] {
-    return this.damageScales.filter((s) => s.skill_id === skillId && (level === undefined || s.skill_level === level))
+    if (level !== undefined) {
+      return this.damageScalesBySkillIdAndLevel.get(`${skillId}_${level}`) ?? []
+    }
+    return this.damageScalesBySkillId.get(skillId) ?? []
   }
 
   public getSkillEffectScalesByEffectId(effectId: number, level?: number): SkillEffectScaleMasterData[] {
-    return this.skillEffectScales.filter((s) => s.skill_effect_id === effectId && (level === undefined || s.skill_level === level))
+    if (level !== undefined) {
+      return this.skillEffectScalesByEffectIdAndLevel.get(`${effectId}_${level}`) ?? []
+    }
+    return this.skillEffectScalesByEffectId.get(effectId) ?? []
   }
 
   public getItemCategoryMappingsByItemId(itemId: number): ItemCategoryMappingMasterData[] {
-    return this.itemCategoryMappings.filter((m) => m.item_id === itemId)
+    return this.itemCategoryMappingsByItemId.get(itemId) ?? []
   }
 
   public getItemEffectsByItemId(itemId: number): ItemEffectMasterData[] {
-    return this.itemEffects.filter((e) => e.item_id === itemId)
+    return this.itemEffectsByItemId.get(itemId) ?? []
   }
 
   public getWaveEnemiesByWaveId(waveId: number): WaveEnemyMasterData[] {
-    return this.waveEnemies.filter((we) => we.wave_id === waveId)
+    return this.waveEnemiesByWaveId.get(waveId) ?? []
   }
 
   // ==========================================

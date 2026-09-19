@@ -22,6 +22,7 @@ export class SaveManagerImpl implements ISaveManager {
   private CURRENT_RUN_KEY = 'ARKOM_CURRENT_RUN'
 
   private cacheData: PermanentSaveData | null = null
+  private cachedCurrentRun: ActiveRunSnapshot | null = null
   private currentRunSnapshotGetter: (() => ActiveRunSnapshot | null) | null = null
 
   public initAutoSaveListener(snapshotProvider?: () => ActiveRunSnapshot | null): void {
@@ -112,6 +113,7 @@ export class SaveManagerImpl implements ISaveManager {
 
   public saveCurrentRun(snapshot: ActiveRunSnapshot): void {
     try {
+      this.cachedCurrentRun = snapshot
       localStorage.setItem(this.CURRENT_RUN_KEY, JSON.stringify(snapshot))
     } catch (error) {
       console.error('❌ [SaveManagerImpl] Save active run failed:', error)
@@ -119,10 +121,15 @@ export class SaveManagerImpl implements ISaveManager {
   }
 
   public getCurrentRun(): ActiveRunSnapshot | null {
+    if (this.cachedCurrentRun) {
+      return this.cachedCurrentRun
+    }
+
     try {
       const raw = localStorage.getItem(this.CURRENT_RUN_KEY)
       if (!raw) return null
-      return JSON.parse(raw)
+      this.cachedCurrentRun = JSON.parse(raw)
+      return this.cachedCurrentRun
     } catch (error) {
       console.error('❌ [SaveManagerImpl] Get active run failed:', error)
       return null
@@ -130,6 +137,7 @@ export class SaveManagerImpl implements ISaveManager {
   }
 
   public clearCurrentRun(): void {
+    this.cachedCurrentRun = null
     try {
       localStorage.removeItem(this.CURRENT_RUN_KEY)
     } catch (error) {
