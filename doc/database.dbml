@@ -88,6 +88,13 @@ Table skill {
   range int
 }
 
+Table skill_branch {
+  id int [pk, increment]
+  parent_skill_id int [ref: > skill.id, not null, note: 'ID สกิลแม่ก่อนแตกสาย (ที่เลเวล 5)']
+  branch_skill_id int [ref: > skill.id, not null, note: 'ID สกิลสายย่อยใหม่ที่จะแตกออกไป']
+  description varchar [note: 'คำอธิบายจุดเด่นของสายย่อย']
+}
+
 Table skill_type_mapping {
   id int [pk, increment]
   skill_id int [ref: > skill.id]
@@ -142,6 +149,7 @@ Table item {
   description varchar
   image_path varchar
   rarity_id int [ref: > rarity.id]
+  special_tags json [note: 'Array ของ tag พิเศษ เช่น ["fire", "ghost", "transform"] หรือ []']
 }
 
 Table item_category_mapping {
@@ -155,6 +163,17 @@ Table item_effect {
   item_id int [ref: > item.id]
   stat_type_id int [ref: > stat_type.id]
   value int
+  is_percent boolean [not null, default: false, note: 'true = คิดเป็น %, false = บวกค่า flat']
+}
+
+Table chest_type {
+  id int [pk, increment]
+  name varchar [not null, note: 'normal, elite, boss']
+  display_name varchar [not null, note: 'หีบสมบัติธรรมดา, หีบสมบัติหัวหน้า, หีบสมบัติบอส']
+  choice_count int [not null, note: 'จำนวนตัวเลือกไอเทม: 5 หรือ 3']
+  min_rarity_id int [ref: > rarity.id, note: 'ระดับความหายากต่ำสุด']
+  max_rarity_id int [ref: > rarity.id, note: 'ระดับความหายากสูงสุด']
+  description varchar
 }
 
 //----------------------------

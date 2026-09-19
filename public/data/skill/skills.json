@@ -7,7 +7,7 @@
     "bullet_id": 1,
     "skill_effect_id": null,
     "amount": 1,
-    "cooldown": 3,
+    "cooldown": 1,
     "range": 20
   },
   {

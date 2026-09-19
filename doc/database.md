@@ -11,8 +11,8 @@
 |-------|--------|
 | 🔖 Lookup | `stat_type`, `rarity`, `ai_type`, `enemy_type`, `skill_type`, `item_category` |
 | 👤 Character | `character`, `class` |
-| ⚔️ Skill | `skill`, `skill_type_mapping`, `damage_scale`, `skill_effect`, `skill_effect_scale`, `bullet` |
-| 🎒 Item | `item`, `item_category_mapping`, `item_effect` |
+| ⚔️ Skill | `skill`, `skill_branch`, `skill_type_mapping`, `damage_scale`, `skill_effect`, `skill_effect_scale`, `bullet` |
+| 🎒 Item | `item`, `item_category_mapping`, `item_effect`, `chest_type` |
 | 👻 Enemy | `enemy`, `wave`, `wave_enemy` |
 
 ---
@@ -151,6 +151,16 @@
 | cooldown | INT | n รอบต่อวินาที |
 | range | INT | รัศมีโจมตี (บวกกับ class.range) |
 
+### `skill_branch`
+> สกิลสายแตกย่อยเมื่อสกิลหลักถึงเลเวล 5 (1 สกิลแตกได้ 1-3 สาย)
+
+| Column | Type | Description |
+|--------|------|-------------|
+| id | INT (PK) | |
+| parent_skill_id | INT (FK → skill) | ID สกิลแม่ก่อนแตกสาย (ที่เลเวล 5) |
+| branch_skill_id | INT (FK → skill) | ID สกิลสายย่อยใหม่ที่จะแตกออกไป |
+| description | VARCHAR | คำอธิบายจุดเด่นของสายย่อย |
+
 ---
 
 ### `skill_type_mapping`
@@ -239,6 +249,7 @@
 | description | VARCHAR | คำอธิบาย |
 | image_path | VARCHAR | |
 | rarity_id | INT (FK → rarity) | ระดับ F–S |
+| special_tags | JSON | Array ของ tag พิเศษ เช่น ["fire", "ghost", "transform"] หรือ [] สำหรับไอเทมที่มีสกิลเฉพาะตัว |
 
 ---
 
@@ -263,6 +274,22 @@
 | item_id | INT (FK → item) | 1 item มีได้หลาย effect |
 | stat_type_id | INT (FK → stat_type) | stat ที่เพิ่ม |
 | value | INT | ค่าที่บวกเพิ่ม |
+| is_percent | BOOLEAN | false = บวกค่า flat ตรงๆ, true = คิดเป็น % (default: false) |
+
+---
+
+### `chest_type`
+> ข้อมูลหีบสมบัติ 3 ประเภท (หีบธรรมดา, หีบหัวหน้า, หีบบอส) สำหรับสุ่มไอเทมให้ผู้เล่นเลือก
+
+| Column | Type | Description |
+|--------|------|-------------|
+| id | INT (PK) | |
+| name | VARCHAR | normal, elite, boss |
+| display_name | VARCHAR | หีบสมบัติธรรมดา, หีบสมบัติหัวหน้า, หีบสมบัติบอส |
+| choice_count | INT | จำนวนตัวเลือกไอเทมที่แสดงให้เลือก (5 หรือ 3) |
+| min_rarity_id | INT (FK → rarity) | ระดับความหายากต่ำสุด |
+| max_rarity_id | INT (FK → rarity) | ระดับความหายากสูงสุด |
+| description | VARCHAR | คำอธิบาย |
 
 ---
 

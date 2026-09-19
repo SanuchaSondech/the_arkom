@@ -1,4 +1,6 @@
 import type { GamePhase } from './session'
+import type { EquippedSkillEntry } from './skill'
+import type { WaveSubPhase } from './wave'
 
 /**
  * 🔊 SettingsData — โครงสร้างข้อมูลการตั้งค่าเกม
@@ -68,7 +70,13 @@ export interface ActiveRunSnapshot {
   playerX: number
   playerY: number
   equippedSkillIds: number[]
+  /** สกิลที่ติดตั้งพร้อมเลเวลปัจจุบัน */
+  equippedSkills?: EquippedSkillEntry[]
   inventoryItemIds: number[]
   skillCooldowns: SkillCooldownSnapshot[]
   activeStatusEffects: ActiveStatusEffectSnapshot[]
+  /** เวลาที่ผ่านไปใน Wave ปัจจุบัน (วินาที) */
+  waveElapsedSec?: number
+  /** เฟสย่อยใน Wave เช่น SPAWNING, BOSS_ARRIVED */
+  wavePhase?: WaveSubPhase
 }

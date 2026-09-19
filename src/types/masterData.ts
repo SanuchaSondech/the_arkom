@@ -86,6 +86,7 @@ export interface ItemMasterData {
   description: string
   image_path?: string
   rarity_id: number
+  special_tags?: string[]
 }
 
 /**
@@ -217,6 +218,16 @@ export interface BulletMasterData {
 }
 
 /**
+ * 🌿 SkillBranchMasterData — โครงสร้างข้อมูลการแตกสายย่อยของสกิล (เลเวล 5)
+ */
+export interface SkillBranchMasterData {
+  id: number
+  parent_skill_id: number
+  branch_skill_id: number
+  description?: string
+}
+
+/**
  * 🏷️ ItemCategoryMappingMasterData — ความสัมพันธ์ไอเทม ↔ หมวดหมู่ไอเทม
  */
 export interface ItemCategoryMappingMasterData {
@@ -233,6 +244,20 @@ export interface ItemEffectMasterData {
   item_id: number
   stat_type_id: number
   value: number
+  is_percent: boolean
+}
+
+/**
+ * 🎁 ChestTypeMasterData — ข้อมูลประเภทหีบสมบัติสำหรับสุ่มไอเทม
+ */
+export interface ChestTypeMasterData {
+  id: number
+  name: string
+  display_name: string
+  choice_count: number
+  min_rarity_id: number
+  max_rarity_id: number
+  description?: string
 }
 
 /**

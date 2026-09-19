@@ -3,6 +3,7 @@ import type {
   ClassMasterData,
   CharacterMasterData,
   SkillMasterData,
+  SkillBranchMasterData,
   EnemyMasterData,
   ItemMasterData,
   MapMasterData,
@@ -27,11 +28,13 @@ import type {
   DetailedEnemyDTO,
   DetailedMapDTO,
   DetailedWaveDTO,
+  ChestTypeMasterData,
+  DetailedChestTypeDTO,
 } from '../database_services/IMasterDataManager'
 
 import { buildCharacterDetail, buildAllCharacterDetails } from './helpers/characterHelper'
 import { buildSkillDetail, buildAllSkillLevelDetails } from './helpers/skillHelper'
-import { buildItemDetail, buildAllItemDetails } from './helpers/itemHelper'
+import { buildItemDetail, buildAllItemDetails, buildChestTypeDetail, buildAllChestTypeDetails } from './helpers/itemHelper'
 import { buildEnemyDetail, buildAllEnemyDetails } from './helpers/enemyHelper'
 import { buildMapDetail, buildAllMapDetails } from './helpers/mapHelper'
 import { buildWaveDetail, buildAllWaveDetails } from './helpers/waveHelper'
@@ -42,6 +45,7 @@ export class MasterDataManagerImpl implements IMasterDataManager {
   private skills = new Map<number, SkillMasterData>()
   private enemies = new Map<number, EnemyMasterData>()
   private items = new Map<number, ItemMasterData>()
+  private chestTypes = new Map<number, ChestTypeMasterData>()
   private maps = new Map<number, MapMasterData>()
   private rarities = new Map<number, RarityMasterData>()
 
@@ -55,6 +59,8 @@ export class MasterDataManagerImpl implements IMasterDataManager {
   private waves = new Map<number, WaveMasterData>()
 
   private skillTypeMappings: SkillTypeMappingMasterData[] = []
+  private skillBranches: SkillBranchMasterData[] = []
+  private skillBranchesByParentId = new Map<number, SkillBranchMasterData[]>()
   private damageScales: DamageScaleMasterData[] = []
   private skillEffectScales: SkillEffectScaleMasterData[] = []
   private itemCategoryMappings: ItemCategoryMappingMasterData[] = []
@@ -71,6 +77,7 @@ export class MasterDataManagerImpl implements IMasterDataManager {
     this.loadMap(scene, 'skills', this.skills)
     this.loadMap(scene, 'enemies', this.enemies)
     this.loadMap(scene, 'items', this.items)
+    this.loadMap(scene, 'chest_types', this.chestTypes)
     this.loadMap(scene, 'maps', this.maps)
     this.loadMap(scene, 'rarities', this.rarities)
 
@@ -84,6 +91,14 @@ export class MasterDataManagerImpl implements IMasterDataManager {
     this.loadMap(scene, 'waves', this.waves)
 
     this.skillTypeMappings = scene.cache.json.get('skill_type_mappings') || []
+    this.skillBranches = scene.cache.json.get('skill_branches') || []
+    this.skillBranchesByParentId.clear()
+    for (const b of this.skillBranches) {
+      const list = this.skillBranchesByParentId.get(b.parent_skill_id) || []
+      list.push(b)
+      this.skillBranchesByParentId.set(b.parent_skill_id, list)
+    }
+
     this.damageScales = scene.cache.json.get('damage_scales') || []
     this.skillEffectScales = scene.cache.json.get('skill_effect_scales') || []
     this.itemCategoryMappings = scene.cache.json.get('item_category_mappings') || []
@@ -119,6 +134,9 @@ export class MasterDataManagerImpl implements IMasterDataManager {
   public getItemDetail(id: number): DetailedItemDTO | undefined { return buildItemDetail(id, this) }
   public getAllItemDetails(): DetailedItemDTO[] { return buildAllItemDetails(this) }
 
+  public getChestTypeDetail(id: number): DetailedChestTypeDTO | undefined { return buildChestTypeDetail(id, this) }
+  public getAllChestTypeDetails(): DetailedChestTypeDTO[] { return buildAllChestTypeDetails(this) }
+
   public getEnemyDetail(id: number): DetailedEnemyDTO | undefined { return buildEnemyDetail(id, this) }
   public getAllEnemyDetails(): DetailedEnemyDTO[] { return buildAllEnemyDetails(this) }
 
@@ -137,6 +155,7 @@ export class MasterDataManagerImpl implements IMasterDataManager {
   public getAllMaps(): MapMasterData[] { return Array.from(this.maps.values()) }
   public getAllRarities(): RarityMasterData[] { return Array.from(this.rarities.values()) }
   public getAllItems(): ItemMasterData[] { return Array.from(this.items.values()) }
+  public getAllChestTypes(): ChestTypeMasterData[] { return Array.from(this.chestTypes.values()) }
   public getAllSkills(): SkillMasterData[] { return Array.from(this.skills.values()) }
   public getAllEnemies(): EnemyMasterData[] { return Array.from(this.enemies.values()) }
   public getAllWaves(): WaveMasterData[] { return Array.from(this.waves.values()) }
@@ -147,6 +166,10 @@ export class MasterDataManagerImpl implements IMasterDataManager {
 
   public getSkillTypeMappingsBySkillId(skillId: number): SkillTypeMappingMasterData[] {
     return this.skillTypeMappings.filter((m) => m.skill_id === skillId)
+  }
+
+  public getSkillBranchesBySkillId(skillId: number): SkillBranchMasterData[] {
+    return this.skillBranchesByParentId.get(skillId) ?? []
   }
 
   public getDamageScalesBySkillId(skillId: number, level?: number): DamageScaleMasterData[] {
@@ -178,6 +201,7 @@ export class MasterDataManagerImpl implements IMasterDataManager {
   public getSkill(id: number): SkillMasterData | undefined { return this.skills.get(id) }
   public getEnemy(id: number): EnemyMasterData | undefined { return this.enemies.get(id) }
   public getItem(id: number): ItemMasterData | undefined { return this.items.get(id) }
+  public getChestType(id: number): ChestTypeMasterData | undefined { return this.chestTypes.get(id) }
   public getMap(id: number): MapMasterData | undefined { return this.maps.get(id) }
   public getRarity(id: number): RarityMasterData | undefined { return this.rarities.get(id) }
 

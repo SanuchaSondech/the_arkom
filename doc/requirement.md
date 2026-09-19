@@ -1,6 +1,6 @@
 ## env
 ```
- Phaser + TypeScript + Node + SVG (.webp)
+ Phaser + TypeScript + Node + Pixel Art 64*64 (.webp / .png)
 ```
 ## เป้าหมาย
 สร้างเกม Arkom ได้เสร็จสมบูรณ์พร้อมเล่นได้ทั้งในคอมพิวเตอร์และสามารถติดตั้งเป็น App ในโทรศัพท์ได้ 
@@ -9,26 +9,28 @@
 เกม Arkom เป็นเกมแนว Roguelike คล้าย Brotato + Magic Survival + Vampire Survivors แต่ครอบด้วยธีม **หมอผี VS ผีไทย** 
 
 ## Game Loop
-ผู้เล่นเลือกตัวละครเริ่มต้น -> ผู้เล่นเล่นเกมจบ -> ปลดล็อกด่านและตัวละครด้วยความสำเร็จ -> ผู้เล่นเล่นอีกครั้งเพื่อหาคอมโบใหม่ ๆ
+- ผู้เล่นเลือกตัวละครเริ่มต้น -> ผู้เล่นเล่นเกมจบ -> ปลดล็อกด่านและตัวละครด้วยความสำเร็จ -> ผู้เล่นเล่นอีกครั้งเพื่อหาคอมโบใหม่ ๆ
+- ผู้เล่นเข้าเกม -> เลือกตัวละ -> เลือกแมพ -> มีเนื้อเรื่อง -> เข้าฉาก -> Loop ต่อสู้ -> ได้รับ exp และ item มาพัฒนาตัวเอง -> ไป wave ถัดไป -> ถึงห้องบอส -> สู้บอส -> เนื้อเรื่อง -> จบเกม
 
 ## Game Art & Asset Pipeline
 
 ### 1. Art Style & Theme (สไตล์งานภาพ)
 * **Theme:** Dark Fantasy / Thai Horror Folk (หมอผี, เครื่องราง, ผีไทย, คาถาอาคม)
-* **Visual Style:** 2D Vector / Clean Thick Outlines (สไตล์ขอบหนา คลีนๆ แบบ Brotato แต่งานภาพธีมไสยศาสตร์ไทย)
+* **Visual Style:** 2D Pixel Art ขนาด 64x64 px (สไตล์พิกเซลอาร์ตย้อนยุค รายละเอียดคมชัด ธีมไสยศาสตร์ไทย)
 * **Color Palette:** โทนสีมืด มืดมน ขมุกขมัว (ดำ, เทา, น้ำตาลป่าช้า) ตัดกับสีสว่างของแสงอาคม/VFX (เขียวพราย, แดงเลือด, ทองยันต์) เพื่อให้เห็นวัตถุชัดเจน
 
 ### 2. Technical Asset Pipeline (กระบวนการสร้างไฟล์)
-1. **AI Generation:** ให้ AI เจนภาพเป็น **SVG Code** หรือ Vector High-Res บนพื้นหลังโปร่งใส
-2. **Python Conversion:** ใช้สคริปต์ Python (`resvg-python` + `Pillow`) แปลง SVG เป็นไฟล์ **.webp** (Quality 100, Transparent Background)
-3. **Texture Atlas Packaging:** รวมไฟล์ `.webp` เดี่ยวๆ เข้าด้วยกันเป็น **Texture Atlas** เพื่อให้ Phaser ทำ Batch Rendering ลด Draw Calls
+1. **Pixel Art Generation & Creation:** วาดหรือสร้างภาพสไตล์ Pixel Art ขนาด 64x64 px บนพื้นหลังโปร่งใส
+2. **Asset Export & Optimization:** บันทึกและปรับแต่งเป็นไฟล์ **.webp** (หรือ .png) คมชัด 100% โปร่งใส
+3. **Texture Atlas Packaging:** รวมไฟล์ภาพเข้าด้วยกันเป็น **Texture Atlas** เพื่อให้ Phaser ทำ Batch Rendering ลด Draw Calls
 
 ### 3. Image Dimensions & Specifications (ขนาดและสเปกของรูปภาพ)
-* **Characters & Enemies:** ขนาด $64 \times 64$ px (ใช้ภาพนิ่ง 1 Frame แล้วใช้ Code ใน Phaser ขยับหมุน/ยืดหดแทนการทำ Animation หลายเฟรม)
-* **Skills, VFX & Projectiles:** ขนาด $64 \times 64$ px หรือ $128 \times 128$ px (กระสุน, คลื่นอาคม, มีดหมอ, ตะกรุด, วงยันต์)
-* **Items & Relics:** ขนาด $64 \times 64$ px (พระเครื่อง, ผ้ายันต์, หีบสมบัติ)
-* **UI Elements & Upgrade Cards:** ขนาด $128 \times 128$ px หรือ $256 \times 256$ px (กรอบเลือกสกิล, ไอคอนสเตตัส)
-* **Environment Floor:** ขนาด $256 \times 256$ px แบบ **Seamless Tileable Texture** (สำหรับทำ `tileSprite` ฉากกว้างไม่จำกัด)
+* **มาตรฐานหลัก (Standard Resolution):** ภาพประกอบทั้งหมดสร้างด้วยขนาด **$64 \times 64$ px แนว Pixel Art**
+* **Characters & Enemies:** ขนาด $64 \times 64$ px แนว Pixel Art (ใช้ภาพนิ่ง 1 Frame แล้วใช้ Code ใน Phaser ขยับหมุน/ยืดหดแทนการทำ Animation หลายเฟรม)
+* **Skills, VFX & Projectiles:** ขนาด $64 \times 64$ px แนว Pixel Art (กระสุน, คลื่นอาคม, มีดหมอ, ตะกรุด, วงยันต์)
+* **Items & Relics:** ขนาด $64 \times 64$ px แนว Pixel Art (พระเครื่อง, ผ้ายันต์, หีบสมบัติ)
+* **UI Elements & Upgrade Cards:** ขนาด $64 \times 64$ px หรือสเกลพิกเซล $128 \times 128$ px (กรอบเลือกสกิล, ไอคอนสเตตัส)
+* **Environment Floor:** ขนาด $64 \times 64$ px หรือ $256 \times 256$ px แบบ **Seamless Tileable Texture** (สำหรับทำ `tileSprite` ฉากกว้างไม่จำกัด)
 
 ### 4. Required Asset Categories (รายการภาพที่ต้องใช้)
 * **Characters (หมอผี):** หมอผีสายเณรกรวด, เณรแอร์, หมอธรรม, จอมขมังเวทย์ ฯลฯ

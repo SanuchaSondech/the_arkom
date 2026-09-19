@@ -1,1 +1,6 @@
-[]
+[
+  { "id": 1, "name": "amulet", "display_name": "เครื่องรางของขลัง" },
+  { "id": 2, "name": "sacred_weapon", "display_name": "อาวุธศักดิ์สิทธิ์" },
+  { "id": 3, "name": "potion", "display_name": "โอสถและน้ำมันอาคม" },
+  { "id": 4, "name": "cloth", "display_name": "ผ้ายันต์และเครื่องนุ่งห่ม" }
+]

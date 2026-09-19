@@ -1,11 +1,24 @@
 import type {
   SkillMasterData,
+  SkillBranchMasterData,
   BulletMasterData,
   SkillTypeMasterData,
   DamageScaleMasterData,
   SkillEffectMasterData,
   SkillEffectScaleMasterData,
 } from './masterData'
+
+export type { SkillBranchMasterData }
+
+/**
+ * 🎯 EquippedSkillEntry — โครงสร้างข้อมูลสกิลที่ผู้เล่นถือครองพร้อมเลเวลในรอบการเล่น
+ */
+export interface EquippedSkillEntry {
+  /** หมายเลข ID ของสกิล */
+  skillId: number
+  /** เลเวลปัจจุบันของสกิลที่ถือครอง (1-6 หรือ 7) */
+  level: number
+}
 
 /**
  * 📈 DamageScaleDetail — สูตรคูณความแรงสกิล พร้อมชื่อ Stat ที่ถอดรหัสแล้ว

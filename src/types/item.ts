@@ -3,7 +3,10 @@ import type {
   RarityMasterData,
   ItemCategoryMasterData,
   ItemEffectMasterData,
+  ChestTypeMasterData,
 } from './masterData'
+
+export type { ChestTypeMasterData }
 
 /**
  * ⚡ ItemEffectDetail — เอฟเฟกต์/บัฟของไอเทม พร้อมชื่อ Stat ที่ถอดรหัสแล้ว
@@ -26,4 +29,52 @@ export interface DetailedItemDTO extends ItemMasterData {
   categories: ItemCategoryMasterData[]
   /** รายการบัฟ/เอฟเฟกต์ที่ไอเทมนี้บวกเพิ่มให้ผู้เล่น (พร้อมชื่อ statName) */
   effects: ItemEffectDetail[]
+}
+
+/**
+ * 🎁 DetailedChestTypeDTO — ข้อมูลหีบสมบัติแบบละเอียดพร้อมข้อมูลระดับความหายากต่ำสุด-สูงสุด
+ */
+export interface DetailedChestTypeDTO extends ChestTypeMasterData {
+  /** ข้อมูลระดับความหายากต่ำสุด */
+  minRarity?: RarityMasterData
+  /** ข้อมูลระดับความหายากสูงสุด */
+  maxRarity?: RarityMasterData
+}
+
+/** เหตุการณ์ที่กระตุ้นการทำงานของ Special Tag */
+export const SpecialTagTrigger = {
+  ON_HIT: 'ON_HIT',
+  ON_HURT: 'ON_HURT',
+  ON_KILL: 'ON_KILL',
+  ON_LETHAL: 'ON_LETHAL',
+  ON_WAVE_START: 'ON_WAVE_START',
+  ON_INTERVAL: 'ON_INTERVAL',
+} as const
+
+export type SpecialTagTrigger = (typeof SpecialTagTrigger)[keyof typeof SpecialTagTrigger]
+
+/** บริบทที่ส่งเข้าให้ Special Tag คำนวณเป็นลำดับสุดท้าย */
+export interface SpecialTagContext {
+  damage: number
+  playerStats: import('./character').CharacterStats
+  target?: {
+    id?: number
+    x?: number
+    y?: number
+    currentHp?: number
+    maxHp?: number
+  }
+  attacker?: {
+    id?: number
+    x?: number
+    y?: number
+  }
+}
+
+/** ผลลัพธ์สุดท้ายหลังผ่านทุก Special Tag ที่ Backend หยิบไปใช้ได้ทันที */
+export interface SpecialTagExecutionSummary {
+  finalDamage: number
+  statusEffects: string[]
+  triggeredTags: string[]
+  preventDeath: boolean
 }

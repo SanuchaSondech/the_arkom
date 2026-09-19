@@ -2,6 +2,20 @@ import type { WaveMasterData, WaveEnemyMasterData } from './masterData'
 import type { DetailedEnemyDTO } from './enemy'
 
 /**
+ * 🌊 WaveSubPhase — เฟสย่อยของการดำเนินไปใน Wave แต่ละรอบ
+ */
+export enum WaveSubPhase {
+  /** ช่วงเวลาที่มอนสเตอร์ลูกน้องสปอนตามเวลา */
+  SPAWNING = 'SPAWNING',
+  /** ครบเวลา Wave ลูกน้องหายไป บอสปรากฏตัว */
+  BOSS_ARRIVED = 'BOSS_ARRIVED',
+  /** บอสถูกกำจัด หยุดเกมเปิดหีบรับรางวัล */
+  BOSS_DEFEATED = 'BOSS_DEFEATED',
+  /** จบ Wave สมบูรณ์เตรียมเริ่ม Wave ถัดไป */
+  COMPLETED = 'COMPLETED',
+}
+
+/**
  * 🌊 WaveEnemyDetail — ข้อมูลอัตราการเกิดผีประจำ Wave พร้อมข้อมูลผีแบบฉบับเต็ม
  */
 export interface WaveEnemyDetail extends WaveEnemyMasterData {

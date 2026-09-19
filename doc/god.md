@@ -20,8 +20,8 @@
      - *กฎเหล็ก:* เรียกใช้ผ่าน Service Facade (`back_end/services` / `data_base/database_services`) เท่านั้น ห้ามเขียน Business Logic ใน Scene
 
 3. **Asset Pipeline:**
-   - ใช้ AI เจนภาพเป็น SVG หรือ Vector High-Res
-   - แปลงเป็น `.webp` ชัด 100% ผ่าน Python สคริปต์ (`resvg-python` + `Pillow`)
+   - ใช้ภาพขนาด $64 \times 64$ px แนว Pixel Art (สไตล์พิกเซลอาร์ต Dark Fantasy ไสยศาสตร์ไทย)
+   - ส่งออกเป็น `.webp` หรือ `.png` โปร่งใส คมชัด 100%
    - รวมภาพเป็น **Texture Atlas** เสมอ เพื่อให้ Phaser ใช้ Batch Rendering ลด Draw Calls
 
 4. **Phaser Performance Best Practices:**
@@ -82,8 +82,7 @@ npm run preview
 {
   "version": "1.0.0",
   "player": {
-    "merit_currency": 1500,
-    "demerit_currency": 300,
+    "gold": 1500,
     "unlocked_character_ids": [1, 2, 3, 4, 5],
     "unlocked_stage_ids": [1]
   },

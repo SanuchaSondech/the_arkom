@@ -42,6 +42,34 @@ export interface ISaveManager {
   addGold(amount: number): void
 
   /**
+   * Input: characterId - รหัสตัวละครที่ต้องการปลดล็อก
+   * Process: ตรวจสอบและเพิ่ม characterId ลงในรายการตัวละครที่ปลดล็อกแล้วในเซฟถาวร และทำการบันทึก
+   * Output: boolean (true = ปลดล็อกสำเร็จ, false = เคยปลดล็อกอยู่แล้ว)
+   */
+  unlockCharacter(characterId: number): boolean
+
+  /**
+   * Input: characterId - รหัสตัวละครที่ต้องการตรวจสอบ
+   * Process: ตรวจสอบว่าตัวละครนี้ถูกปลดล็อกในเซฟถาวรแล้วหรือไม่
+   * Output: boolean (true = ปลดล็อกแล้ว, false = ยังไม่ปลดล็อก)
+   */
+  isCharacterUnlocked(characterId: number): boolean
+
+  /**
+   * Input: mapId - รหัสแผนที่ที่ต้องการปลดล็อก
+   * Process: ตรวจสอบและเพิ่ม mapId ลงในรายการแผนที่ที่ปลดล็อกแล้วในเซฟถาวร และทำการบันทึก
+   * Output: boolean (true = ปลดล็อกสำเร็จ, false = เคยปลดล็อกอยู่แล้ว)
+   */
+  unlockMap(mapId: number): boolean
+
+  /**
+   * Input: mapId - รหัสแผนที่ที่ต้องการตรวจสอบ
+   * Process: ตรวจสอบว่าแผนที่นี้ถูกปลดล็อกในเซฟถาวรแล้วหรือไม่
+   * Output: boolean (true = ปลดล็อกแล้ว, false = ยังไม่ปลดล็อก)
+   */
+  isMapUnlocked(mapId: number): boolean
+
+  /**
    * Input: snapshot - ข้อมูลสถานะขณะเล่นในด่านปัจจุบัน
    * Process: บันทึก ActiveRunSnapshot ลงใน LocalStorage ชั่วคราว
    * Output: void

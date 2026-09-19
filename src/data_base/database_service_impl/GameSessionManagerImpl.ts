@@ -3,15 +3,20 @@ import type {
   IGameSessionManager,
   InitialSessionConfig,
   SkillCooldownSnapshot,
+  EquippedSkillEntry,
+  WaveSubPhase,
 } from '../database_services/IGameSessionManager'
 import type { ActiveRunSnapshot } from '../database_services/ISaveManager'
-import { GamePhase } from '../../types'
+import { GamePhase, WaveSubPhase as WaveSubPhaseEnum } from '../../types'
 
 export class GameSessionManagerImpl implements IGameSessionManager {
   private selectedCharacterId: number = 1
   private selectedMapId: number = 1
 
   private currentWave: number = 1
+  private waveElapsedSec: number = 0
+  private wavePhase: WaveSubPhase = WaveSubPhaseEnum.SPAWNING
+
   private currentXp: number = 0
   private currentLevel: number = 1
 
@@ -19,7 +24,7 @@ export class GameSessionManagerImpl implements IGameSessionManager {
   private playerX: number = 0
   private playerY: number = 0
 
-  private equippedSkillIds: number[] = []
+  private equippedSkillsMap = new Map<number, number>()
   private inventoryItemIds: number[] = []
   private skillCooldowns: SkillCooldownSnapshot[] = []
   private activeStatusEffects: ActiveStatusEffectSnapshot[] = []
@@ -32,6 +37,9 @@ export class GameSessionManagerImpl implements IGameSessionManager {
     this.selectedMapId = config.mapId
 
     this.currentWave = 1
+    this.waveElapsedSec = 0
+    this.wavePhase = WaveSubPhaseEnum.SPAWNING
+
     this.currentXp = 0
     this.currentLevel = 1
 
@@ -39,7 +47,7 @@ export class GameSessionManagerImpl implements IGameSessionManager {
     this.playerX = 0
     this.playerY = 0
 
-    this.equippedSkillIds = []
+    this.equippedSkillsMap.clear()
     this.inventoryItemIds = []
     this.skillCooldowns = []
     this.activeStatusEffects = []
@@ -53,12 +61,26 @@ export class GameSessionManagerImpl implements IGameSessionManager {
     this.selectedCharacterId = snapshot.characterId
     this.selectedMapId = snapshot.mapId
     this.currentWave = snapshot.currentWave
+    this.waveElapsedSec = snapshot.waveElapsedSec ?? 0
+    this.wavePhase = snapshot.wavePhase ?? WaveSubPhaseEnum.SPAWNING
+
     this.currentXp = snapshot.playerXP
     this.currentLevel = snapshot.playerLevel
     this.playerHp = snapshot.playerHp
     this.playerX = snapshot.playerX
     this.playerY = snapshot.playerY
-    this.equippedSkillIds = [...snapshot.equippedSkillIds]
+
+    this.equippedSkillsMap.clear()
+    if (snapshot.equippedSkills && snapshot.equippedSkills.length > 0) {
+      for (const s of snapshot.equippedSkills) {
+        this.equippedSkillsMap.set(s.skillId, s.level)
+      }
+    } else if (snapshot.equippedSkillIds) {
+      for (const id of snapshot.equippedSkillIds) {
+        this.equippedSkillsMap.set(id, 1)
+      }
+    }
+
     this.inventoryItemIds = [...snapshot.inventoryItemIds]
     this.skillCooldowns = (snapshot.skillCooldowns ?? []).map((cooldown) => ({ ...cooldown }))
     this.activeStatusEffects = (snapshot.activeStatusEffects ?? []).map((effect) => ({ ...effect }))
@@ -77,12 +99,15 @@ export class GameSessionManagerImpl implements IGameSessionManager {
       mapId: this.selectedMapId,
       characterId: this.selectedCharacterId,
       currentWave: this.currentWave,
+      waveElapsedSec: this.waveElapsedSec,
+      wavePhase: this.wavePhase,
       playerHp: this.playerHp,
       playerXP: this.currentXp,
       playerLevel: this.currentLevel,
       playerX: this.playerX,
       playerY: this.playerY,
-      equippedSkillIds: [...this.equippedSkillIds],
+      equippedSkillIds: this.getEquippedSkillIds(),
+      equippedSkills: this.getEquippedSkills(),
       inventoryItemIds: [...this.inventoryItemIds],
       skillCooldowns: this.skillCooldowns.map((cooldown) => ({ ...cooldown })),
       activeStatusEffects: this.activeStatusEffects.map((effect) => ({ ...effect })),
@@ -100,22 +125,81 @@ export class GameSessionManagerImpl implements IGameSessionManager {
 
   public getSelectedCharacterId(): number { return this.selectedCharacterId }
   public getSelectedMapId(): number { return this.selectedMapId }
+
   public getCurrentWave(): number { return this.currentWave }
   public setCurrentWave(wave: number): void { this.currentWave = wave }
+
+  public getWaveElapsedSec(): number { return this.waveElapsedSec }
+  public setWaveElapsedSec(sec: number): void { this.waveElapsedSec = Math.max(0, sec) }
+  public addWaveElapsedSec(delta: number): number {
+    this.waveElapsedSec = Math.max(0, this.waveElapsedSec + delta)
+    return this.waveElapsedSec
+  }
+
+  public getWavePhase(): WaveSubPhase { return this.wavePhase }
+  public setWavePhase(phase: WaveSubPhase): void { this.wavePhase = phase }
+
   public getPlayerHp(): number { return this.playerHp }
   public setPlayerHp(hp: number): void { this.playerHp = hp }
+
+  public getPlayerXp(): number { return this.currentXp }
+  public setPlayerXp(xp: number): void { this.currentXp = Math.max(0, xp) }
+  public addPlayerXp(amount: number): number {
+    this.currentXp = Math.max(0, this.currentXp + amount)
+    return this.currentXp
+  }
+
+  public getPlayerLevel(): number { return this.currentLevel }
+  public setPlayerLevel(level: number): void { this.currentLevel = Math.max(1, level) }
+
   public setPlayerPosition(x: number, y: number): void { this.playerX = x; this.playerY = y }
   public getPlayerPosition(): { x: number; y: number } { return { x: this.playerX, y: this.playerY } }
-  public getEquippedSkillIds(): number[] { return [...this.equippedSkillIds] }
-  public setEquippedSkillIds(skillIds: number[]): void { this.equippedSkillIds = [...skillIds] }
+
+  public getEquippedSkillIds(): number[] {
+    return Array.from(this.equippedSkillsMap.keys())
+  }
+  public setEquippedSkillIds(skillIds: number[]): void {
+    this.equippedSkillsMap.clear()
+    for (const id of skillIds) {
+      this.equippedSkillsMap.set(id, 1)
+    }
+  }
+
+  public getEquippedSkills(): EquippedSkillEntry[] {
+    const list: EquippedSkillEntry[] = []
+    for (const [skillId, level] of this.equippedSkillsMap.entries()) {
+      list.push({ skillId, level })
+    }
+    return list
+  }
+  public setEquippedSkills(skills: EquippedSkillEntry[]): void {
+    this.equippedSkillsMap.clear()
+    for (const s of skills) {
+      this.equippedSkillsMap.set(s.skillId, s.level)
+    }
+  }
+
+  public addOrUpgradeSkill(skillId: number): number {
+    const current = this.equippedSkillsMap.get(skillId) ?? 0
+    const newLevel = current + 1
+    this.equippedSkillsMap.set(skillId, newLevel)
+    return newLevel
+  }
+
+  public getSkillLevel(skillId: number): number {
+    return this.equippedSkillsMap.get(skillId) ?? 0
+  }
+
   public getInventoryItemIds(): number[] { return [...this.inventoryItemIds] }
   public setInventoryItemIds(itemIds: number[]): void { this.inventoryItemIds = [...itemIds] }
+
   public getSkillCooldowns(): SkillCooldownSnapshot[] {
     return this.skillCooldowns.map((cooldown) => ({ ...cooldown }))
   }
   public setSkillCooldowns(cooldowns: SkillCooldownSnapshot[]): void {
     this.skillCooldowns = cooldowns.map((cooldown) => ({ ...cooldown }))
   }
+
   public getActiveStatusEffects(): ActiveStatusEffectSnapshot[] {
     return this.activeStatusEffects.map((effect) => ({ ...effect }))
   }

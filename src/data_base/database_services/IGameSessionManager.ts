@@ -4,6 +4,8 @@ import type {
   InitialSessionConfig,
   GamePhase,
   SkillCooldownSnapshot,
+  EquippedSkillEntry,
+  WaveSubPhase,
 } from '../../types'
 
 export type {
@@ -11,6 +13,8 @@ export type {
   InitialSessionConfig,
   GamePhase,
   SkillCooldownSnapshot,
+  EquippedSkillEntry,
+  WaveSubPhase,
 }
 
 /**
@@ -97,6 +101,41 @@ export interface IGameSessionManager {
 
   /**
    * Input: ไม่มี
+   * Process: ดึงเวลาที่ผ่านไปใน Wave ปัจจุบัน (วินาที)
+   * Output: number
+   */
+  getWaveElapsedSec(): number
+
+  /**
+   * Input: seconds - เวลาที่ผ่านไป (วินาที)
+   * Process: อัปเดตเวลาที่ผ่านไปใน Wave ปัจจุบัน
+   * Output: void
+   */
+  setWaveElapsedSec(seconds: number): void
+
+  /**
+   * Input: deltaSeconds - เวลาที่เพิ่มขึ้น (วินาที)
+   * Process: บวกเพิ่มเวลาที่ผ่านไปใน Wave
+   * Output: number (เวลาสะสมล่าสุด)
+   */
+  addWaveElapsedSec(deltaSeconds: number): number
+
+  /**
+   * Input: ไม่มี
+   * Process: ดึงเฟสย่อยของ Wave ปัจจุบัน (เช่น SPAWNING, BOSS_ARRIVED)
+   * Output: WaveSubPhase
+   */
+  getWavePhase(): WaveSubPhase
+
+  /**
+   * Input: phase - เฟสย่อยใหม่ของ Wave
+   * Process: อัปเดตเฟสย่อยของ Wave ใน Session
+   * Output: void
+   */
+  setWavePhase(phase: WaveSubPhase): void
+
+  /**
+   * Input: ไม่มี
    * Process: ดึงค่า HP ปัจจุบันของผู้เล่น
    * Output: number (Current HP)
    */
@@ -108,6 +147,41 @@ export interface IGameSessionManager {
    * Output: void
    */
   setPlayerHp(hp: number): void
+
+  /**
+   * Input: ไม่มี
+   * Process: ดึงค่า XP ปัจจุบันของผู้เล่นในรอบการเล่น
+   * Output: number (Current XP)
+   */
+  getPlayerXp(): number
+
+  /**
+   * Input: xp - ค่า XP ใหม่
+   * Process: อัปเดตค่า XP ปัจจุบันของผู้เล่นใน Session
+   * Output: void
+   */
+  setPlayerXp(xp: number): void
+
+  /**
+   * Input: amount - จำนวน XP ที่ได้รับเพิ่ม
+   * Process: บวกเพิ่ม XP สะสมใน Session
+   * Output: number (XP รวมล่าสุด)
+   */
+  addPlayerXp(amount: number): number
+
+  /**
+   * Input: ไม่มี
+   * Process: ดึงระดับเลเวลปัจจุบันของผู้เล่นในรอบการเล่น
+   * Output: number (Current Level)
+   */
+  getPlayerLevel(): number
+
+  /**
+   * Input: level - ระดับเลเวลใหม่
+   * Process: อัปเดตระดับเลเวลของผู้เล่นใน Session
+   * Output: void
+   */
+  setPlayerLevel(level: number): void
 
   /**
    * Input: x - พิกัดแนวนอน, y - พิกัดแนวตั้ง
@@ -136,6 +210,34 @@ export interface IGameSessionManager {
    * Output: void
    */
   setEquippedSkillIds(skillIds: number[]): void
+
+  /**
+   * Input: ไม่มี
+   * Process: ดึงรายการสกิลที่ติดตั้งอยู่พร้อมเลเวลปัจจุบันทั้งหมด
+   * Output: EquippedSkillEntry[]
+   */
+  getEquippedSkills(): EquippedSkillEntry[]
+
+  /**
+   * Input: skills - รายการสกิลพร้อมเลเวลที่จะติดตั้ง
+   * Process: แทนที่รายการสกิลและเลเวลใน Session
+   * Output: void
+   */
+  setEquippedSkills(skills: EquippedSkillEntry[]): void
+
+  /**
+   * Input: skillId - รหัสสกิลที่ต้องการเพิ่มหรืออัปเกรด
+   * Process: หากยังไม่มีจะเพิ่มเป็นเลเวล 1 หากมีอยู่แล้วจะบวกเลเวลขึ้น 1
+   * Output: number (เลเวลใหม่ของสกิลนี้)
+   */
+  addOrUpgradeSkill(skillId: number): number
+
+  /**
+   * Input: skillId - รหัสสกิล
+   * Process: ตรวจสอบเลเวลของสกิลที่ติดตั้งอยู่
+   * Output: number (เลเวลของสกิล, คืน 0 หากยังไม่ได้ติดตั้ง)
+   */
+  getSkillLevel(skillId: number): number
 
   /**
    * Input: ไม่มี

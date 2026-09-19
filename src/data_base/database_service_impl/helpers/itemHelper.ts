@@ -22,12 +22,14 @@ export function buildItemDetail(
     const statType = manager.getStatType(e.stat_type_id)
     return {
       ...e,
+      is_percent: e.is_percent ?? false,
       statName: statType ? statType.name : 'unknown',
     }
   })
 
   return {
     ...item,
+    special_tags: item.special_tags ?? [],
     rarity,
     categories,
     effects,
@@ -39,4 +41,30 @@ export function buildAllItemDetails(manager: IMasterDataManager): DetailedItemDT
   return items
     .map((item) => buildItemDetail(item.id, manager))
     .filter((d): d is DetailedItemDTO => d !== undefined)
+}
+
+export function buildChestTypeDetail(
+  chestTypeId: number,
+  manager: IMasterDataManager
+): import('../../database_services/IMasterDataManager').DetailedChestTypeDTO | undefined {
+  const chest = manager.getChestType(chestTypeId)
+  if (!chest) return undefined
+
+  const minRarity = manager.getRarity(chest.min_rarity_id)
+  const maxRarity = manager.getRarity(chest.max_rarity_id)
+
+  return {
+    ...chest,
+    minRarity,
+    maxRarity,
+  }
+}
+
+export function buildAllChestTypeDetails(
+  manager: IMasterDataManager
+): import('../../database_services/IMasterDataManager').DetailedChestTypeDTO[] {
+  const chests = manager.getAllChestTypes()
+  return chests
+    .map((c) => buildChestTypeDetail(c.id, manager))
+    .filter((d): d is import('../../database_services/IMasterDataManager').DetailedChestTypeDTO => d !== undefined)
 }

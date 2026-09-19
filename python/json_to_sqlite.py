@@ -31,11 +31,13 @@ JSON_FILES = [
     ("skill/skill_effects.json",           "skill_effect"),
     ("skill/bullets.json",                 "bullet"),
     ("skill/skills.json",                  "skill"),
+    ("skill/skill_branches.json",          "skill_branch"),
     ("skill/skill_type_mappings.json",     "skill_type_mapping"),
     ("skill/damage_scales.json",           "damage_scale"),
     ("skill/skill_effect_scales.json",     "skill_effect_scale"),
     # Item
     ("item/items.json",                    "item"),
+    ("item/chest_types.json",              "chest_type"),
     ("item/item_category_mappings.json",   "item_category_mapping"),
     ("item/item_effects.json",             "item_effect"),
     # Enemy
@@ -174,7 +176,15 @@ def insert_rows(cursor: sqlite3.Cursor, table_name: str, rows: list[dict]):
     col_names = ", ".join([f'"{c}"' for c in columns])
     sql = f'INSERT OR REPLACE INTO "{table_name}" ({col_names}) VALUES ({placeholders})'
 
-    data = [tuple(row.get(c) for c in columns) for row in rows]
+    data = [
+        tuple(
+            json.dumps(row.get(c), ensure_ascii=False)
+            if isinstance(row.get(c), (list, dict))
+            else row.get(c)
+            for c in columns
+        )
+        for row in rows
+    ]
     cursor.executemany(sql, data)
 
 

@@ -2,6 +2,7 @@ import type {
   ClassMasterData,
   CharacterMasterData,
   SkillMasterData,
+  SkillBranchMasterData,
   EnemyMasterData,
   ItemMasterData,
   MapMasterData,
@@ -30,12 +31,17 @@ import type {
   DamageScaleDetail,
   SkillEffectScaleDetail,
   ItemEffectDetail,
+  ChestTypeMasterData,
+  DetailedChestTypeDTO,
 } from '../../types'
 
 export type {
+  ChestTypeMasterData,
+  DetailedChestTypeDTO,
   ClassMasterData,
   CharacterMasterData,
   SkillMasterData,
+  SkillBranchMasterData,
   EnemyMasterData,
   ItemMasterData,
   MapMasterData,
@@ -124,6 +130,34 @@ export interface IMasterDataManager {
   getAllItemDetails(): DetailedItemDTO[]
 
   /**
+   * Input: chestTypeId - หมายเลข ID ของประเภทหีบสมบัติ
+   * Process: ประกอบข้อมูลหีบสมบัติและระดับความหายากต่ำสุด-สูงสุด เป็น DTO ฉบับเต็ม
+   * Output: DetailedChestTypeDTO | undefined
+   */
+  getChestTypeDetail(chestTypeId: number): DetailedChestTypeDTO | undefined
+
+  /**
+   * Input: ไม่มี
+   * Process: ดึงประเภทหีบสมบัติทั้งหมดมาประกอบข้อมูลความหายาก
+   * Output: DetailedChestTypeDTO[]
+   */
+  getAllChestTypeDetails(): DetailedChestTypeDTO[]
+
+  /**
+   * Input: ไม่มี
+   * Process: ดึงประเภทหีบสมบัติทั้งหมดในรูปแบบ Master Data ดั้งเดิม
+   * Output: ChestTypeMasterData[]
+   */
+  getAllChestTypes(): ChestTypeMasterData[]
+
+  /**
+   * Input: id - หมายเลข ID ของประเภทหีบสมบัติ
+   * Process: ดึงข้อมูลดิบของประเภทหีบสมบัติ
+   * Output: ChestTypeMasterData | undefined
+   */
+  getChestType(id: number): ChestTypeMasterData | undefined
+
+  /**
    * Input: enemyId - หมายเลข ID ของผี/มอนสเตอร์
    * Process: ประกอบข้อมูลผี สเตตัส HP/Atk ประเภทผี รูปแบบ AI และเอฟเฟกต์ติดผู้เล่น เป็น DTO ฉบับเต็ม
    * Output: DetailedEnemyDTO | undefined
@@ -199,6 +233,13 @@ export interface IMasterDataManager {
 
   /** Input: skillId - หมายเลข ID สกิล | Process: ค้นหาความสัมพันธ์ประเภทสกิลตาม skillId | Output: SkillTypeMappingMasterData[] */
   getSkillTypeMappingsBySkillId(skillId: number): SkillTypeMappingMasterData[]
+
+  /**
+   * Input: skillId - หมายเลข ID สกิลแม่ (ที่เลเวล 5)
+   * Process: ค้นหารายการสายย่อยที่สกิลนี้สามารถแตกออกไปได้
+   * Output: SkillBranchMasterData[]
+   */
+  getSkillBranchesBySkillId(skillId: number): SkillBranchMasterData[]
 
   /** Input: skillId - หมายเลข ID สกิล, level - เลเวลสกิล (optional) | Process: ค้นหาสูตรคูณความแรงสกิลตาม skillId และเลเวล | Output: DamageScaleMasterData[] */
   getDamageScalesBySkillId(skillId: number, level?: number): DamageScaleMasterData[]

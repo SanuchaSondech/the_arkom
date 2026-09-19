@@ -4,6 +4,7 @@ import type {
   ActiveRunSnapshot,
   SettingsData,
 } from '../database_services/ISaveManager'
+import { addUniqueId, hasId } from './helpers/saveHelper'
 
 const DEFAULT_PERMANENT_SAVE: PermanentSaveData = {
   gold: 0,
@@ -79,6 +80,34 @@ export class SaveManagerImpl implements ISaveManager {
     const current = this.load()
     current.gold += amount
     this.savePermanent(current)
+  }
+
+  public unlockCharacter(characterId: number): boolean {
+    const current = this.load()
+    const added = addUniqueId(current.unlockedCharacters, characterId)
+    if (added) {
+      this.savePermanent(current)
+    }
+    return added
+  }
+
+  public isCharacterUnlocked(characterId: number): boolean {
+    const current = this.load()
+    return hasId(current.unlockedCharacters, characterId)
+  }
+
+  public unlockMap(mapId: number): boolean {
+    const current = this.load()
+    const added = addUniqueId(current.unlockedMaps, mapId)
+    if (added) {
+      this.savePermanent(current)
+    }
+    return added
+  }
+
+  public isMapUnlocked(mapId: number): boolean {
+    const current = this.load()
+    return hasId(current.unlockedMaps, mapId)
   }
 
   public saveCurrentRun(snapshot: ActiveRunSnapshot): void {

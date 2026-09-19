@@ -66,7 +66,7 @@ export function toItemModifiers(
     modifiers.push({
       stat: effect.statName as StatKey,
       value: effect.value,
-      mode: 'flat',
+      mode: effect.is_percent ? 'percent' : 'flat',
     })
   }
 

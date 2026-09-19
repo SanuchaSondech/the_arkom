@@ -29,8 +29,10 @@ export class BootScene extends Phaser.Scene {
     this.load.json('classes', 'data/character/classes.json')
     this.load.json('characters', 'data/character/characters.json')
     this.load.json('skills', 'data/skill/skills.json')
+    this.load.json('skill_branches', 'data/skill/skill_branches.json')
     this.load.json('enemies', 'data/enemy/enemies.json')
     this.load.json('items', 'data/item/items.json')
+    this.load.json('chest_types', 'data/item/chest_types.json')
     this.load.json('maps', 'data/map/maps.json')
     this.load.json('rarities', 'data/lookup/rarity.json')
 

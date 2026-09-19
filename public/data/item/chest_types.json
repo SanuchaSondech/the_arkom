@@ -1,0 +1,29 @@
+[
+  {
+    "id": 1,
+    "name": "normal",
+    "display_name": "หีบสมบัติธรรมดา",
+    "choice_count": 5,
+    "min_rarity_id": 1,
+    "max_rarity_id": 4,
+    "description": "หีบสมบัติทั่วไป สุ่มไอเทมระดับ F ถึง C ให้เลือก 1 จาก 5 ชิ้น"
+  },
+  {
+    "id": 2,
+    "name": "elite",
+    "display_name": "หีบสมบัติหัวหน้า",
+    "choice_count": 5,
+    "min_rarity_id": 3,
+    "max_rarity_id": 6,
+    "description": "หีบสมบัติจากมินิบอส สุ่มไอเทมระดับ D ถึง A ให้เลือก 1 จาก 5 ชิ้น"
+  },
+  {
+    "id": 3,
+    "name": "boss",
+    "display_name": "หีบสมบัติบอส",
+    "choice_count": 3,
+    "min_rarity_id": 7,
+    "max_rarity_id": 7,
+    "description": "หีบสมบัติจากบอสใหญ่ สุ่มไอเทมระดับตำนาน S ให้เลือก 1 จาก 3 ชิ้น"
+  }
+]
