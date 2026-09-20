@@ -5,6 +5,7 @@ import type {
   ItemEffectMasterData,
   ChestTypeMasterData,
 } from './masterData'
+import type { SpriteSheetConfig } from './sprite'
 
 export type { ChestTypeMasterData }
 
@@ -39,6 +40,8 @@ export interface DetailedChestTypeDTO extends ChestTypeMasterData {
   minRarity?: RarityMasterData
   /** ข้อมูลระดับความหายากสูงสุด */
   maxRarity?: RarityMasterData
+  /** คอนฟิกสเกลภาพและแอนิเมชัน (มาตรฐาน 128x128 px, 2 เฟรม: ปิด/เปิด) */
+  spriteConfig?: SpriteSheetConfig
 }
 
 /** เหตุการณ์ที่กระตุ้นการทำงานของ Special Tag */

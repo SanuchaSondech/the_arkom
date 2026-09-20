@@ -8,12 +8,12 @@ export function buildWaveDetail(
   waveId: number,
   manager: IMasterDataManager
 ): DetailedWaveDTO | undefined {
-  const wave = manager.getWave(waveId)
+  const wave = manager.waves.getRaw(waveId)
   if (!wave) return undefined
 
-  const rawWaveEnemies = manager.getWaveEnemiesByWaveId(waveId)
+  const rawWaveEnemies = manager.waves.getEnemies(waveId)
   const enemies: WaveEnemyDetail[] = rawWaveEnemies.map((we) => {
-    const enemy = manager.getEnemyDetail(we.enemy_id)
+    const enemy = manager.enemies.get(we.enemy_id)
     return {
       ...we,
       enemy,
@@ -27,7 +27,7 @@ export function buildWaveDetail(
 }
 
 export function buildAllWaveDetails(manager: IMasterDataManager): DetailedWaveDTO[] {
-  const waves = manager.getAllWaves()
+  const waves = manager.waves.getAllRaw()
   return waves
     .map((w) => buildWaveDetail(w.id, manager))
     .filter((d): d is DetailedWaveDTO => d !== undefined)

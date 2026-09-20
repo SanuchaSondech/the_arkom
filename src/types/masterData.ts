@@ -262,6 +262,7 @@ export interface ChestTypeMasterData {
   min_rarity_id: number
   max_rarity_id: number
   description?: string
+  image_path?: string
 }
 
 /**

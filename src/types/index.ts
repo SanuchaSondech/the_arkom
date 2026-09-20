@@ -7,3 +7,5 @@ export * from './item'
 export * from './map'
 export * from './enemy'
 export * from './wave'
+export * from './sprite'
+

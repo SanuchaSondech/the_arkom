@@ -1,33 +1,35 @@
 import type {
   IMasterDataManager,
   DetailedItemDTO,
+  DetailedChestTypeDTO,
   ItemEffectDetail,
   ItemCategoryMasterData,
 } from '../../database_services/IMasterDataManager'
+import { getChestSpriteConfig } from './animationHelper'
 
 export function buildItemDetail(
   itemId: number,
   manager: IMasterDataManager
 ): DetailedItemDTO | undefined {
-  const item = manager.getItem(itemId)
+  const item = manager.items.getRaw(itemId)
   if (!item) return undefined
 
-  const rarity = manager.getRarity(item.rarity_id)
+  const rarity = manager.lookups.rarity(item.rarity_id)
   let categories: ItemCategoryMasterData[] = []
   if (item.item_categories && item.item_categories.length > 0) {
     categories = item.item_categories
-      .map((name) => manager.getItemCategoryByName(name))
+      .map((name) => manager.lookups.itemCategoryByName(name))
       .filter((c): c is ItemCategoryMasterData => c !== undefined)
   } else {
-    const categoryMappings = manager.getItemCategoryMappingsByItemId(itemId)
+    const categoryMappings = manager.items.getCategoryMappings(itemId)
     categories = categoryMappings
-      .map((m) => manager.getItemCategory(m.category_id))
+      .map((m) => manager.lookups.itemCategory(m.category_id))
       .filter((c): c is NonNullable<typeof c> => c !== undefined)
   }
 
-  const rawEffects = manager.getItemEffectsByItemId(itemId)
+  const rawEffects = manager.items.getEffects(itemId)
   const effects: ItemEffectDetail[] = rawEffects.map((e) => {
-    const statType = manager.getStatType(e.stat_type_id)
+    const statType = manager.lookups.statType(e.stat_type_id)
     return {
       ...e,
       is_percent: e.is_percent ?? false,
@@ -45,7 +47,7 @@ export function buildItemDetail(
 }
 
 export function buildAllItemDetails(manager: IMasterDataManager): DetailedItemDTO[] {
-  const items = manager.getAllItems()
+  const items = manager.items.getAllRaw()
   return items
     .map((item) => buildItemDetail(item.id, manager))
     .filter((d): d is DetailedItemDTO => d !== undefined)
@@ -54,25 +56,27 @@ export function buildAllItemDetails(manager: IMasterDataManager): DetailedItemDT
 export function buildChestTypeDetail(
   chestTypeId: number,
   manager: IMasterDataManager
-): import('../../database_services/IMasterDataManager').DetailedChestTypeDTO | undefined {
-  const chest = manager.getChestType(chestTypeId)
+): DetailedChestTypeDTO | undefined {
+  const chest = manager.chests.getRaw(chestTypeId)
   if (!chest) return undefined
 
-  const minRarity = manager.getRarity(chest.min_rarity_id)
-  const maxRarity = manager.getRarity(chest.max_rarity_id)
+  const minRarity = manager.lookups.rarity(chest.min_rarity_id)
+  const maxRarity = manager.lookups.rarity(chest.max_rarity_id)
+  const spriteConfig = getChestSpriteConfig(chest)
 
   return {
     ...chest,
     minRarity,
     maxRarity,
+    spriteConfig,
   }
 }
 
 export function buildAllChestTypeDetails(
   manager: IMasterDataManager
-): import('../../database_services/IMasterDataManager').DetailedChestTypeDTO[] {
-  const chests = manager.getAllChestTypes()
+): DetailedChestTypeDTO[] {
+  const chests = manager.chests.getAllRaw()
   return chests
     .map((c) => buildChestTypeDetail(c.id, manager))
-    .filter((d): d is import('../../database_services/IMasterDataManager').DetailedChestTypeDTO => d !== undefined)
+    .filter((d): d is DetailedChestTypeDTO => d !== undefined)
 }

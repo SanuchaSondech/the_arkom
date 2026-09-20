@@ -6,12 +6,9 @@ export type { SettingsData, PermanentSaveData, ActiveRunSnapshot }
  * 💾 ISaveManager — Interface สัญญาบริการจัดการเซฟข้อมูลเกม (Permanent Save & Run Snapshots)
  */
 export interface ISaveManager {
-  /**
-   * Input: snapshotProvider - ฟังก์ชันที่ส่งคืน ActiveRunSnapshot ปัจจุบันเมื่อถูกเรียกใช้ (optional)
-   * Process: ผูกฟังก์ชันดึง Snapshot และลงทะเบียน Event ลิสเซนเนอร์สำหรับการ Auto Save (pause บนมือถือ และ beforeunload บนเว็บ)
-   * Output: void
-   */
-  initAutoSaveListener(snapshotProvider?: () => ActiveRunSnapshot | null): void
+  // ==========================================
+  // 💾 PERMANENT PROGRESSION (เซฟถาวรระยะยาว)
+  // ==========================================
 
   /**
    * Input: ไม่มี
@@ -56,6 +53,20 @@ export interface ISaveManager {
   isCharacterUnlocked(characterId: number): boolean
 
   /**
+   * Input: classId - รหัสคลาสที่ต้องการปลดล็อก
+   * Process: ตรวจสอบและเพิ่ม classId ลงในรายการคลาสที่ปลดล็อกแล้วในเซฟถาวร และทำการบันทึก
+   * Output: boolean (true = ปลดล็อกสำเร็จ, false = เคยปลดล็อกอยู่แล้ว)
+   */
+  unlockClass(classId: number): boolean
+
+  /**
+   * Input: classId - รหัสคลาสที่ต้องการตรวจสอบ
+   * Process: ตรวจสอบว่าคลาสนี้ถูกปลดล็อกในเซฟถาวรแล้วหรือไม่
+   * Output: boolean (true = ปลดล็อกแล้ว, false = ยังไม่ปลดล็อก)
+   */
+  isClassUnlocked(classId: number): boolean
+
+  /**
    * Input: mapId - รหัสแผนที่ที่ต้องการปลดล็อก
    * Process: ตรวจสอบและเพิ่ม mapId ลงในรายการแผนที่ที่ปลดล็อกแล้วในเซฟถาวร และทำการบันทึก
    * Output: boolean (true = ปลดล็อกสำเร็จ, false = เคยปลดล็อกอยู่แล้ว)
@@ -68,6 +79,17 @@ export interface ISaveManager {
    * Output: boolean (true = ปลดล็อกแล้ว, false = ยังไม่ปลดล็อก)
    */
   isMapUnlocked(mapId: number): boolean
+
+  // ==========================================
+  // ⏱️ ACTIVE RUN SNAPSHOT & AUTO-SAVE (เซฟชั่วคราวขณะเล่นในด่าน)
+  // ==========================================
+
+  /**
+   * Input: snapshotProvider - ฟังก์ชันที่ส่งคืน ActiveRunSnapshot ปัจจุบันเมื่อถูกเรียกใช้ (optional)
+   * Process: ผูกฟังก์ชันดึง Snapshot และลงทะเบียน Event ลิสเซนเนอร์สำหรับการ Auto Save (pause บนมือถือ และ beforeunload บนเว็บ)
+   * Output: void
+   */
+  initAutoSaveListener(snapshotProvider?: () => ActiveRunSnapshot | null): void
 
   /**
    * Input: snapshot - ข้อมูลสถานะขณะเล่นในด่านปัจจุบัน

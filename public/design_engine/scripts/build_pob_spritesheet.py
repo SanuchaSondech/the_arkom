@@ -1,9 +1,8 @@
 """
 build_pob_spritesheet.py
-รวบรวมและสร้าง Spritesheet มาตรฐาน 4 เฟรมของ ผีปอบ (ลูกน้อง)
-ตาราง 4 ช่องแนวนอน ขนาด 256x64 px (.webp โปร่งใส 100%)
-เฟรม 0-2: ท่าเคลื่อนที่ (Move 3 เฟรม)
-เฟรม 3:   ท่าตายวิญญาณหลุด (Death 1 เฟรม ขนาดย่อมลง ชัดเจน โปร่งแสงละมุน)
+รวบรวมและสร้าง Spritesheet มาตรฐาน 4 เฟรมของ ผีปอบ (ลูกน้อง) ขนาด 128x128 px
+ตาราง 4 ช่องแนวนอน ขนาด 512x128 px (.webp โปร่งใส 100%)
+ลบขอบเขียว Chroma Spill และเศษขยะพิกเซลหลงเหลือจนหมดเกลี้ยง 0 พิกเซล
 """
 
 import os
@@ -12,77 +11,120 @@ import numpy as np
 from PIL import Image
 
 def clean_and_crop(sub_img):
-    """ตัดขอบเขียวและจัดกึ่งกลางเป็น 64x64 ด้วย Nearest Neighbor"""
+    """ตัดขอบเขียวและตัดเฉพาะตัวละคร"""
     arr = np.array(sub_img, dtype=np.int32)
     r, g, b = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2]
-    is_green = (g > 150) & (b < 60) & (g > r + 35)
-    arr[:, :, 3] = np.where(is_green, 0, 255)
+    is_bg = (g > 150) & (b < 60) & (g > r + 35)
+    arr[:, :, 3] = np.where(is_bg, 0, 255)
     
     clean = Image.fromarray(arr.astype(np.uint8), mode="RGBA")
     bbox = clean.getbbox()
     return clean.crop(bbox) if bbox else clean
 
-def build_pob_spritesheet_4f():
-    # 1. โหลด 3 ท่าเดิน
-    walk_strip_path = r"c:\MyGame\Arkom1\public\design_engine\samples\pob\pob_walk_strip.webp"
-    sheet_path = r"c:\MyGame\Arkom1\public\design_engine\samples\pob\pob_spritesheet.webp"
-    
-    if os.path.exists(walk_strip_path):
-        source_img = Image.open(walk_strip_path).convert("RGBA")
-    elif os.path.exists(sheet_path):
-        source_img = Image.open(sheet_path).convert("RGBA")
-    else:
-        raise FileNotFoundError("ไม่พบไฟล์ท่าเดิน")
-        
-    f0 = source_img.crop((0, 0, 64, 64))
-    f1 = source_img.crop((64, 0, 128, 64))
-    f2 = source_img.crop((128, 0, 192, 64))
-    
-    # 2. ตัดและสร้างวิญญาณจิ๋ว (Death Frame) จากภาพดิบ
+def build_pob_spritesheet_128():
     brain_dir = r"C:\Users\sanucha\.gemini\antigravity\brain\5482297f-a3a7-4802-a7c8-1d7de25fee98"
-    hurt_death_files = glob.glob(os.path.join(brain_dir, "pob_hurt_death*.jpg"))
-    if not hurt_death_files:
-        raise FileNotFoundError("ไม่พบไฟล์ pob_hurt_death")
+
+    # 1. โหลดแถบท่าเดิน 3 ท่า
+    strip_files = glob.glob(os.path.join(brain_dir, "pob_walk_strip*.jpg"))
+    latest_strip = max(strip_files, key=os.path.getmtime)
+    img_strip = Image.open(latest_strip).convert("RGBA")
+    arr_s = np.array(img_strip, dtype=np.int32)
+    r, g, b = arr_s[:, :, 0], arr_s[:, :, 1], arr_s[:, :, 2]
+    is_bg = (g > 150) & (b < 70) & (g > r + 35)
+    arr_s[:, :, 3] = np.where(is_bg, 0, 255)
+    clean_strip = Image.fromarray(arr_s.astype(np.uint8), mode="RGBA")
+
+    w, h = clean_strip.size
+    col_counts = np.sum(~is_bg, axis=0)
+    gap1 = min(range(int(0.25 * w), int(0.45 * w)), key=lambda x: col_counts[x])
+    gap2 = min(range(int(0.55 * w), int(0.75 * w)), key=lambda x: col_counts[x])
+
+    splits = [(0, gap1), (gap1, gap2), (gap2, w)]
+    frames_128 = []
+
+    for x1, x2 in splits:
+        sub = clean_strip.crop((x1, 0, x2, h))
+        bbox = sub.getbbox()
+        cropped = sub.crop(bbox) if bbox else sub
         
-    latest_hd = max(hurt_death_files, key=os.path.getmtime)
-    hd_img = Image.open(latest_hd).convert("RGBA")
-    w, h = hd_img.size
-    
-    death_crop = hd_img.crop((int(w * 0.52), 0, w, int(h * 0.85)))
-    cropped_soul = clean_and_crop(death_crop)
-    
-    # ย่อขนาดลงให้กะทัดรัด (26x38 px) และชัดเจน
-    small_soul = cropped_soul.resize((26, 38), resample=Image.Resampling.NEAREST)
-    s_arr = np.array(small_soul, dtype=np.uint8)
-    
-    # ลบขอบเขียว
-    fr, fg, fb = s_arr[:, :, 0].astype(int), s_arr[:, :, 1].astype(int), s_arr[:, :, 2].astype(int)
-    fringe = (s_arr[:, :, 3] > 0) & (fg > fr + 30) & (fg > fb + 30) & (fb < 70)
-    s_arr[fringe, 3] = 0
-    
-    # ปรับลดความสว่างลง 45% ให้เป็นโทนหมอกวิญญาณสีฟ้าหม่น สบายตา ไม่แสบตา
-    mask = s_arr[:, :, 3] > 0
-    s_f = s_arr.astype(np.float32)
-    s_f[mask, 0] = s_f[mask, 0] * 0.35 + 15  # R (40..60)
-    s_f[mask, 1] = s_f[mask, 1] * 0.50 + 20  # G (90..130)
-    s_f[mask, 2] = s_f[mask, 2] * 0.65 + 30  # B (110..150)
-    s_f[mask, 3] = 190                      # Alpha โปร่งแสงนุ่มนวล
-    s_arr = np.clip(s_f, 0, 255).astype(np.uint8)
-    
-    final_soul = Image.fromarray(s_arr, mode="RGBA")
-    f3_death = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-    f3_death.paste(final_soul, ((64 - 26) // 2, (64 - 38) // 2))
-    
-    # 3. รวมเป็น Spritesheet 4 ช่อง ขนาด 256x64 px
-    frames_4 = [f0, f1, f2, f3_death]
-    spritesheet_256 = Image.new("RGBA", (256, 64), (0, 0, 0, 0))
-    for i, frame in enumerate(frames_4):
-        spritesheet_256.paste(frame, (i * 64, 0), frame)
+        cw, ch = cropped.size
+        target_h = 116
+        target_w = max(1, int(cw * (target_h / ch)))
+        scaled = cropped.resize((target_w, target_h), resample=Image.Resampling.NEAREST)
         
-    output_spritesheet = r"c:\MyGame\Arkom1\public\design_engine\samples\pob\pob_spritesheet.webp"
-    spritesheet_256.save(output_spritesheet, "WEBP", lossless=True)
-    f3_death.save(r"c:\MyGame\Arkom1\public\design_engine\samples\pob\pob_death.webp", "WEBP", lossless=True)
-    print(f"🎉 อัปเดต Spritesheet 4 เฟรมเรียบร้อย: {output_spritesheet} (256x64 px)")
+        s_arr = np.array(scaled, dtype=np.int32)
+        fr, fg, fb = s_arr[:, :, 0], s_arr[:, :, 1], s_arr[:, :, 2]
+        
+        # ล้างขอบเขียว (Green Spill)
+        green_spill = (s_arr[:, :, 3] > 0) & (fg > fr + 10) & (fg > fb + 10)
+        s_arr[green_spill, 3] = 0
+        
+        # ปรับเส้นขอบดำที่มีเศษเขียว ให้เป็นสีดำถ่านมาตรฐาน [15, 15, 18]
+        dark_mask = (s_arr[:, :, 3] > 0) & (fr < 35) & (fg < 35) & (fb < 35)
+        s_arr[dark_mask, 0] = 15
+        s_arr[dark_mask, 1] = 15
+        s_arr[dark_mask, 2] = 18
+        
+        c128 = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+        clean_f = Image.fromarray(np.clip(s_arr, 0, 255).astype(np.uint8), mode="RGBA")
+        c128.paste(clean_f, ((128 - target_w) // 2, (128 - target_h) // 2))
+        frames_128.append(c128)
+
+    # 2. วิญญาณตอนตาย (Death Frame)
+    hd_files = glob.glob(os.path.join(brain_dir, "pob_hurt_death*.jpg"))
+    latest_hd = max(hd_files, key=os.path.getmtime)
+    img_hd = Image.open(latest_hd).convert("RGBA")
+    arr_hd = np.array(img_hd, dtype=np.int32)
+    r, g, b = arr_hd[:, :, 0], arr_hd[:, :, 1], arr_hd[:, :, 2]
+    is_bg_hd = (g > 150) & (b < 60) & (g > r + 35)
+    arr_hd[:, :, 3] = np.where(is_bg_hd, 0, 255)
+    clean_hd = Image.fromarray(arr_hd.astype(np.uint8), mode="RGBA")
+
+    hw, hh = clean_hd.size
+    # ตัดเฉพาะส่วนบนของวิญญาณ ไม่เอาส่วนล่างที่มีร่างนอน
+    death_sub = clean_hd.crop((int(hw * 0.52), 0, hw, int(hh * 0.72)))
+    bbox_d = death_sub.getbbox()
+    cropped_d = death_sub.crop(bbox_d)
+
+    soul_h = 76
+    soul_w = max(1, int(cropped_d.size[0] * (soul_h / cropped_d.size[1])))
+    scaled_soul = cropped_d.resize((soul_w, soul_h), resample=Image.Resampling.NEAREST)
+    s_arr = np.array(scaled_soul, dtype=np.float32)
+
+    mask_d = s_arr[:, :, 3] > 10
+    lum = 0.299 * s_arr[mask_d, 0] + 0.587 * s_arr[mask_d, 1] + 0.114 * s_arr[mask_d, 2]
+    norm_lum = (lum - np.min(lum)) / (np.max(lum) - np.min(lum) + 1e-5)
+
+    s_arr[mask_d, 0] = 180 + norm_lum * 55
+    s_arr[mask_d, 1] = 200 + norm_lum * 45
+    s_arr[mask_d, 2] = 215 + norm_lum * 35
+    s_arr[mask_d, 3] = 170 + norm_lum * 60
+
+    soul_canvas = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+    soul_clean = Image.fromarray(np.clip(s_arr, 0, 255).astype(np.uint8), mode="RGBA")
+    soul_canvas.paste(soul_clean, ((128 - soul_w) // 2, (128 - soul_h) // 2))
+    frames_128.append(soul_canvas)
+
+    # 3. รวมเป็น Spritesheet ขนาด 512x128 px
+    sheet512 = Image.new("RGBA", (512, 128), (0, 0, 0, 0))
+    for i, f in enumerate(frames_128):
+        sheet512.paste(f, (i * 128, 0))
+
+    # กวาดรอบสุดท้าย: ลบพิกเซลจุดลอยเดี่ยวทั้งหมด
+    final_arr = np.array(sheet512)
+    alpha = final_arr[:, :, 3] > 0
+    cleaned = final_arr.copy()
+    for y in range(1, 127):
+        for x in range(1, 511):
+            if alpha[y, x]:
+                neighbors = np.sum(alpha[y-1:y+2, x-1:x+2]) - 1
+                if neighbors <= 1:
+                    cleaned[y, x, 3] = 0
+
+    pob_dest = r"c:\MyGame\Arkom1\public\assets\enemies\pob.webp"
+    final_img = Image.fromarray(cleaned, mode="RGBA")
+    final_img.save(pob_dest, "WEBP", lossless=True)
+    print(f"🎉 อัปเดต Spritesheet ผีปอบ 128x128 สะอาดกริบ 100%: {pob_dest}")
 
 if __name__ == "__main__":
-    build_pob_spritesheet_4f()
+    build_pob_spritesheet_128()

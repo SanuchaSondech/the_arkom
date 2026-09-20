@@ -1,4 +1,5 @@
 import type { CharacterMasterData, ClassMasterData } from './masterData'
+import type { SpriteSheetConfig } from './sprite'
 
 /**
  * 📊 CharacterStats — ค่าสเตตัสสุทธิของผู้เล่น
@@ -46,4 +47,6 @@ export interface HitInfo {
 export interface DetailedCharacterDTO extends CharacterMasterData {
   /** ข้อมูลคลาสประจำตัวละคร (ClassMasterData) */
   classData?: ClassMasterData
+  /** คอนฟิกสเกลภาพและแอนิเมชัน (มาตรฐาน 128x128 px, 18 เฟรม) */
+  spriteConfig?: SpriteSheetConfig
 }
