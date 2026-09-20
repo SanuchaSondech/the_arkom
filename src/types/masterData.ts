@@ -34,6 +34,7 @@ export interface CharacterMasterData {
   class_id: number
   description: string
   image_path?: string
+  background?: string
 }
 
 /**
@@ -122,6 +123,7 @@ export interface RarityMasterData {
 export interface StatTypeMasterData {
   id: number
   name: string
+  description?: string
 }
 
 /**

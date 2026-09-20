@@ -14,6 +14,7 @@
 | ⚔️ Skill | `skill`, `skill_branch`, `damage_scale`, `skill_effect`, `skill_effect_scale`, `bullet` |
 | 🎒 Item | `item`, `item_effect`, `chest_type` |
 | 👻 Enemy | `enemy`, `wave`, `wave_enemy` |
+| 🗺️ Map | `map` |
 
 ---
 
@@ -25,7 +26,8 @@
 | Column | Type | Description |
 |--------|------|-------------|
 | id | INT (PK) | |
-| name | VARCHAR | เช่น "physical_attack", "arkom_attack", "merit", "demerit", "pierce", "bounce", "pickup_radius" |
+| name | VARCHAR | เช่น "physical_attack", "arkom_attack", "merit", "demerit", "hp", "defense", "recovery", "speed", "cooldown", "range", "critical_chance", "critical_damage", "luck", "pickup_radius", "pierce", "bounce" |
+| description | VARCHAR | คำอธิบายสเตตัสภาษาไทย |
 
 ---
 
@@ -100,10 +102,11 @@
 | Column | Type | Description |
 |--------|------|-------------|
 | id | INT (PK) | |
-| image_path | VARCHAR | path รูปตัวละคร |
 | name | VARCHAR | ชื่อตัวละคร |
+| description | VARCHAR | คำอธิบายสั้นๆ ของตัวละคร |
+| background | VARCHAR | ข้อมูลพื้นหลัง/เนื้อเรื่อง |
+| image_path | VARCHAR | path รูปตัวละคร |
 | class_id | INT (FK → class) | |
-| background | VARCHAR | ข้อมูลพื้นหลัง |
 
 ---
 

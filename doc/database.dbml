@@ -7,7 +7,8 @@
 
 Table stat_type {
   id int [pk, increment]
-  name varchar [not null, note: 'เช่น physical_attack, arkom_attack, merit, demerit, pierce, bounce, pickup_radius']
+  name varchar [not null, note: 'เช่น physical_attack, arkom_attack, merit, demerit, hp, defense, recovery, speed, cooldown, range, critical_chance, critical_damage, luck, pickup_radius, pierce, bounce']
+  description varchar
 }
 
 Table rarity {
@@ -46,10 +47,11 @@ Table item_category {
 
 Table character {
   id int [pk, increment]
-  image_path varchar
   name varchar [not null]
-  class_id int [ref: > class.id]
+  description varchar
   background varchar
+  image_path varchar
+  class_id int [ref: > class.id]
 }
 
 Table class {
@@ -202,4 +204,17 @@ Table wave_enemy {
   enemy_id int [ref: > enemy.id]
   spawn_rate float [note: 'ตัว/วินาที']
   max_on_screen int [note: 'nullable - null = ไม่จำกัด']
+}
+
+//----------------------------
+// MAP SYSTEM
+//----------------------------
+
+Table map {
+  id int [pk, increment]
+  name varchar [not null]
+  description varchar
+  image_path varchar
+  width int [note: 'ความกว้างของแผนที่ (px)']
+  height int [note: 'ความสูงของแผนที่ (px)']
 }

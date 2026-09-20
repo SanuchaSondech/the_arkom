@@ -1,10 +1,10 @@
 [
   {
     "id": 0,
-    "image_path": "path",
     "name": "value",
-    "class_id": 0,
     "description": "value",
-    "background": "value"
+    "background": "value",
+    "image_path": "path",
+    "class_id": 0
   }
 ]
