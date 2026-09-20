@@ -37,12 +37,19 @@ export interface SkillCardDTO {
  * Output: SkillCandidate[]
  */
 export function buildSkillCandidates(): SkillCandidate[] {
-  return MasterDataManager.getAllSkills().map((skill) => ({
-    skillId: skill.id,
-    categoryIds: MasterDataManager
-      .getSkillTypeMappingsBySkillId(skill.id)
-      .map((m) => m.skill_type_id),
-  }))
+  return MasterDataManager.getAllSkills().map((skill) => {
+    const categoryIds = (skill.skill_types && skill.skill_types.length > 0)
+      ? skill.skill_types
+          .map((name) => MasterDataManager.getSkillTypeByName(name)?.id)
+          .filter((id): id is number => id !== undefined)
+      : MasterDataManager
+          .getSkillTypeMappingsBySkillId(skill.id)
+          .map((m) => m.skill_type_id)
+    return {
+      skillId: skill.id,
+      categoryIds,
+    }
+  })
 }
 
 /**

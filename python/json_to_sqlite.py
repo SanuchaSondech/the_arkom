@@ -18,12 +18,12 @@ OUTPUT_DB  = os.path.join(BASE_DIR, "python", "arkom.db")
 
 JSON_FILES = [
     # Lookup
-    ("lookup/stat_type.json",              "stat_type"),
-    ("lookup/rarity.json",                 "rarity"),
-    ("lookup/ai_type.json",                "ai_type"),
-    ("lookup/enemy_type.json",             "enemy_type"),
-    ("lookup/skill_type.json",             "skill_type"),
-    ("lookup/item_category.json",          "item_category"),
+    ("lookup/stat_types.json",             "stat_type"),
+    ("lookup/rarities.json",               "rarity"),
+    ("lookup/ai_types.json",               "ai_type"),
+    ("lookup/enemy_types.json",            "enemy_type"),
+    ("lookup/skill_types.json",            "skill_type"),
+    ("lookup/item_categories.json",         "item_category"),
     # Character
     ("character/classes.json",             "class"),
     ("character/characters.json",          "character"),
@@ -32,13 +32,11 @@ JSON_FILES = [
     ("skill/bullets.json",                 "bullet"),
     ("skill/skills.json",                  "skill"),
     ("skill/skill_branches.json",          "skill_branch"),
-    ("skill/skill_type_mappings.json",     "skill_type_mapping"),
     ("skill/damage_scales.json",           "damage_scale"),
     ("skill/skill_effect_scales.json",     "skill_effect_scale"),
     # Item
     ("item/items.json",                    "item"),
     ("item/chest_types.json",              "chest_type"),
-    ("item/item_category_mappings.json",   "item_category_mapping"),
     ("item/item_effects.json",             "item_effect"),
     # Enemy
     ("enemy/enemies.json",                 "enemy"),
@@ -88,10 +86,10 @@ VIEWS = [
         SELECT 
             s.id AS skill_id,
             s.name AS skill_name,
-            st.name AS skill_type_name
-        FROM skill_type_mapping stm
-        JOIN skill s ON s.id = stm.skill_id
-        JOIN skill_type st ON st.id = stm.skill_type_id;
+            COALESCE(st.name, j.value) AS skill_type_name,
+            st.description AS skill_type_description
+        FROM skill s, json_each(s.skill_types) j
+        LEFT JOIN skill_type st ON st.name = j.value;
     """),
     ("v_skill_damage_scaling", """
         CREATE VIEW IF NOT EXISTS v_skill_damage_scaling AS
@@ -119,6 +117,16 @@ VIEWS = [
         LEFT JOIN rarity r ON r.id = i.rarity_id
         LEFT JOIN item_effect ie ON ie.item_id = i.id
         LEFT JOIN stat_type st ON st.id = ie.stat_type_id;
+    """),
+    ("v_item_categories", """
+        CREATE VIEW IF NOT EXISTS v_item_categories AS
+        SELECT 
+            i.id AS item_id,
+            i.name AS item_name,
+            COALESCE(ic.name, j.value) AS category_name,
+            ic.description AS category_description
+        FROM item i, json_each(i.item_categories) j
+        LEFT JOIN item_category ic ON ic.name = j.value;
     """),
     ("v_enemy_overview", """
         CREATE VIEW IF NOT EXISTS v_enemy_overview AS

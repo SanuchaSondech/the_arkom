@@ -11,8 +11,8 @@
 |-------|--------|
 | 🔖 Lookup | `stat_type`, `rarity`, `ai_type`, `enemy_type`, `skill_type`, `item_category` |
 | 👤 Character | `character`, `class` |
-| ⚔️ Skill | `skill`, `skill_branch`, `skill_type_mapping`, `damage_scale`, `skill_effect`, `skill_effect_scale`, `bullet` |
-| 🎒 Item | `item`, `item_category_mapping`, `item_effect`, `chest_type` |
+| ⚔️ Skill | `skill`, `skill_branch`, `damage_scale`, `skill_effect`, `skill_effect_scale`, `bullet` |
+| 🎒 Item | `item`, `item_effect`, `chest_type` |
 | 👻 Enemy | `enemy`, `wave`, `wave_enemy` |
 
 ---
@@ -65,7 +65,7 @@
 | Column | Type | Description |
 |--------|------|-------------|
 | id | INT (PK) | |
-| name | VARCHAR | ธรรมดา, elite, boss |
+| name | VARCHAR | normal, elite, boss |
 | description | VARCHAR | |
 
 ---
@@ -137,7 +137,7 @@
 > **หมายเหตุ:** Skill ไม่ผูกกับ class — ผู้เล่นเลือก upgrade skill ระหว่าง run เองเหมือน Vampire Survivors
 
 ### `skill`
-> ข้อมูลทักษะ — ประเภทกำหนดผ่าน `skill_type_mapping` (many-to-many)
+> ข้อมูลทักษะ — ประเภทกำหนดผ่านคอลัมน์ `skill_types` ในตัว
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -150,6 +150,7 @@
 | amount | INT | จำนวนกระสุนต่อครั้ง |
 | cooldown | INT | n รอบต่อวินาที |
 | range | INT | รัศมีโจมตี (บวกกับ class.range) |
+| skill_types | JSON | Array ของชื่อประเภทสกิล เช่น `["melee", "aoe"]` |
 
 ### `skill_branch`
 > สกิลสายแตกย่อยเมื่อสกิลหลักถึงเลเวล 5 (1 สกิลแตกได้ 1-3 สาย)
@@ -160,18 +161,6 @@
 | parent_skill_id | INT (FK → skill) | ID สกิลแม่ก่อนแตกสาย (ที่เลเวล 5) |
 | branch_skill_id | INT (FK → skill) | ID สกิลสายย่อยใหม่ที่จะแตกออกไป |
 | description | VARCHAR | คำอธิบายจุดเด่นของสายย่อย |
-
----
-
-### `skill_type_mapping`
-> **Junction table**: skill ↔ skill_type (many-to-many)  
-> 1 ทักษะมีได้หลายประเภท / 1 ประเภทมีได้หลายทักษะ
-
-| Column | Type | Description |
-|--------|------|-------------|
-| id | INT (PK) | |
-| skill_id | INT (FK → skill) | |
-| skill_type_id | INT (FK → skill_type) | |
 
 ---
 
@@ -240,7 +229,7 @@
 ## 🎒 Item System
 
 ### `item`
-> ไอเทม/เครื่องรางที่ผู้เล่นสะสมได้ในรอบ มีระดับความหายาก (หมวดหมู่กำหนดผ่าน `item_category_mapping`)
+> ไอเทม/เครื่องรางที่ผู้เล่นสะสมได้ในรอบ มีระดับความหายาก (หมวดหมู่เก็บเป็น Array ภาษาอังกฤษ เช่น `["amulet"]`)
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -249,19 +238,8 @@
 | description | VARCHAR | คำอธิบาย |
 | image_path | VARCHAR | |
 | rarity_id | INT (FK → rarity) | ระดับ F–S |
-| special_tags | JSON | Array ของ tag พิเศษ เช่น ["fire", "ghost", "transform"] หรือ [] สำหรับไอเทมที่มีสกิลเฉพาะตัว |
-
----
-
-### `item_category_mapping`
-> **Junction table**: item ↔ item_category (many-to-many)  
-> 1 ไอเทมมีได้หลายหมวดหมู่ / 1 หมวดหมู่มีได้หลายไอเทม
-
-| Column | Type | Description |
-|--------|------|-------------|
-| id | INT (PK) | |
-| item_id | INT (FK → item) | |
-| category_id | INT (FK → item_category) | |
+| item_categories | JSON | Array ของหมวดหมู่ เช่น `["amulet", "weapon"]` |
+| special_tags | JSON | Array ของ tag พิเศษ เช่น `["fire", "ghost", "transform"]` หรือ `[]` สำหรับไอเทมที่มีสกิลเฉพาะตัว |
 
 ---
 

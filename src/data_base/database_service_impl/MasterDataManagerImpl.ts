@@ -32,7 +32,9 @@ export class MasterDataManagerImpl implements IMasterDataManager {
   private aiTypes = new Map<number, AiTypeMasterData>()
   private enemyTypes = new Map<number, EnemyTypeMasterData>()
   private skillTypes = new Map<number, SkillTypeMasterData>()
+  private skillTypesByName = new Map<string, SkillTypeMasterData>()
   private itemCategories = new Map<number, ItemCategoryMasterData>()
+  private itemCategoriesByName = new Map<string, ItemCategoryMasterData>()
   private bullets = new Map<number, BulletMasterData>()
   private skillEffects = new Map<number, SkillEffectMasterData>()
   private waves = new Map<number, WaveMasterData>()
@@ -100,7 +102,15 @@ export class MasterDataManagerImpl implements IMasterDataManager {
     this.loadMap(scene, 'ai_types', this.aiTypes)
     this.loadMap(scene, 'enemy_types', this.enemyTypes)
     this.loadMap(scene, 'skill_types', this.skillTypes)
+    this.skillTypesByName.clear()
+    for (const st of this.skillTypes.values()) {
+      this.skillTypesByName.set(st.name, st)
+    }
     this.loadMap(scene, 'item_categories', this.itemCategories)
+    this.itemCategoriesByName.clear()
+    for (const ic of this.itemCategories.values()) {
+      this.itemCategoriesByName.set(ic.name, ic)
+    }
     this.loadMap(scene, 'bullets', this.bullets)
     this.loadMap(scene, 'skill_effects', this.skillEffects)
     this.loadMap(scene, 'waves', this.waves)
@@ -378,7 +388,22 @@ export class MasterDataManagerImpl implements IMasterDataManager {
   // ==========================================
 
   public getSkillTypeMappingsBySkillId(skillId: number): SkillTypeMappingMasterData[] {
+    const skill = this.skills.get(skillId)
+    if (skill && skill.skill_types) {
+      return skill.skill_types
+        .map((typeName) => this.skillTypesByName.get(typeName))
+        .filter((st): st is SkillTypeMasterData => st !== undefined)
+        .map((st, idx) => ({
+          id: idx + 1,
+          skill_id: skillId,
+          skill_type_id: st.id,
+        }))
+    }
     return this.skillTypeMappingsBySkillId.get(skillId) ?? []
+  }
+
+  public getSkillTypeByName(name: string): SkillTypeMasterData | undefined {
+    return this.skillTypesByName.get(name)
   }
 
   public getSkillBranchesBySkillId(skillId: number): SkillBranchMasterData[] {
@@ -400,6 +425,17 @@ export class MasterDataManagerImpl implements IMasterDataManager {
   }
 
   public getItemCategoryMappingsByItemId(itemId: number): ItemCategoryMappingMasterData[] {
+    const item = this.items.get(itemId)
+    if (item && item.item_categories && item.item_categories.length > 0) {
+      return item.item_categories.map((name) => {
+        const catData = this.getItemCategoryByName(name)
+        return {
+          id: 0,
+          item_id: itemId,
+          category_id: catData ? catData.id : 0,
+        }
+      })
+    }
     return this.itemCategoryMappingsByItemId.get(itemId) ?? []
   }
 
@@ -429,6 +465,7 @@ export class MasterDataManagerImpl implements IMasterDataManager {
   public getEnemyType(id: number): EnemyTypeMasterData | undefined { return this.enemyTypes.get(id) }
   public getSkillType(id: number): SkillTypeMasterData | undefined { return this.skillTypes.get(id) }
   public getItemCategory(id: number): ItemCategoryMasterData | undefined { return this.itemCategories.get(id) }
+  public getItemCategoryByName(name: string): ItemCategoryMasterData | undefined { return this.itemCategoriesByName.get(name) }
   public getBullet(id: number): BulletMasterData | undefined { return this.bullets.get(id) }
   public getSkillEffect(id: number): SkillEffectMasterData | undefined { return this.skillEffects.get(id) }
   public getWave(id: number): WaveMasterData | undefined { return this.waves.get(id) }

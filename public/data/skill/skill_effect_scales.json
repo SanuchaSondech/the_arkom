@@ -1,1 +1,9 @@
-[]
+[
+  {
+    "id": 0,
+    "skill_effect_id": 0,
+    "stat_type_id": 0,
+    "percentage": 0,
+    "skill_level": 0
+  }
+]

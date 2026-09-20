@@ -1,0 +1,6 @@
+[
+  { "id": 1, "name": "amulet", "description": "เครื่องรางของขลังพกติดตัว" },
+  { "id": 2, "name": "weapon", "description": "อาวุธศักดิ์สิทธิ์และมีดหมอ" },
+  { "id": 3, "name": "utility", "description": "สิ่งของและอุปกรณ์ทางพิธีกรรม" },
+  { "id": 4, "name": "potion", "description": "ยาสมุนไพรและน้ำมันอาคม" }
+]

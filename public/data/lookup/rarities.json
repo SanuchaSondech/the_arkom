@@ -1,0 +1,9 @@
+[
+  { "id": 1, "name": "F", "drop_weight": 100 },
+  { "id": 2, "name": "E", "drop_weight": 60 },
+  { "id": 3, "name": "D", "drop_weight": 30 },
+  { "id": 4, "name": "C", "drop_weight": 15 },
+  { "id": 5, "name": "B", "drop_weight": 7 },
+  { "id": 6, "name": "A", "drop_weight": 3 },
+  { "id": 7, "name": "S", "drop_weight": 1 }
+]

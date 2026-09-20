@@ -234,8 +234,14 @@ export interface IMasterDataManager {
   /** Input: id - หมายเลข ID ประเภทสกิล | Process: ดึงข้อมูลประเภทสกิล | Output: SkillTypeMasterData | undefined */
   getSkillType(id: number): SkillTypeMasterData | undefined
 
+  /** Input: name - ชื่อประเภทสกิล (เช่น 'melee', 'ranged') | Process: ดึงข้อมูลประเภทสกิลตามชื่อ | Output: SkillTypeMasterData | undefined */
+  getSkillTypeByName(name: string): SkillTypeMasterData | undefined
+
   /** Input: id - หมายเลข ID หมวดหมู่ไอเทม | Process: ดึงข้อมูลหมวดหมู่ไอเทม | Output: ItemCategoryMasterData | undefined */
   getItemCategory(id: number): ItemCategoryMasterData | undefined
+
+  /** Input: name - ชื่อหมวดหมู่ไอเทม (เช่น 'amulet', 'weapon') | Process: ดึงข้อมูลหมวดหมู่ตามชื่อ | Output: ItemCategoryMasterData | undefined */
+  getItemCategoryByName(name: string): ItemCategoryMasterData | undefined
 
   /** Input: id - หมายเลข ID กระสุน | Process: ดึงข้อมูลกระสุน | Output: BulletMasterData | undefined */
   getBullet(id: number): BulletMasterData | undefined

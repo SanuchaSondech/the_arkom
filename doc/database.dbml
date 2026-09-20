@@ -86,6 +86,7 @@ Table skill {
   amount int
   cooldown int
   range int
+  skill_types json [note: 'Array ของชื่อประเภทสกิล เช่น ["melee", "aoe"]']
 }
 
 Table skill_branch {
@@ -93,12 +94,6 @@ Table skill_branch {
   parent_skill_id int [ref: > skill.id, not null, note: 'ID สกิลแม่ก่อนแตกสาย (ที่เลเวล 5)']
   branch_skill_id int [ref: > skill.id, not null, note: 'ID สกิลสายย่อยใหม่ที่จะแตกออกไป']
   description varchar [note: 'คำอธิบายจุดเด่นของสายย่อย']
-}
-
-Table skill_type_mapping {
-  id int [pk, increment]
-  skill_id int [ref: > skill.id]
-  skill_type_id int [ref: > skill_type.id]
 }
 
 Table damage_scale {
@@ -149,13 +144,8 @@ Table item {
   description varchar
   image_path varchar
   rarity_id int [ref: > rarity.id]
+  item_categories json [note: 'Array ของหมวดหมู่ เช่น ["amulet", "weapon"]']
   special_tags json [note: 'Array ของ tag พิเศษ เช่น ["fire", "ghost", "transform"] หรือ []']
-}
-
-Table item_category_mapping {
-  id int [pk, increment]
-  item_id int [ref: > item.id]
-  category_id int [ref: > item_category.id]
 }
 
 Table item_effect {

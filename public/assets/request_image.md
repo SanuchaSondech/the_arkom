@@ -5,11 +5,12 @@
 
 ---
 
-## 📌 รูปภาพที่ยังขาดอยู่ (5 รายการ)
+## 📌 รูปภาพที่ยังขาดอยู่ (6 รายการ)
 
 | ชื่อองค์ประกอบ | Path ที่ต้องวางไฟล์ | อ้างอิงจาก Master Data | สถานะ |
 |---|---|---|---|
 | **ยอด** | `assets/characters/yod.png` | `public\data\character\characters.json` | ❌ ยังไม่มีรูป |
+| **กล้าหาญ** | `assets/characters/klahan.png` | `public\data\character\characters.json` | ❌ ยังไม่มีรูป |
 | **หมัดยันต์** | `assets/bullets/fist_yantra.png` | `public\data\skill\bullets.json` | ❌ ยังไม่มีรูป |
 | **ลมเตะ** | `assets/bullets/kick_wave.png` | `public\data\skill\bullets.json` | ❌ ยังไม่มีรูป |
 | **ยันต์พันมือ** | `assets/skills/fist_yantra.png` | `public\data\skill\skills.json` | ❌ ยังไม่มีรูป |

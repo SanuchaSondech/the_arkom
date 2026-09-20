@@ -2,6 +2,7 @@ import type {
   IMasterDataManager,
   DetailedItemDTO,
   ItemEffectDetail,
+  ItemCategoryMasterData,
 } from '../../database_services/IMasterDataManager'
 
 export function buildItemDetail(
@@ -12,10 +13,17 @@ export function buildItemDetail(
   if (!item) return undefined
 
   const rarity = manager.getRarity(item.rarity_id)
-  const categoryMappings = manager.getItemCategoryMappingsByItemId(itemId)
-  const categories = categoryMappings
-    .map((m) => manager.getItemCategory(m.category_id))
-    .filter((c): c is NonNullable<typeof c> => c !== undefined)
+  let categories: ItemCategoryMasterData[] = []
+  if (item.item_categories && item.item_categories.length > 0) {
+    categories = item.item_categories
+      .map((name) => manager.getItemCategoryByName(name))
+      .filter((c): c is ItemCategoryMasterData => c !== undefined)
+  } else {
+    const categoryMappings = manager.getItemCategoryMappingsByItemId(itemId)
+    categories = categoryMappings
+      .map((m) => manager.getItemCategory(m.category_id))
+      .filter((c): c is NonNullable<typeof c> => c !== undefined)
+  }
 
   const rawEffects = manager.getItemEffectsByItemId(itemId)
   const effects: ItemEffectDetail[] = rawEffects.map((e) => {

@@ -1,0 +1,16 @@
+[
+  { "id": 1, "name": "physical_attack" },
+  { "id": 2, "name": "arkom_attack" },
+  { "id": 3, "name": "merit" },
+  { "id": 4, "name": "demerit" },
+  { "id": 5, "name": "maxHp" },
+  { "id": 6, "name": "defense" },
+  { "id": 7, "name": "recovery" },
+  { "id": 8, "name": "speed" },
+  { "id": 9, "name": "cooldown" },
+  { "id": 10, "name": "range" },
+  { "id": 11, "name": "critical_chance" },
+  { "id": 12, "name": "critical_damage" },
+  { "id": 13, "name": "luck" },
+  { "id": 14, "name": "pickup_radius" }
+]

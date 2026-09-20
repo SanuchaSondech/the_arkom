@@ -14,10 +14,13 @@ export function buildSkillDetail(
   if (!skill) return undefined
 
   const bullet = manager.getBullet(skill.bullet_id)
-  const typeMappings = manager.getSkillTypeMappingsBySkillId(skillId)
-  const types = typeMappings
-    .map((m) => manager.getSkillType(m.skill_type_id))
-    .filter((t): t is NonNullable<typeof t> => t !== undefined)
+  const types = (skill.skill_types && skill.skill_types.length > 0)
+    ? skill.skill_types
+        .map((name) => manager.getSkillTypeByName(name))
+        .filter((t): t is NonNullable<typeof t> => t !== undefined)
+    : manager.getSkillTypeMappingsBySkillId(skillId)
+        .map((m) => manager.getSkillType(m.skill_type_id))
+        .filter((t): t is NonNullable<typeof t> => t !== undefined)
 
   const rawDamageScales = manager.getDamageScalesBySkillId(skillId, level)
   const damageScales: DamageScaleDetail[] = rawDamageScales.map((s) => {

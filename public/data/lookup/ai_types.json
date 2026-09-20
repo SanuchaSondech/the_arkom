@@ -1,0 +1,6 @@
+[
+  { "id": 1, "name": "rush", "description": "วิ่งตรงเข้าหาผู้เล่น" },
+  { "id": 2, "name": "surround", "description": "ล้อมรอบผู้เล่นแล้วค่อยๆ บีบเข้าหา" },
+  { "id": 3, "name": "patrol", "description": "ลาดตระเวนหรือเดินสุ่มในพื้นที่" },
+  { "id": 4, "name": "ranged", "description": "รักษาระยะห่างและโจมตีจากระยะไกล" }
+]

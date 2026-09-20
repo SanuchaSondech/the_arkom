@@ -1,1 +1,8 @@
-[]
+[
+  {
+    "id": 0,
+    "parent_skill_id": 0,
+    "branch_skill_id": 0,
+    "description": "value"
+  }
+]

@@ -1,42 +1,15 @@
 [
   {
-    "id": 1,
-    "name": "ขวดยาน้ำมันพราย",
-    "description": "น้ำมันอาคมสกัดจากว่านเสน่ห์และมวลสารลึกลับ เสริมพลังอาคมและแผดเผาศัตรูเมื่อโจมตี",
-    "image": "assets/images/items/oil_potion.png",
-    "rarity_id": 2,
-    "special_tags": ["fire_burn"]
-  },
-  {
-    "id": 2,
-    "name": "ผ้ายันต์เกราะเพชร",
-    "description": "ยันต์โบราณลงอักขระคุ้มกาย ช่วยผลักวิญญาณชั่วร้ายและลดทอนความเสียหายที่ได้รับ",
-    "image": "assets/images/items/diamond_armor_cloth.png",
-    "rarity_id": 3,
-    "special_tags": ["ghost_repel"]
-  },
-  {
-    "id": 3,
-    "name": "มีดหมอด้ามงาช้าง",
-    "description": "มีดอาคมจารึกเวทปราบมาร เสริมพลังโจมตีกายภาพและโอกาสติดคริติคอลอย่างสูง",
-    "image": "assets/images/items/sacred_dagger.png",
-    "rarity_id": 4,
-    "special_tags": []
-  },
-  {
-    "id": 4,
-    "name": "ตะกรุดทองคำมหาระงับ",
-    "description": "ตะกรุดทองคำลงถม เพิ่มพลังชีวิต ความเร็วในการเคลื่อนที่ และช่วยปัดเป่าสิ่งอัปมงคล",
-    "image": "assets/images/items/golden_takrut.png",
-    "rarity_id": 6,
-    "special_tags": ["ghost_repel"]
-  },
-  {
-    "id": 5,
-    "name": "พระรอดลำพูนเนื้อเขียว",
-    "description": "สุดยอดพระเครื่องเบญจภาคี มหาอุตม์แคล้วคลาด เพิ่มค่าบุญและพลังอาคมอย่างมหาศาล",
-    "image": "assets/images/items/phra_rod.png",
-    "rarity_id": 7,
-    "special_tags": ["fire_burn"]
+    "id": 0,
+    "name": "value",
+    "description": "value",
+    "image_path": "path",
+    "rarity_id": 0,
+    "item_categories": [
+      "value"
+    ],
+    "special_tags": [
+      "value"
+    ]
   }
 ]

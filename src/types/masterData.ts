@@ -51,6 +51,7 @@ export interface SkillMasterData {
   amount: number
   cooldown: number
   range: number
+  skill_types?: string[]
 }
 
 /**
@@ -86,6 +87,7 @@ export interface ItemMasterData {
   description: string
   image_path?: string
   rarity_id: number
+  item_categories?: string[]
   special_tags?: string[]
 }
 
