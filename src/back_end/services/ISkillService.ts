@@ -1,9 +1,16 @@
 import type { CharacterStats } from '../../types'
-import type { DetailedSkillDTO } from '../../data_base/database_services'
+import type { DetailedSkillDTO, SkillBranchMasterData } from '../../data_base/database_services'
 import type { OwnedSkill } from '../formulas'
 import type { SkillCardDTO } from '../helpers'
 
 export type { OwnedSkill, SkillCardDTO }
+
+/** ผลลัพธ์จากการเลือกการ์ดสกิล พร้อมตัวเลือกสายแยก (ถ้ามี) */
+export interface ChooseCardResult {
+  owned: OwnedSkill[]
+  /** ถ้าไม่ null = สกิลนี้มีสายย่อย ให้ front_end แสดงหน้าเลือกสาย */
+  branchOptions: SkillBranchMasterData[] | null
+}
 
 /**
  * ISkillService — บริการจัดการสกิลและหน้าจอเลือกการ์ดตอนเลเวลอัป
@@ -12,12 +19,6 @@ export interface ISkillService {
   /**
    * Input: ไม่มี
    * Process: อ่านสกิลที่ผู้เล่นถืออยู่จาก GameSessionManager
-   *
-   * REQUEST (data_base): session เก็บเป็น `equippedSkillIds: number[]` ซึ่งไม่มีที่เก็บเลเวล
-   * ทำให้ตอนนี้ทุกสกิลที่อ่านกลับมาถูกตีเป็นเลเวล 1 เสมอ และความคืบหน้าหายเมื่อเซฟ/โหลด
-   * → ขอเปลี่ยนเป็น `equippedSkills: { skillId, level }[]` พร้อม getter/setter
-   *   และเพิ่มฟิลด์เดียวกันใน ActiveRunSnapshot
-   *
    * Output: OwnedSkill[]
    */
   getOwnedSkills(): OwnedSkill[]
@@ -61,4 +62,11 @@ export interface ISkillService {
    * Output: DetailedSkillDTO | null
    */
   getSkill(skillId: number, level: number): DetailedSkillDTO | null
+
+  /**
+   * Input: skillId - หมายเลขสกิล
+   * Process: ดึงตัวเลือกสายแยก (branches) ของสกิลนี้เมื่อถึงเลเวลที่กำหนด
+   * Output: SkillBranchMasterData[] (คืน [] ถ้าไม่มีสายแยก)
+   */
+  getBranchOptions(skillId: number): SkillBranchMasterData[]
 }

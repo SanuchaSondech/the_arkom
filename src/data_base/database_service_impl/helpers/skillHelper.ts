@@ -46,6 +46,7 @@ export function buildSkillDetail(
     level,
     bullet,
     types,
+    typeIds: types.map((t) => t.id),
     damageScales,
     effect,
     effectScales,

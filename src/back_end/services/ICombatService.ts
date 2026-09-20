@@ -1,15 +1,17 @@
-import type { CharacterStats } from '../../types'
+import type { CharacterStats, SpecialTagExecutionSummary } from '../../types'
 import type { DamageOutcome } from '../formulas'
 import type { SkillEffectOutcome } from '../helpers'
 import type { EnemyRuntimeStats } from '../helpers'
 
-export type { DamageOutcome, SkillEffectOutcome, EnemyRuntimeStats }
+export type { DamageOutcome, SkillEffectOutcome, EnemyRuntimeStats, SpecialTagExecutionSummary }
 
 /** ผลลัพธ์ครบชุดของการที่สกิลผู้เล่นชนศัตรู 1 ครั้ง */
 export interface PlayerHitResult {
   damage: DamageOutcome
   /** เอฟเฟกต์พิเศษที่ติดไปด้วย (null = ไม่ติด หรือสกิลนี้ไม่มีเอฟเฟกต์) */
   effect: SkillEffectOutcome | null
+  /** ผลลัพธ์สรุปจาก Special Tags (ON_HIT) เช่น ติดไฟ, ผลักศัตรู */
+  tagResult?: SpecialTagExecutionSummary
 }
 
 /**

@@ -1,5 +1,7 @@
 import { GamePhase } from '../../types'
 import { GameSessionManager, SaveManager } from '../../data_base/database_services'
+import { AbilityRegistry } from '../domain/AbilityRegistry'
+import { clearWaveCache } from '../helpers/spawnHelper'
 import type { ISaveService } from '../services/ISaveService'
 
 export class SaveServiceImpl implements ISaveService {
@@ -25,12 +27,16 @@ export class SaveServiceImpl implements ISaveService {
       case GamePhase.GAME_OVER:
       case GamePhase.VICTORY:
         this.clearCheckpoint()
+        AbilityRegistry.clearCache()
+        clearWaveCache()
         GameSessionManager.endSession()
         break
 
       // ออกกลางคัน — เซฟไว้ก่อนปิด session เพื่อให้กด Continue กลับมาเล่นต่อได้
       case GamePhase.MAIN_MENU:
         this.saveCheckpoint()
+        AbilityRegistry.clearCache()
+        clearWaveCache()
         GameSessionManager.endSession()
         break
 

@@ -9,13 +9,14 @@ export class CharacterServiceImpl implements ICharacterService {
   public getSelectableCharacters(): CharacterSelectableDTO[] {
     const save = SaveManager.load()
 
-    return MasterDataManager.getAllCharacters().map((char) => {
-      const classData = MasterDataManager.getClass(char.class_id)
+    return MasterDataManager.characters.getAllRaw().map((char) => {
+      const classData = MasterDataManager.characters.getClass(char.class_id)
       const ability = AbilityRegistry.create(char.id)
+      const raw = char as CharacterMasterData & { background?: string }
 
       return {
         ...char,
-        description: readDescription(char),
+        description: char.description ?? raw.background ?? '',
         className: classData?.name ?? 'ไม่ทราบคลาส',
         isUnlocked: save.unlockedCharacters.includes(char.id),
         hasAbility: AbilityRegistry.has(char.id),
@@ -54,17 +55,4 @@ export class CharacterServiceImpl implements ICharacterService {
 
     return true
   }
-}
-
-/**
- * 🔧 REQUEST (data_base): `database.dbml` ตาราง character ใช้ฟิลด์ `background`
- * และ `characters.json` ก็เก็บเป็น `background` แต่ TypeScript type `CharacterMasterData`
- * ประกาศเป็น `description` ทำให้ `char.description` เป็น undefined ตอนรันจริง
- * (CharSelectScene เอาไปแสดงผลอยู่ด้วย)
- * → ขอแก้ type ให้ตรงกับ dbml เป็น `background` แล้วจะลบฟังก์ชันนี้ทิ้งได้
- *   ระหว่างนี้อ่านเผื่อทั้งสองชื่อไปก่อน เพื่อให้หน้าจอเลือกตัวละครแสดงข้อความได้
- */
-function readDescription(char: CharacterMasterData): string {
-  const raw = char as CharacterMasterData & { background?: string }
-  return char.description ?? raw.background ?? ''
 }

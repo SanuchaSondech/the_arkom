@@ -49,6 +49,8 @@ export interface DetailedSkillDTO extends SkillMasterData {
   bullet?: BulletMasterData
   /** รายการประเภทของสกิลนี้พร้อมคำอธิบาย (เช่น ระยะประชิด, ดอท, กลุ่ม) */
   types: SkillTypeMasterData[]
+  /** รหัสประเภทสกิลทั้งหมด สำหรับคำนวณเร็วโดยไม่ต้อง map ทุกเฟรม */
+  typeIds: number[]
   /** รายการสูตรคูณความแรงตามสเตตัสประจำเลเวลนี้ (พร้อมชื่อ statName) */
   damageScales: DamageScaleDetail[]
   /** ข้อมูลเอฟเฟกต์พิเศษของสกิล (ติดไฟ, สโลว์, ดูดเลือด ฯลฯ) */

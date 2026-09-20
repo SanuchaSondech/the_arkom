@@ -24,12 +24,6 @@ export interface WaveEvent {
   enemy?: DetailedEnemyDTO
 }
 
-/**
- * REQUEST (data_base): GameSessionManager ยังไม่มีที่เก็บเวลาที่ผ่านไปใน wave
- * และเฟสย่อยของ wave → ตอนนี้ผู้เรียกต้องถือค่าพวกนี้เองแล้วส่งเข้ามาทุกเฟรม
- * ขอเพิ่ม `getWaveElapsedSec/setWaveElapsedSec` และ `getWavePhase/setWavePhase`
- * แล้วจะย้ายมาอ่าน/เขียนใน service ได้ทันทีโดยไม่ต้องแก้ signature
- */
 export interface WaveTickInput {
   waveNumber: number
   phase: WavePhase

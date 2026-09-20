@@ -1,20 +1,17 @@
 import type { CharacterStats } from '../../types'
-import type { DetailedSkillDTO } from '../../data_base/database_services'
+import type { DetailedSkillDTO, SkillBranchMasterData } from '../../data_base/database_services'
 import { GameSessionManager, MasterDataManager } from '../../data_base/database_services'
 import type { OwnedSkill } from '../formulas'
-import { chooseSkillCard, drawLevelUpCards, getSkillInterval } from '../helpers'
+import { drawLevelUpCards, getSkillInterval } from '../helpers'
 import type { ISkillService, SkillCardDTO } from '../services/ISkillService'
 
 export class SkillServiceImpl implements ISkillService {
   public getOwnedSkills(): OwnedSkill[] {
-    // REQUEST (data_base): session เก็บแค่ ID ไม่มีเลเวล จึงต้องตีเป็นเลเวล 1 ทั้งหมด
-    // ผลคือความคืบหน้าของสกิลหายทุกครั้งที่โหลดเซฟกลับมา
-    // → ขอ `equippedSkills: { skillId, level }[]` แล้วเมธอดนี้จะคืนค่าจริงได้ทันที
-    return GameSessionManager.getEquippedSkillIds().map((skillId) => ({ skillId, level: 1 }))
+    return GameSessionManager.getEquippedSkills()
   }
 
   public saveOwnedSkills(owned: readonly OwnedSkill[]): void {
-    GameSessionManager.setEquippedSkillIds(owned.map((o) => o.skillId))
+    GameSessionManager.setEquippedSkills([...owned])
   }
 
   public drawCards(owned?: readonly OwnedSkill[]): SkillCardDTO[] {
@@ -22,9 +19,8 @@ export class SkillServiceImpl implements ISkillService {
   }
 
   public chooseCard(skillId: number): OwnedSkill[] {
-    const updated = chooseSkillCard(this.getOwnedSkills(), skillId)
-    this.saveOwnedSkills(updated)
-    return updated
+    GameSessionManager.addOrUpgradeSkill(skillId)
+    return this.getOwnedSkills()
   }
 
   public getInterval(params: {
@@ -37,6 +33,10 @@ export class SkillServiceImpl implements ISkillService {
   }
 
   public getSkill(skillId: number, level: number): DetailedSkillDTO | null {
-    return MasterDataManager.getSkillDetail(skillId, level) ?? null
+    return MasterDataManager.skills.get(skillId, level) ?? null
+  }
+
+  public getBranchOptions(skillId: number): SkillBranchMasterData[] {
+    return MasterDataManager.skills.getBranches(skillId)
   }
 }

@@ -37,13 +37,12 @@ export interface SkillCardDTO {
  * Output: SkillCandidate[]
  */
 export function buildSkillCandidates(): SkillCandidate[] {
-  return MasterDataManager.getAllSkills().map((skill) => {
+  return MasterDataManager.skills.getAllRaw().map((skill) => {
     const categoryIds = (skill.skill_types && skill.skill_types.length > 0)
       ? skill.skill_types
-          .map((name) => MasterDataManager.getSkillTypeByName(name)?.id)
+          .map((name) => MasterDataManager.lookups.skillTypeByName(name)?.id)
           .filter((id): id is number => id !== undefined)
-      : MasterDataManager
-          .getSkillTypeMappingsBySkillId(skill.id)
+      : MasterDataManager.skills.getTypeMappings(skill.id)
           .map((m) => m.skill_type_id)
     return {
       skillId: skill.id,
@@ -79,7 +78,7 @@ export function drawLevelUpCards(params: {
     const currentLevel = levelBySkillId.get(skillId)
     const nextLevel = currentLevel === undefined ? 1 : currentLevel + 1
 
-    const skill = MasterDataManager.getSkillDetail(skillId, nextLevel)
+    const skill = MasterDataManager.skills.get(skillId, nextLevel)
     if (!skill) continue
 
     cards.push({
@@ -97,12 +96,6 @@ export function drawLevelUpCards(params: {
  * Input: owned - สกิลที่ถืออยู่, chosenSkillId - สกิลที่ผู้เล่นเลือก
  * Process: อัปเลเวลสกิลเดิม หรือเพิ่มสกิลใหม่ที่เลเวล 1
  *          ผลลัพธ์เป็นชุดใหม่ ผู้เรียกต้องเอาไปเขียนกลับเข้า GameSessionManager เอง
- *
- * REQUEST (data_base): GameSessionManager เก็บสกิลเป็น `equippedSkillIds: number[]`
- * ซึ่งไม่มีที่เก็บเลเวล ทำให้ระบบสกิล 6 เลเวลบันทึกความคืบหน้าไม่ได้
- * → ขอเปลี่ยนเป็น `equippedSkills: { skillId: number; level: number }[]`
- *   พร้อม getter/setter คู่กัน และเพิ่มฟิลด์เดียวกันใน ActiveRunSnapshot
- *
  * Output: OwnedSkill[]
  */
 export function chooseSkillCard(
@@ -133,7 +126,7 @@ export function getSkillLevelTable(
   const table: DetailedSkillDTO[] = []
 
   for (let level = 1; level <= maxLevel; level++) {
-    const detail = MasterDataManager.getSkillDetail(skillId, level)
+    const detail = MasterDataManager.skills.get(skillId, level)
     if (detail) table.push(detail)
   }
 

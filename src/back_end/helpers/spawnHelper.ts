@@ -5,11 +5,13 @@ import { calcEnemyAttack, calcEnemyHp, calcSpawnInterval } from '../formulas'
 
 /**
  * spawnHelper — เตรียมข้อมูลศัตรูและแผนการสปอนประจำ wave
- *
- * REQUEST (data_base): ตาราง wave ไม่มีฟิลด์ระบุว่าตัวไหนคือบอสของ wave นั้น
- * ตอนนี้จึงต้องดูจากชื่อใน enemy_type แทน (ตาม note ใน database.dbml คือ 'ธรรมดา, elite, boss')
- * → ถ้ามี `wave.boss_enemy_id` หรือ method `getEnemiesByType(typeName)` จะแม่นกว่านี้มาก
  */
+
+/**
+ * เก็บ sorted wave ไว้ที่ระดับ module เพื่อไม่ต้อง sort ซ้ำทุกเฟรม (240 ครั้ง/วินาทีที่ 120 FPS)
+ * null = ยังไม่ได้สร้าง cache ครั้งแรก
+ */
+let _cachedSortedWaves: DetailedWaveDTO[] | null = null
 
 /** ชื่อประเภทศัตรูตามที่ database.dbml ระบุไว้ */
 const ENEMY_TYPE_ELITE = 'elite'
@@ -55,26 +57,46 @@ export function isElite(enemy: DetailedEnemyDTO): boolean {
 
 /**
  * Input: ไม่มี
+ * Process: ล้าง cache wave เพื่อบังคับโหลดใหม่ครั้งถัดไป ควรเรียกตอนเริ่ม session ใหม่ทุกครั้ง
+ * Output: void
+ */
+export function clearWaveCache(): void {
+  _cachedSortedWaves = null
+}
+
+/**
+ * Input: ไม่มี (internal) — รับประกันว่ามี cache แล้วคืนค่ามา
+ * Process: ถ้ายังไม่มี cache จะดึงข้อมูลจาก MasterDataManager และ sort ครั้งเดียว
+ * Output: DetailedWaveDTO[] (อาจเป็น [] ถ้ายังไม่มีข้อมูล)
+ */
+function getSortedWaves(): DetailedWaveDTO[] {
+  if (!_cachedSortedWaves) {
+    const waves = MasterDataManager.waves.getAll()
+    _cachedSortedWaves = [...waves].sort((a, b) => a.time_start - b.time_start)
+  }
+  return _cachedSortedWaves
+}
+
+/**
+ * Input: ไม่มี
  * Process: นับจำนวน wave ที่มีข้อมูลจริงใน master data
  *          ใช้แยกว่า wave นั้น "มีข้อมูลของตัวเอง" หรือกำลังเล่นเลยข้อมูลไปแล้ว
  * Output: number
  */
 export function getWaveCount(): number {
-  return MasterDataManager.getAllWaveDetails().length
+  return getSortedWaves().length
 }
 
 /**
  * Input: waveNumber - หมายเลข wave (เริ่มที่ 1)
- * Process: เรียง wave ตาม time_start แล้วหยิบตามลำดับ
+ * Process: ใช้ cached sorted waves (sort เพียงครั้งแรกใน session) แล้วหยิบตามลำดับ
  *          (ไม่ใช้ id ตรงๆ เพราะ id ใน master data ไม่รับประกันว่าเรียงตามเวลา)
  *          ถ้า waveNumber เกินจำนวนที่มี จะวนใช้ wave สุดท้ายเพื่อให้เล่นต่อได้ไม่รู้จบ
  * Output: DetailedWaveDTO | null (null เมื่อยังไม่มีข้อมูล wave เลย)
  */
 export function getWaveByNumber(waveNumber: number): DetailedWaveDTO | null {
-  const waves = MasterDataManager.getAllWaveDetails()
-  if (waves.length === 0) return null
-
-  const sorted = [...waves].sort((a, b) => a.time_start - b.time_start)
+  const sorted = getSortedWaves()
+  if (sorted.length === 0) return null
   const index = Math.min(Math.max(0, waveNumber - 1), sorted.length - 1)
   return sorted[index]
 }
@@ -88,7 +110,7 @@ export function buildEnemyStats(
   enemyId: number,
   wave: DetailedWaveDTO | null
 ): EnemyRuntimeStats | null {
-  const enemy = MasterDataManager.getEnemy(enemyId)
+  const enemy = MasterDataManager.enemies.getRaw(enemyId)
   if (!enemy) return null
 
   const hpMultiplier = wave?.hp_multiplier ?? WAVE_CONFIG.FALLBACK_HP_MULTIPLIER

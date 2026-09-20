@@ -28,34 +28,16 @@ export class ProgressionServiceImpl implements IProgressionService {
   }
 
   public unlockCharacter(characterId: number, cost: number): boolean {
-    return this.unlock('unlockedCharacters', characterId, cost)
+    if (SaveManager.isCharacterUnlocked(characterId)) return false
+    if (SaveManager.load().gold < cost) return false
+    SaveManager.addGold(-cost)
+    return SaveManager.unlockCharacter(characterId)
   }
 
   public unlockMap(mapId: number, cost: number): boolean {
-    return this.unlock('unlockedMaps', mapId, cost)
-  }
-
-  /**
-   * REQUEST (data_base): ISaveManager ไม่มีเมธอดปลดล็อกโดยเฉพาะ
-   * ตอนนี้จึงต้องอ่าน PermanentSaveData ทั้งก้อนมาแก้แล้วเขียนทับกลับไป
-   * → ขอ `unlockCharacter(id)` / `unlockMap(id)` ใน ISaveManager
-   */
-  private unlock(
-    field: 'unlockedCharacters' | 'unlockedMaps',
-    id: number,
-    cost: number
-  ): boolean {
-    const save = SaveManager.load()
-
-    if (save[field].includes(id)) return false
-    if (save.gold < cost) return false
-
-    SaveManager.savePermanent({
-      ...save,
-      gold: save.gold - cost,
-      [field]: [...save[field], id],
-    })
-
-    return true
+    if (SaveManager.isMapUnlocked(mapId)) return false
+    if (SaveManager.load().gold < cost) return false
+    SaveManager.addGold(-cost)
+    return SaveManager.unlockMap(mapId)
   }
 }

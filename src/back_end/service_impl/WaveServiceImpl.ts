@@ -1,3 +1,4 @@
+import { WaveSubPhase } from '../../types'
 import type { DetailedEnemyDTO } from '../../data_base/database_services'
 import { GameSessionManager } from '../../data_base/database_services'
 import {
@@ -96,6 +97,8 @@ export class WaveServiceImpl implements IWaveService {
   public advanceWave(): number {
     const next = GameSessionManager.getCurrentWave() + 1
     GameSessionManager.setCurrentWave(next)
+    GameSessionManager.setWaveElapsedSec(0)
+    GameSessionManager.setWavePhase(WaveSubPhase.SPAWNING)
     return next
   }
 }

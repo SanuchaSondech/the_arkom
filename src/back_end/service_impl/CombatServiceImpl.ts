@@ -1,9 +1,27 @@
 import type { CharacterStats } from '../../types'
-import { GameSessionManager } from '../../data_base/database_services'
+import { GameSessionManager, MasterDataManager } from '../../data_base/database_services'
 import { buildEnemyStats, getWaveByNumber, resolveEnemyHit, resolvePlayerHit, resolveSkillEffect } from '../helpers'
+import { active_special_tags, SpecialTagTrigger } from '../special_tags'
 import type { EnemyRuntimeStats, ICombatService, PlayerHitResult } from '../services/ICombatService'
 
 export class CombatServiceImpl implements ICombatService {
+  /**
+   * Input: ไม่มี
+   * Process: อ่าน itemIds จาก session inventory แล้วดึง special_tags ของทุกไอเทมมารวมกัน
+   * Output: string[]
+   */
+  private getActiveTags(): string[] {
+    const itemIds = GameSessionManager.getInventoryItemIds()
+    const tags: string[] = []
+    for (const id of itemIds) {
+      const item = MasterDataManager.items.get(id)
+      if (item?.special_tags) {
+        tags.push(...item.special_tags)
+      }
+    }
+    return tags
+  }
+
   public processPlayerHit(params: {
     characterId: number
     skillId: number
@@ -21,7 +39,18 @@ export class CombatServiceImpl implements ICombatService {
       damageDealt: damage.finalDamage,
     })
 
-    return { damage, effect }
+    // เสียบ ON_HIT special tags จากไอเทมที่ถืออยู่
+    const tagResult = active_special_tags(
+      this.getActiveTags(),
+      SpecialTagTrigger.ON_HIT,
+      { damage: damage.finalDamage, playerStats: params.attackerStats }
+    )
+
+    return {
+      damage: { ...damage, finalDamage: tagResult.finalDamage },
+      effect,
+      tagResult,
+    }
   }
 
   public processEnemyHit(params: {
@@ -29,7 +58,16 @@ export class CombatServiceImpl implements ICombatService {
     characterId: number
     playerStats: CharacterStats
   }): number {
-    return resolveEnemyHit(params)
+    const raw = resolveEnemyHit(params)
+
+    // เสียบ ON_HURT special tags จากไอเทมที่ถืออยู่
+    const tagResult = active_special_tags(
+      this.getActiveTags(),
+      SpecialTagTrigger.ON_HURT,
+      { damage: raw, playerStats: params.playerStats }
+    )
+
+    return Math.max(0, Math.floor(tagResult.finalDamage))
   }
 
   public createEnemyStats(enemyId: number, waveNumber: number): EnemyRuntimeStats | null {

@@ -47,12 +47,6 @@ export function toBaseStats(classData: ClassMasterData): CharacterStats {
 /**
  * Input: effects - เอฟเฟกต์ของไอเทมพร้อมชื่อ stat ที่ถอดรหัสแล้ว, reference - สเตตัสไว้เทียบว่าชื่อ stat ถูกต้อง
  * Process: แปลงเอฟเฟกต์ไอเทมเป็น StatModifier โดยข้ามชื่อ stat ที่ระบบไม่รู้จัก
- *
- * REQUEST (data_base): ตาราง item_effect มีแค่ `value` ยังไม่มีฟิลด์บอกว่าเป็นหน่วยหรือเปอร์เซ็นต์
- * requirement.md ระบุว่า "ไอเทมส่วนใหญ่ให้เป็นหน่วย แต่มีไม่กี่ชิ้นที่ให้เป็น %"
- * → ขอเพิ่ม `is_percent boolean` ในตาราง item_effect
- *   ระหว่างนี้แปลงเป็น 'flat' ทั้งหมดไปก่อน
- *
  * Output: StatModifier[]
  */
 export function toItemModifiers(
@@ -85,14 +79,14 @@ export function buildPlayerStats(params: {
 }): CharacterStats | null {
   const { characterId, itemIds = [] } = params
 
-  const character = MasterDataManager.getCharacterDetail(characterId)
+  const character = MasterDataManager.characters.get(characterId)
   if (!character || !character.classData) return null
 
   const base = toBaseStats(character.classData)
   const modifiers: StatModifier[] = [...AbilityRegistry.create(characterId).getStatModifiers()]
 
   for (const itemId of itemIds) {
-    const item = MasterDataManager.getItemDetail(itemId)
+    const item = MasterDataManager.items.get(itemId)
     if (!item) continue
     modifiers.push(...toItemModifiers(item.effects, base))
   }
@@ -114,10 +108,10 @@ export function getSkillInterval(params: {
 }): number {
   const { characterId, skillId, level, stats } = params
 
-  const skill = MasterDataManager.getSkillDetail(skillId, level)
+  const skill = MasterDataManager.skills.get(skillId, level)
   if (!skill) return 0
 
-  const skillTypeIds = skill.types.map((t) => t.id)
+  const skillTypeIds = skill.typeIds
   const bonus = AbilityRegistry.create(characterId).getCooldownBonus(skillTypeIds)
 
   return calcActualInterval(skill.cooldown, stats.cooldown + bonus)

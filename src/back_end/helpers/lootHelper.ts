@@ -22,7 +22,7 @@ import {
  * Output: RarityEntry[]
  */
 export function loadRarityEntries(): RarityEntry[] {
-  return MasterDataManager.getAllRarities().map((r) => ({
+  return MasterDataManager.lookups.allRarities().map((r) => ({
     id: r.id,
     name: r.name,
     dropWeight: r.drop_weight,
@@ -42,7 +42,7 @@ export function openChest(params: {
 }): DetailedItemDTO[] {
   const { chestType, luck, rng = defaultRng } = params
 
-  const details = MasterDataManager.getAllItemDetails()
+  const details = MasterDataManager.items.getAll()
   if (details.length === 0) return []
 
   const detailById = new Map(details.map((d) => [d.id, d]))

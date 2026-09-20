@@ -21,7 +21,7 @@ export class ItemServiceImpl implements IItemService {
 
   public getInventoryDetails(): DetailedItemDTO[] {
     return this.getInventory()
-      .map((id) => MasterDataManager.getItemDetail(id))
+      .map((id) => MasterDataManager.items.get(id))
       .filter((d): d is DetailedItemDTO => d !== undefined)
   }
 }

@@ -8,7 +8,7 @@ export class MapServiceImpl implements IMapService {
   public getSelectableMaps(): MapSelectableDTO[] {
     const save = SaveManager.load()
 
-    return MasterDataManager.getAllMaps().map((map) => {
+    return MasterDataManager.maps.getAll().map((map) => {
       const isUnlocked = save.unlockedMaps.includes(map.id)
       return { ...map, isUnlocked, canEnter: isUnlocked }
     })
@@ -19,7 +19,7 @@ export class MapServiceImpl implements IMapService {
   }
 
   public getMapBounds(mapId: number): { width: number; height: number } {
-    const map = MasterDataManager.getMap(mapId)
+    const map = MasterDataManager.maps.get(mapId)
     if (!map) return { ...FALLBACK_BOUNDS }
     return { width: map.width, height: map.height }
   }

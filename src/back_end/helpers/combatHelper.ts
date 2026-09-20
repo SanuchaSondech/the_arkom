@@ -56,13 +56,13 @@ export function resolvePlayerHit(params: {
 }): DamageOutcome | null {
   const { characterId, skillId, level, attackerStats, targetDefense, rng = defaultRng } = params
 
-  const skill = MasterDataManager.getSkillDetail(skillId, level)
+  const skill = MasterDataManager.skills.get(skillId, level)
   if (!skill) return null
 
   const ability = AbilityRegistry.create(characterId)
   const bonusMultiplier = ability.getDamageMultiplier({
     skillId,
-    skillTypeIds: skill.types.map((t) => t.id),
+    skillTypeIds: skill.typeIds,
     stats: attackerStats,
   })
 
@@ -128,7 +128,7 @@ export function resolveSkillEffect(params: {
 }): SkillEffectOutcome | null {
   const { skillId, level, attackerStats, damageDealt, rng = defaultRng } = params
 
-  const skill = MasterDataManager.getSkillDetail(skillId, level)
+  const skill = MasterDataManager.skills.get(skillId, level)
   if (!skill || !skill.effect) return null
   if (!rollEffectTrigger(skill.effect.chance, rng)) return null
 
