@@ -1,3 +1,8 @@
+---
+name: phaser-performance
+description: Phaser 3 + TypeScript Performance Optimization Guide for Survivors-like games with thousands of active entities.
+---
+
 # ⚡ Phaser 3 + TypeScript Performance Optimization Guide
 *(ออกแบบเฉพาะสำหรับเกมแนว Survivors-like ที่มี Active Entities หลักพันบนหน้าจอ)*
 
@@ -124,11 +129,61 @@ update() {
 ```
 
 ---
+## 6. Big-O Complexity & Data Lookups (การค้นหาข้อมูลใน Game Loop)
+ในระหว่างที่เกมรันที่ 60-120 FPS การเข้าถึงข้อมูลของ Entity, สกิล หรือสถานะ ต้องทำให้เร็วที่สุด
 
-## 6. Performance Checklist สำหรับ Survivors-like Game
+### 📌 Best Practices
+* **$O(1)$ Hash Map Lookups เท่านั้นใน Game Loop:**
+  * ใช้ `Map<string | number, Entity>` หรือ Object Record ในการ Lookup ข้อมูล
+  * **❌ ห้ามใช้ $O(N)$ ใน Game Loop เด็ดขาด:** หลีกเลี่ยง `.filter()`, `.find()`, หรือ `for` loop กวาดหาทั้ง Array ใน `update()`
+  * หากจำเป็นต้องค้นหาบ่อย ให้ทำ Secondary Index Map หรือจัดเก็บ Pointer ตรงตั้งแต่ช่วง Spawn
+
+```typescript
+// ❌ BAD: วนค้นหา O(N) ทุกเฟรม
+update() {
+  const target = this.enemies.find(e => e.id === this.targetId);
+}
+
+// ✅ GOOD: O(1) Lookup ผ่าน Map
+private enemyMap = new Map<number, Enemy>();
+
+update() {
+  const target = this.enemyMap.get(this.targetId);
+}
+```
+
+* **Pre-sorted Cache สำหรับ Sorting ($O(N \log N)$):**
+  * การจัดลำดับ Depth/Z-Index หรือ Priority ไม่ต้อง Sort ทุกเฟรม ให้ทำเฉพาะเมื่อมี Entity เกิดใหม่ หรือจัดเป็นช่วงเวลา (Interval / Event-driven)
+
+---
+
+## 7. Execution Frequency Awareness (การแบ่งความถี่ของการทำงาน)
+สถาปัตยกรรมที่ดีต้องแยกโค้ดตามความถี่ในการถูกเรียกใช้งาน (Call Frequency):
+
+| ระดับความถี่ | ตัวอย่างช่วงเวลา | ข้อกำหนด Complexity & Resource |
+| :--- | :--- | :--- |
+| **Low (1 ครั้ง / Boot)** | Scene Init, Preload, Wave Setup | ยอมรับ $O(N)$ หรือ $O(N \log N)$ สำหรับสร้าง Map, Allocate Pool, โหลด JSON |
+| **Medium (Event-driven)** | เลเวลอัป, มอนสเตอร์ตาย, จบเวฟ, เปิดหีบ | อนุญาตให้คำนวณ Buff, สร้าง DTO, อัปเดต UI และคำนวณสูตรสเตตัสได้ |
+| **High (60-120 FPS Loop)** | `update()` ของ Scene, Bullet, AI Movement | **ต้องเป็น $O(1)$ Math เท่านั้น**, ห้าม Allocation เด็ดขาด, ห้ามเรียก DOM/String |
+
+---
+
+## 8. Decoupled Architecture & DTO (การแยก Presentation ออกจาก Data)
+Scene และ Entity ใน Phaser รับผิดชอบเฉพาะ **การแสดงผล (Presentation) และการตรวจจับอินพุต**
+
+* **ห้าม Scene คำนวณสูตรหรือแก้ Database โดยตรง:**
+  * การคำนวณดาเมจ, บัฟ หรือกฎคลาส ต้องเรียกใช้ผ่าน Service ของ Back-End (`damageHelper`, `ICombatService`)
+  * ข้อมูลสเตตัสที่ Scene ถือครองต้องรับมาในรูปแบบ **DTO (Data Transfer Object)** แบบ Readonly เพื่อไม่ให้เกิด Side Effect ย้อนกลับไปยัง Data Layer
+
+---
+
+## 9. Performance Checklist สำหรับ Survivors-like Game
 - [ ] เลือกใช้ Arcade Physics (หลีกเลี่ยง Matter.js)
 - [ ] ใช้ Object Pool กับ กระสุน, ศัตรู, XP Gem และ VFX พลังโจมตี
-- [ ] แพ็ครูปสไปร์ททั้งหมดลง Texture Atlas
-- [ ] คำนวณระยะห่างด้วย `Distance.BetweenSq()`
+- [ ] แพ็ครูปสไปร์ททั้งหมดลง Texture Atlas ($128 \times 128$ px)
+- [ ] ใช้ $O(1)$ Map Lookups ใน Game Loop (ห้ามใช้ `.find()` / `.filter()`)
+- [ ] แยกการทำงานตามความถี่ (Init vs Event-driven vs 120 FPS Loop)
+- [ ] คำนวณระยะห่างด้วย `Distance.BetweenSq()` (ไม่ใช้ `Math.sqrt`)
 - [ ] Reuse ตัวแปร (Vector, Matrix, Objects) ไม่สร้างใหม่ใน `update()`
+- [ ] ส่งผ่านข้อมูลระหว่าง Layer ด้วย DTO และให้ Back-End เป็นผู้คำนวณ Logic
 - [ ] อัปเดต UI แบบ Event-driven (อัปเดตเมื่อเปลี่ยนค่าเท่านั้น)

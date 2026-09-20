@@ -12,14 +12,16 @@ export function getCharacterSpriteConfig(character?: CharacterMasterData): Sprit
     imagePath: character?.image_path,
     frameWidth: 128,
     frameHeight: 128,
-    totalFrames: 18,
+    totalFrames: 5,
     animations: [
-      { key: `${assetKey}_idle`, frames: [0, 1, 2, 1], frameRate: 6, repeat: -1 },
-      { key: `${assetKey}_walk_down`, frames: [3, 4, 5, 4], frameRate: 8, repeat: -1 },
-      { key: `${assetKey}_walk_up`, frames: [6, 7, 8, 7], frameRate: 8, repeat: -1 },
-      { key: `${assetKey}_walk_left`, frames: [9, 10, 11, 10], frameRate: 8, repeat: -1 },
-      { key: `${assetKey}_walk_right`, frames: [12, 13, 14, 13], frameRate: 8, repeat: -1 },
-      { key: `${assetKey}_hurt`, frames: [15, 16, 17], frameRate: 10, repeat: 0 },
+      { key: `${assetKey}_idle`, frames: [0], frameRate: 6, repeat: -1 },
+      { key: `${assetKey}_walk`, frames: [1, 2], frameRate: 6, repeat: -1 },
+      { key: `${assetKey}_walk_down`, frames: [1, 2], frameRate: 6, repeat: -1 },
+      { key: `${assetKey}_walk_up`, frames: [1, 2], frameRate: 6, repeat: -1 },
+      { key: `${assetKey}_walk_left`, frames: [1, 2], frameRate: 6, repeat: -1 },
+      { key: `${assetKey}_walk_right`, frames: [1, 2], frameRate: 6, repeat: -1 },
+      { key: `${assetKey}_attack`, frames: [3], frameRate: 8, repeat: 0 },
+      { key: `${assetKey}_hurt`, frames: [4], frameRate: 10, repeat: 0 },
     ],
   }
 }
@@ -79,8 +81,9 @@ export function getEnemySpriteConfig(enemy: EnemyMasterData, enemyTypeName?: str
     frameHeight: 128,
     totalFrames: 4,
     animations: [
-      { key: `${assetKey}_idle`, frames: [0, 1, 2, 1], frameRate: 8, repeat: -1 },
-      { key: `${assetKey}_move`, frames: [0, 1, 2, 1], frameRate: 8, repeat: -1 },
+      { key: `${assetKey}_idle`, frames: [0, 1], frameRate: 6, repeat: -1 },
+      { key: `${assetKey}_move`, frames: [0, 1], frameRate: 6, repeat: -1 },
+      { key: `${assetKey}_attack`, frames: [2], frameRate: 8, repeat: 0 },
       { key: `${assetKey}_death`, frames: [3], frameRate: 1, repeat: 0 },
     ],
   }

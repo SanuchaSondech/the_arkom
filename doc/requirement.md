@@ -1,6 +1,6 @@
 ## env
 ```
- Phaser + TypeScript + Node + Pixel Art 64*64 (.webp / .png)
+ Phaser + TypeScript + Node + 128*128 (.webp / .png)
 ```
 ## เป้าหมาย
 สร้างเกม Arkom ได้เสร็จสมบูรณ์พร้อมเล่นได้ทั้งในคอมพิวเตอร์และสามารถติดตั้งเป็น App ในโทรศัพท์ได้ 
@@ -14,23 +14,26 @@
 
 ## Game Art & Asset Pipeline
 
+> [!NOTE]
+> กฎเกณฑ์ สเปกขนาด อัตราส่วน และเฟรมแอนิเมชันทั้งหมด ยึดตามเอกสารหลัก: [DESIGN_RULES.md](file:///c:/MyGame/Arkom1/public/design_engine/DESIGN_RULES.md) (Single Source of Truth สำหรับงานกราฟิก)
+
 ### 1. Art Style & Theme (สไตล์งานภาพ)
 * **Theme:** Dark Fantasy / Thai Horror Folk (หมอผี, เครื่องราง, ผีไทย, คาถาอาคม)
-* **Visual Style:** 2D Pixel Art ขนาด 64x64 px (สไตล์พิกเซลอาร์ตย้อนยุค รายละเอียดคมชัด ธีมไสยศาสตร์ไทย)
+* **Visual Style:** 2D Dark Fantasy ขนาดมาตรฐาน 128x128 px (ยกเว้นบอส 256x256 px) รายละเอียดคมชัด ธีมไสยศาสตร์ไทย
 * **Color Palette:** โทนสีมืด มืดมน ขมุกขมัว (ดำ, เทา, น้ำตาลป่าช้า) ตัดกับสีสว่างของแสงอาคม/VFX (เขียวพราย, แดงเลือด, ทองยันต์) เพื่อให้เห็นวัตถุชัดเจน
 
 ### 2. Technical Asset Pipeline (กระบวนการสร้างไฟล์)
-1. **Pixel Art Generation & Creation:** วาดหรือสร้างภาพสไตล์ Pixel Art ขนาด 64x64 px บนพื้นหลังโปร่งใส
+1. **Asset Generation & Creation:** วาดหรือสร้างภาพขนาด $128 \times 128$ px (และ $256 \times 256$ px สำหรับบอส) บนพื้นหลังโปร่งใส ตามข้อกำหนดใน [DESIGN_RULES.md](file:///c:/MyGame/Arkom1/public/design_engine/DESIGN_RULES.md)
 2. **Asset Export & Optimization:** บันทึกและปรับแต่งเป็นไฟล์ **.webp** (หรือ .png) คมชัด 100% โปร่งใส
 3. **Texture Atlas Packaging:** รวมไฟล์ภาพเข้าด้วยกันเป็น **Texture Atlas** เพื่อให้ Phaser ทำ Batch Rendering ลด Draw Calls
 
 ### 3. Image Dimensions & Specifications (ขนาดและสเปกของรูปภาพ)
-* **มาตรฐานหลัก (Standard Resolution):** ภาพประกอบทั้งหมดสร้างด้วยขนาด **$64 \times 64$ px แนว Pixel Art**
-* **Characters & Enemies:** ขนาด $64 \times 64$ px แนว Pixel Art (ใช้ภาพนิ่ง 1 Frame แล้วใช้ Code ใน Phaser ขยับหมุน/ยืดหดแทนการทำ Animation หลายเฟรม)
-* **Skills, VFX & Projectiles:** ขนาด $64 \times 64$ px แนว Pixel Art (กระสุน, คลื่นอาคม, มีดหมอ, ตะกรุด, วงยันต์)
-* **Items & Relics:** ขนาด $64 \times 64$ px แนว Pixel Art (พระเครื่อง, ผ้ายันต์, หีบสมบัติ)
-* **UI Elements & Upgrade Cards:** ขนาด $64 \times 64$ px หรือสเกลพิกเซล $128 \times 128$ px (กรอบเลือกสกิล, ไอคอนสเตตัส)
-* **Environment Floor:** ขนาด $64 \times 64$ px หรือ $256 \times 256$ px แบบ **Seamless Tileable Texture** (สำหรับทำ `tileSprite` ฉากกว้างไม่จำกัด)
+* **มาตรฐานหลัก (Standard Resolution):** ภาพประกอบทั้งหมดสร้างด้วยขนาดมาตรฐาน **$128 \times 128$ px** (รายละเอียดสเปกเฟรมและขนาดแต่ละประเภทให้อ้างอิงจาก [DESIGN_RULES.md](file:///c:/MyGame/Arkom1/public/design_engine/DESIGN_RULES.md))
+* **Characters & Enemies:** ขนาด $128 \times 128$ px (และ $256 \times 256$ px สำหรับบอส)
+* **Skills, VFX & Projectiles:** ขนาด $128 \times 128$ px (กระสุน, คลื่นอาคม, มีดหมอ, ตะกรุด, วงยันต์)
+* **Items & Relics:** ขนาด $128 \times 128$ px (พระเครื่อง, ผ้ายันต์, หีบสมบัติ)
+* **UI Elements & Upgrade Cards:** สเกล $128 \times 128$ px (กรอบเลือกสกิล, ไอคอนสเตตัส)
+* **Environment Floor:** ขนาด $128 \times 128$ px หรือ $256 \times 256$ px แบบ **Seamless Tileable Texture** (สำหรับทำ `tileSprite` ฉากกว้างไม่จำกัด)
 
 ### 4. Required Asset Categories (รายการภาพที่ต้องใช้)
 * **Characters (หมอผี):** หมอผีสายเณรกรวด, เณรแอร์, หมอธรรม, จอมขมังเวทย์ ฯลฯ

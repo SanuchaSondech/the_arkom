@@ -7,11 +7,11 @@
 ## 📌 Strict Rules & Guidelines (กฎเหล็กในการทำงาน)
 
 1. **Master DB Principle:**
-   - [database.dbml](file:///c:/MyGame/Arkom1/doc/database.dbml) คือ **Single Source of Truth (Master)** สำหรับโครงสร้างตารางข้อมูลทั้งหมด
+   - [database.dbml](file:///c:/MyGame/Arkom1/public/data/database.dbml) และ [database.md](file:///c:/MyGame/Arkom1/public/data/database.md) คือ **Single Source of Truth (Master)** สำหรับโครงสร้างตารางข้อมูลทั้งหมด
    - **ห้ามแก้ไขไฟล์ DB (`database.dbml` และ `database.md`) โดยพละการเด็ดขาด** หากต้องการปรับเปลี่ยนโครงสร้าง DB ต้องเสนอแนะและขออนุมัติจากผู้ใช้ก่อนเสมอ
 
 2. **Clean 3-Tier Architecture & Layer Ownership:**
-   - **`src/types/` (Shared Types Layer):** เก็บพิมพ์เขียวกลาง (`CharacterStats`, `HitInfo`) สำหรับทุกชั้นใช้งานร่วมกัน
+   - **`src/types/` (Shared Types Layer):** เก็บพิมพ์เขียวกลาง (`CharacterStats`, `HitInfo`, DTO Interfaces) สำหรับทุกชั้นใช้งานร่วมกัน
    - **`src/data_base/` (Data & Persistence Layer):** รับผิดชอบ Master Data, Permanent Save และ Pure In-Memory Runtime State Holder (`GameSessionManager`)
      - *กฎเหล็ก:* ห้ามมี Decision/Business Logic, ห้าม Import จาก `back_end` หรือ `front_end` และห้ามรับ `Phaser.Scene` เข้ามาใน Manager
    - **`src/back_end/` (Business Logic & Core Layer):** รับผิดชอบกฎเกม, สูตรคำนวณ (`formulas/`), Class Behaviors (`classes/`), Helpers (`spawnHelper`, `damageHelper`) และ Domain Services (`ICharacterService`, `IMapService`, `ICombatService`)
@@ -20,15 +20,41 @@
      - *กฎเหล็ก:* เรียกใช้ผ่าน Service Facade (`back_end/services` / `data_base/database_services`) เท่านั้น ห้ามเขียน Business Logic ใน Scene
 
 3. **Asset Pipeline:**
-   - ใช้ภาพขนาด $64 \times 64$ px แนว Pixel Art (สไตล์พิกเซลอาร์ต Dark Fantasy ไสยศาสตร์ไทย)
-   - ส่งออกเป็น `.webp` หรือ `.png` โปร่งใส คมชัด 100%
-   - รวมภาพเป็น **Texture Atlas** เสมอ เพื่อให้ Phaser ใช้ Batch Rendering ลด Draw Calls
+   - ใช้ขนาดมาตรฐานสากล **$128 \times 128$ px** (ยกเว้น Boss ขนาด **$256 \times 256$ px**) แนว Dark Fantasy ไสยศาสตร์ไทย
+   - ส่งออกเป็นไฟล์ `.webp` แบบ Lossless/High-Quality พื้นหลังโปร่งใส
+   - สเปกจำนวน Frame มาตรฐาน: Character (18f), Minion (4f), Elite (11f), Boss (14f), Chest (2f), Bullet (1 หรือ 3f)
+   - รวมภาพเป็น **Texture Atlas** เสมอ เพื่อให้ Phaser ทำ Batch Rendering ลด Draw Calls ให้อยู่ระดับต่ำสุด
 
-4. **Phaser Performance Best Practices:**
-   - ใช้ **Arcade Physics** เท่านั้น (ห้ามใช้ Matter.js)
-   - ใช้ **Object Pooling** (`Phaser.GameObjects.Group`) กับ กระสุน, ศัตรู, XP Gem และ VFX ห้ามสั่ง `create`/`destroy` ถี่ๆ
-   - เช็คระยะทางด้วย `Phaser.Math.Distance.BetweenSq()` (ไม่ใช้ Math.sqrt) ก่อนเช็ค Collision
-   - ห้ามสร้าง `new Object()` หรือ `new Vector2()` ใหม่ใน `update()` loop ให้ Reuse ตัวแปรเสมอ
+4. **Big-O, Time & Space Complexity และ Performance Guidelines:**
+   - **Time Complexity ($O(1)$ Priority):**
+     - ทุกการ Query หรือ Lookup ข้อมูลในเกมลูป (In-Game Frame Loop 60-120 FPS) ต้องเป็น **$O(1)$** ผ่าน `Map<ID, Entity>` หรือ Hash Table เสมอ
+     - **ห้ามใช้ $O(N)$ ใน Game Loop เด็ดขาด:** ห้ามใช้ `.filter()`, `.find()`, หรือวนลูปอาเรย์ขนาดใหญ่ทุกเฟรม หากต้องค้นหาบ่อย ให้ทำ Pre-indexed Map หรือ Cache Pointer ไว้ตั้งแต่ตอน Init
+     - การเรียงลำดับ (Sorting) เช่น Depth/Z-Index หรือ Priority Queue ให้ทำเฉพาะช่วง Event Trigger หรือ Pre-sorted Cache ($O(N \log N)$ ทำเฉพาะตอนเปลี่ยน Wave/สปอน ไม่ทำทุก Tick)
+   - **Space Complexity & Memory Allocation (Zero Garbage Collection):**
+     - **Zero GC per Frame:** ห้ามสร้าง `new Object()`, `new Array()`, หรือ `new Phaser.Math.Vector2()` ใน `update()` ลูปเด็ดขาด เพราะจะทำให้เกิด GC Pause (Micro-stuttering)
+     - นำ Object Pooling (`Phaser.GameObjects.Group`) มาใช้กับทุก Entity ที่เกิด-ดับบ่อย (กระสุน, ศัตรู, เม็ดพลังงาน EXP, ข้อความตัวเลขดาเมจ, Particle VFX) โดยใช้เทคนิค `get()` และ `setActive(false).setVisible(false)` แทนการ `destroy()`
+     - การคำนวณเวกเตอร์หรือฟิสิกส์ ให้ใช้ Scratchpad / Temp Static Variables มา Reuse ซ้ำเสมอ
+   - **Execution Frequency Awareness:**
+     - แยกฟังก์ชันออกตามความถี่ของการรัน:
+       - *Boot / Scene Init (Low Frequency, 1 ครั้ง):* อนุญาต $O(N)$ หรือ $O(N \log N)$ สำหรับโหลด JSON, Indexing Maps, Pre-allocate Pools
+       - *Event-Driven (Medium Frequency, ตอนเลเวลอัป/จบเวฟ):* คำนวณ Buff/Formula และสร้าง DTO ส่งข้าม Layer ได้
+       - *Game Loop Tick (High Frequency, 60-120 ครั้ง/วินาที):* รันเฉพาะ $O(1)$ Math, Pool Traversal, และ Direct State Mutation เท่านั้น
+     - เช็คระยะห่างด้วย `DistanceSq()` (ไม่ใช้ `Math.sqrt` หรือ `.Distance()`) เพื่อตัดการคำนวณ Square Root ที่กิน CPU สูงออกไป
+
+5. **โครงสร้างโค้ดและ Best Structure API (Clean Code & Future-Proof):**
+   - **Pure Domain Repository Pattern:** 
+     - จัดกลุ่มฟังก์ชันตาม Domain ข้อมูลชัดเจน (เช่น `characters`, `skills`, `items`, `enemies`, `waves`, `maps`, `lookups`, `animations`)
+     - มี Master Facade ตัวเดียว (`IMasterDataManager` / `DatabaseService`) ที่เป็น Single Entry Point ให้ Layer อื่นเรียกใช้ ช่วยให้เวลาแก้ไขภายใน Domain หนึ่ง จะไม่กระทบ Domain อื่น
+   - **Input / Process / Output JSDoc Standard:**
+     - ทุกฟังก์ชันสาธารณะ (Public API) ต้องมี Comment กำกับระบุ:
+       - `@param` (Input): รับค่าอะไรบ้าง ชนิดข้อมูลอะไร
+       - `Process`: อธิบายสั้นๆ ว่าฟังก์ชันทำอะไร (เช่น Lookup cache, validate boundary)
+       - `@returns` (Output): ส่งคืนอะไร ถ้าหาไม่เจอจะคืนค่าอะไร (เช่น Entity หรือ `undefined`)
+   - **Data Transfer Object (DTO) & Immutability:**
+     - ฟังก์ชันที่ส่งข้อมูลข้าม Layer (เช่น `data_base` ส่งให้ `back_end` หรือ `front_end`) ควรส่งเป็น Readonly Type หรือ DTO เสมอ ป้องกันการแก้ค่า State อ้างอิงทางอ้อมโดยไม่ผ่าน Manager
+   - **Low Coupling, High Cohesion:**
+     - แต่ละ Service รับผิดชอบงานเดียว (Single Responsibility Principle)
+     - โค้ดส่วนคำนวณ (Business Logic) ต้องไม่ขึ้นกับเอนจินเกม (Engine-Agnostic) เพื่อให้เขียน Unit Test ได้ง่ายและแก้โค้ด Front-End ได้อิสระโดย Logic ไม่พัง
 
 ---
 
@@ -69,8 +95,6 @@ npm run preview
 - **Wave System & Boss Flow:** 
   - สปอนมอนสเตอร์ตามเวลา (Time-based Wave แบบ Magic Survival)
   - ครบเวลา Wave: ลูกน้องหายไปทั้งหมด -> บอสเกิด -> บอสตาย -> **Pause เกมทันที** และเปิดป๊อปอัปเลือกไอเทมจากหีบ -> เริ่ม Loop Wave ถัดไป
-- **Damage Scaling Formula:**
-  $$\text{Final Damage} = \text{Base Damage} + \sum \left(\text{Stat Value} \times \frac{\text{Percentage}}{100}\right)$$
 
 ---
 
@@ -101,8 +125,10 @@ npm run preview
 
 ## 📂 Key Project References
 
-- 📋 [requirement.md](file:///c:/MyGame/Arkom1/doc/requirement.md) — เอกสารความต้องการเกมและ Asset Pipeline
-- 🗃️ [database.dbml](file:///c:/MyGame/Arkom1/doc/database.dbml) — **Master DB Schema** (เปิดแสดงผลบน dbdiagram.io)
-- 📄 [database.md](file:///c:/MyGame/Arkom1/doc/database.md) — เอกสารคำอธิบายตาราง DB
+- 📋 [requirement.md](file:///c:/MyGame/Arkom1/doc/requirement.md) — เอกสารความต้องการเกมและ Game Design Document
+- 🎨 [DESIGN_RULES.md](file:///c:/MyGame/Arkom1/public/design_engine/DESIGN_RULES.md) — กฎมาตรฐาน Asset สเกล 128x128, อัตราส่วน และ Asset Pipeline
+- 🗃️ [database.dbml](file:///c:/MyGame/Arkom1/public/data/database.dbml) — **Master DB Schema** (เปิดแสดงผลบน dbdiagram.io)
+- 📄 [database.md](file:///c:/MyGame/Arkom1/public/data/database.md) — เอกสารคำอธิบายตาราง DB และ Field Definitions
+- 🔌 [database_service.md](file:///c:/MyGame/Arkom1/src/data_base/database_service.md) — เอกสารคู่มือ API Data Layer Architecture (3 Managers & Domain Repositories)
 - 📜 [codex_review.md](file:///c:/MyGame/Arkom1/doc/codex_review.md) — ข้อตกลงสถาปัตยกรรมและการแบ่ง Layer/Ownership
-- ⚡ [skill-phaser.md](file:///c:/MyGame/Arkom1/doc/skill-phaser.md) — เทคนิคการปรับแต่ง Performance สำหรับ Phaser 3
+- ⚡ [phaser-performance SKILL.md](file:///c:/MyGame/Arkom1/.agents/skills/phaser-performance/SKILL.md) — เทคนิคการปรับแต่ง Performance สำหรับ Phaser 3 (Antigravity Workspace Skill)
