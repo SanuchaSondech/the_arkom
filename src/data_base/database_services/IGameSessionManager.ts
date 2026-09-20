@@ -11,9 +11,13 @@ import type {
 } from '../../types'
 
 /**
- * 🎮 IGameSessionManager — Interface สำหรับถือ Pure Runtime State (Spring Boot Style Contract)
+ * 🎮 IGameSessionManager — Interface สำหรับถือ Pure Runtime State ของรอบการเล่น (In-Memory Session)
  */
 export interface IGameSessionManager {
+  // ==========================================
+  // 🔄 SESSION LIFECYCLE & GAME PHASE
+  // ==========================================
+
   /**
    * Input: config - ค่าเริ่มต้นของการเล่นรอบใหม่ (characterId, mapId, initialHp)
    * Process: ตั้งค่าเริ่มต้นทั้งหมดใน Session ใหม่ (wave=1, level=1, xp=0, active=true, phase=RUNNING)
@@ -78,6 +82,10 @@ export interface IGameSessionManager {
    */
   getSelectedMapId(): number
 
+  // ==========================================
+  // 🌊 WAVE PROGRESSION STATE
+  // ==========================================
+
   /**
    * Input: ไม่มี
    * Process: ดึงหมายเลข Wave ปัจจุบันที่กำลังเล่น
@@ -126,6 +134,10 @@ export interface IGameSessionManager {
    * Output: void
    */
   setWavePhase(phase: WaveSubPhase): void
+
+  // ==========================================
+  // 👤 PLAYER RUNTIME STATE (HP, XP, Position)
+  // ==========================================
 
   /**
    * Input: ไม่มี
@@ -190,6 +202,10 @@ export interface IGameSessionManager {
    */
   getPlayerPosition(): { x: number; y: number }
 
+  // ==========================================
+  // 🎒 INVENTORY & SKILL LOADOUT STATE
+  // ==========================================
+
   /**
    * Input: ไม่มี
    * Process: ดึงรายชื่อ ID สกิลทั้งหมดที่ผู้เล่นติดตั้งอยู่
@@ -247,14 +263,30 @@ export interface IGameSessionManager {
   setInventoryItemIds(itemIds: number[]): void
 
   /**
-   * ดึง/แทนที่คูลดาวน์ที่เหลืออยู่ของสกิลใน Runtime State
+   * Input: ไม่มี
+   * Process: ดึงรายการคูลดาวน์ที่เหลืออยู่ของแต่ละสกิลใน Runtime State
+   * Output: SkillCooldownSnapshot[]
    */
   getSkillCooldowns(): SkillCooldownSnapshot[]
+
+  /**
+   * Input: cooldowns - รายการคูลดาวน์สกิลที่จะอัปเดต
+   * Process: แทนที่สถานะคูลดาวน์สกิลทั้งหมดใน Session
+   * Output: void
+   */
   setSkillCooldowns(cooldowns: SkillCooldownSnapshot[]): void
 
   /**
-   * ดึง/แทนที่สถานะที่กำลังมีผลกับผู้เล่นใน Runtime State
+   * Input: ไม่มี
+   * Process: ดึงรายการสถานะบัฟ/ดีบัฟที่กำลังมีผลกับผู้เล่นใน Runtime State
+   * Output: ActiveStatusEffectSnapshot[]
    */
   getActiveStatusEffects(): ActiveStatusEffectSnapshot[]
+
+  /**
+   * Input: effects - รายการสถานะเอฟเฟกต์ที่จะอัปเดต
+   * Process: แทนที่สถานะบัฟ/ดีบัฟทั้งหมดใน Session
+   * Output: void
+   */
   setActiveStatusEffects(effects: ActiveStatusEffectSnapshot[]): void
 }

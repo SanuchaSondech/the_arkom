@@ -1,0 +1,18 @@
+[
+  {
+    "id": 0,
+    "name": "value",
+    "description": "value",
+    "image_path": "path",
+    "enemy_type_id": 0,
+    "ai_type_id": 0,
+    "hp": 0,
+    "defense": 0,
+    "speed": 0,
+    "attack": 0,
+    "attack_cooldown": 0,
+    "xp_reward": 0,
+    "knockback_resist": 0,
+    "skill_effect_id": 0
+  }
+]

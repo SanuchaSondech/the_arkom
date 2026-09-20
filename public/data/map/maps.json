@@ -1,10 +1,10 @@
 [
   {
-    "id": 1,
-    "name": "test",
-    "description": "ใช้เพื่อการทดสอบ",
-    "image_path": "assets/maps/map-test.webp",
-    "width": 2000,
-    "height": 2000
+    "id": 0,
+    "name": "value",
+    "description": "value",
+    "image_path": "path",
+    "width": 0,
+    "height": 0
   }
 ]

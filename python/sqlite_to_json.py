@@ -19,12 +19,12 @@ INPUT_DB   = os.path.join(BASE_DIR, "python", "arkom.db")
 # รายการ table และไฟล์ JSON ปลายทาง
 TABLE_MAPPINGS = [
     # Lookup
-    ("stat_type",              "lookup/stat_type.json"),
-    ("rarity",                 "lookup/rarity.json"),
-    ("ai_type",                "lookup/ai_type.json"),
-    ("enemy_type",             "lookup/enemy_type.json"),
-    ("skill_type",             "lookup/skill_type.json"),
-    ("item_category",          "lookup/item_category.json"),
+    ("stat_type",              "lookup/stat_types.json"),
+    ("rarity",                 "lookup/rarities.json"),
+    ("ai_type",                "lookup/ai_types.json"),
+    ("enemy_type",             "lookup/enemy_types.json"),
+    ("skill_type",             "lookup/skill_types.json"),
+    ("item_category",          "lookup/item_categories.json"),
     # Character
     ("class",                  "character/classes.json"),
     ("character",              "character/characters.json"),
@@ -32,12 +32,12 @@ TABLE_MAPPINGS = [
     ("skill_effect",           "skill/skill_effects.json"),
     ("bullet",                 "skill/bullets.json"),
     ("skill",                  "skill/skills.json"),
-    ("skill_type_mapping",     "skill/skill_type_mappings.json"),
+    ("skill_branch",           "skill/skill_branches.json"),
     ("damage_scale",           "skill/damage_scales.json"),
     ("skill_effect_scale",     "skill/skill_effect_scales.json"),
     # Item
     ("item",                   "item/items.json"),
-    ("item_category_mapping",  "item/item_category_mappings.json"),
+    ("chest_type",             "item/chest_types.json"),
     ("item_effect",            "item/item_effects.json"),
     # Enemy
     ("enemy",                  "enemy/enemies.json"),

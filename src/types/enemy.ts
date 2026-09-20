@@ -4,6 +4,7 @@ import type {
   AiTypeMasterData,
   SkillEffectMasterData,
 } from './masterData'
+import type { SpriteSheetConfig } from './sprite'
 
 /**
  * 👻 DetailedEnemyDTO — ข้อมูลศัตรู/ผีแบบรายละเอียดครบถ้วนทุกความสัมพันธ์
@@ -18,4 +19,6 @@ export interface DetailedEnemyDTO extends EnemyMasterData {
   aiType?: AiTypeMasterData
   /** เอฟเฟกต์ที่ติดตัวผู้เล่นเมื่อโดนผีตัวนี้โจมตี (ถ้ามี) */
   skillEffect?: SkillEffectMasterData
+  /** คอนฟิกสเกลภาพและแอนิเมชัน (ลูกน้อง/หัวหน้า 128x128, บอส 256x256) */
+  spriteConfig?: SpriteSheetConfig
 }

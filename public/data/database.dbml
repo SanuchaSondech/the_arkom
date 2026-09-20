@@ -7,7 +7,8 @@
 
 Table stat_type {
   id int [pk, increment]
-  name varchar [not null, note: 'เช่น physical_attack, arkom_attack, merit, demerit, pierce, bounce, pickup_radius']
+  name varchar [not null, note: 'เช่น physical_attack, arkom_attack, merit, demerit, hp, defense, recovery, speed, cooldown, range, critical_chance, critical_damage, luck, pickup_radius, pierce, bounce']
+  description varchar
 }
 
 Table rarity {
@@ -46,10 +47,11 @@ Table item_category {
 
 Table character {
   id int [pk, increment]
-  image_path varchar
   name varchar [not null]
-  class_id int [ref: > class.id]
+  description varchar
   background varchar
+  image_path varchar
+  class_id int [ref: > class.id]
 }
 
 Table class {
@@ -86,6 +88,7 @@ Table skill {
   amount int
   cooldown int
   range int
+  skill_types json [note: 'Array ของชื่อประเภทสกิล เช่น ["melee", "aoe"]']
 }
 
 Table skill_branch {
@@ -93,12 +96,6 @@ Table skill_branch {
   parent_skill_id int [ref: > skill.id, not null, note: 'ID สกิลแม่ก่อนแตกสาย (ที่เลเวล 5)']
   branch_skill_id int [ref: > skill.id, not null, note: 'ID สกิลสายย่อยใหม่ที่จะแตกออกไป']
   description varchar [note: 'คำอธิบายจุดเด่นของสายย่อย']
-}
-
-Table skill_type_mapping {
-  id int [pk, increment]
-  skill_id int [ref: > skill.id]
-  skill_type_id int [ref: > skill_type.id]
 }
 
 Table damage_scale {
@@ -149,13 +146,8 @@ Table item {
   description varchar
   image_path varchar
   rarity_id int [ref: > rarity.id]
+  item_categories json [note: 'Array ของหมวดหมู่ เช่น ["amulet", "weapon"]']
   special_tags json [note: 'Array ของ tag พิเศษ เช่น ["fire", "ghost", "transform"] หรือ []']
-}
-
-Table item_category_mapping {
-  id int [pk, increment]
-  item_id int [ref: > item.id]
-  category_id int [ref: > item_category.id]
 }
 
 Table item_effect {
@@ -212,4 +204,17 @@ Table wave_enemy {
   enemy_id int [ref: > enemy.id]
   spawn_rate float [note: 'ตัว/วินาที']
   max_on_screen int [note: 'nullable - null = ไม่จำกัด']
+}
+
+//----------------------------
+// MAP SYSTEM
+//----------------------------
+
+Table map {
+  id int [pk, increment]
+  name varchar [not null]
+  description varchar
+  image_path varchar
+  width int [note: 'ความกว้างของแผนที่ (px)']
+  height int [note: 'ความสูงของแผนที่ (px)']
 }

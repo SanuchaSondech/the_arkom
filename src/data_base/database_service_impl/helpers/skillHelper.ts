@@ -10,28 +10,31 @@ export function buildSkillDetail(
   level: number,
   manager: IMasterDataManager
 ): DetailedSkillDTO | undefined {
-  const skill = manager.getSkill(skillId)
+  const skill = manager.skills.getRaw(skillId)
   if (!skill) return undefined
 
-  const bullet = manager.getBullet(skill.bullet_id)
-  const typeMappings = manager.getSkillTypeMappingsBySkillId(skillId)
-  const types = typeMappings
-    .map((m) => manager.getSkillType(m.skill_type_id))
-    .filter((t): t is NonNullable<typeof t> => t !== undefined)
+  const bullet = manager.skills.getBullet(skill.bullet_id)
+  const types = (skill.skill_types && skill.skill_types.length > 0)
+    ? skill.skill_types
+        .map((name) => manager.lookups.skillTypeByName(name))
+        .filter((t): t is NonNullable<typeof t> => t !== undefined)
+    : manager.skills.getTypeMappings(skillId)
+        .map((m) => manager.lookups.skillType(m.skill_type_id))
+        .filter((t): t is NonNullable<typeof t> => t !== undefined)
 
-  const rawDamageScales = manager.getDamageScalesBySkillId(skillId, level)
+  const rawDamageScales = manager.skills.getDamageScales(skillId, level)
   const damageScales: DamageScaleDetail[] = rawDamageScales.map((s) => {
-    const statType = manager.getStatType(s.stat_type_id)
+    const statType = manager.lookups.statType(s.stat_type_id)
     return {
       ...s,
       statName: statType ? statType.name : 'unknown',
     }
   })
 
-  const effect = skill.skill_effect_id ? manager.getSkillEffect(skill.skill_effect_id) : undefined
-  const rawEffectScales = effect ? manager.getSkillEffectScalesByEffectId(effect.id, level) : []
+  const effect = skill.skill_effect_id ? manager.skills.getEffect(skill.skill_effect_id) : undefined
+  const rawEffectScales = effect ? manager.skills.getEffectScales(effect.id, level) : []
   const effectScales: SkillEffectScaleDetail[] = rawEffectScales.map((s) => {
-    const statType = manager.getStatType(s.stat_type_id)
+    const statType = manager.lookups.statType(s.stat_type_id)
     return {
       ...s,
       statName: statType ? statType.name : 'unknown',

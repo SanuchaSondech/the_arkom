@@ -97,6 +97,20 @@ export class SaveManagerImpl implements ISaveManager {
     return hasId(current.unlockedCharacters, characterId)
   }
 
+  public unlockClass(classId: number): boolean {
+    const current = this.load()
+    const added = addUniqueId(current.unlockedClasses, classId)
+    if (added) {
+      this.savePermanent(current)
+    }
+    return added
+  }
+
+  public isClassUnlocked(classId: number): boolean {
+    const current = this.load()
+    return hasId(current.unlockedClasses, classId)
+  }
+
   public unlockMap(mapId: number): boolean {
     const current = this.load()
     const added = addUniqueId(current.unlockedMaps, mapId)

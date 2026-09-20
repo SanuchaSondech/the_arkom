@@ -1,0 +1,18 @@
+[
+  { "id": 1, "name": "physical_attack", "description": "พลังโจมตีกายภาพ" },
+  { "id": 2, "name": "arkom_attack", "description": "พลังโจมตีอาคม" },
+  { "id": 3, "name": "merit", "description": "ค่าบุญ - เพิ่มพลังความดีและฟื้นฟู" },
+  { "id": 4, "name": "demerit", "description": "ค่าบาป - เพิ่มพลังไสยดำและดาเมจ" },
+  { "id": 5, "name": "hp", "description": "พลังชีวิตสูงสุด" },
+  { "id": 6, "name": "defense", "description": "พลังป้องกัน" },
+  { "id": 7, "name": "recovery", "description": "อัตราฟื้นฟูพลังชีวิต" },
+  { "id": 8, "name": "speed", "description": "ความเร็วเคลื่อนที่" },
+  { "id": 9, "name": "cooldown", "description": "ลดคูลดาวน์สกิล" },
+  { "id": 10, "name": "range", "description": "ระยะการโจมตีหรือขนาดพื้นที่" },
+  { "id": 11, "name": "critical_chance", "description": "โอกาสคริติคอล" },
+  { "id": 12, "name": "critical_damage", "description": "ความเสียหายคริติคอล" },
+  { "id": 13, "name": "luck", "description": "โชคลาภ - เพิ่มโอกาสดรอปไอเทมระดับสูง" },
+  { "id": 14, "name": "pickup_radius", "description": "รัศมีการเก็บของและอณูวิญญาณ" },
+  { "id": 15, "name": "pierce", "description": "จำนวนการเจาะทะลุศัตรู" },
+  { "id": 16, "name": "bounce", "description": "จำนวนการชิ่งกระดอน" }
+]

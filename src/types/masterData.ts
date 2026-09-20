@@ -34,6 +34,7 @@ export interface CharacterMasterData {
   class_id: number
   description: string
   image_path?: string
+  background?: string
 }
 
 /**
@@ -51,6 +52,7 @@ export interface SkillMasterData {
   amount: number
   cooldown: number
   range: number
+  skill_types?: string[]
 }
 
 /**
@@ -86,6 +88,7 @@ export interface ItemMasterData {
   description: string
   image_path?: string
   rarity_id: number
+  item_categories?: string[]
   special_tags?: string[]
 }
 
@@ -120,6 +123,7 @@ export interface RarityMasterData {
 export interface StatTypeMasterData {
   id: number
   name: string
+  description?: string
 }
 
 /**
@@ -258,6 +262,7 @@ export interface ChestTypeMasterData {
   min_rarity_id: number
   max_rarity_id: number
   description?: string
+  image_path?: string
 }
 
 /**

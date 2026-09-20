@@ -1,21 +1,21 @@
 [
   {
-    "id": 1,
-    "name": "นักมวย",
-    "description": "นักมวยค่ายดังผู้ฝึกฝนจนร่างกายกลายเป็นอาวุธที่คมที่สุด | ความสามารถพิเศษ: physical_attack+30%, arkom_attack+10%, demerit-100% | เมื่อใช้อาวุธประเภทมือเปล่า: cooldown+50",
-    "merit": 5,
+    "id": 0,
+    "name": "value",
+    "description": "value",
+    "merit": 0,
     "demerit": 0,
-    "hp": 130,
-    "defense": 7,
-    "recovery": 3,
-    "physical_attack": 15,
-    "arkom_attack": 6,
-    "range": 110,
+    "hp": 0,
+    "defense": 0,
+    "recovery": 0,
+    "physical_attack": 0,
+    "arkom_attack": 0,
+    "range": 0,
     "cooldown": 0,
-    "speed": 175,
-    "critical_chance": 0.10,
-    "critical_damage": 1.8,
-    "luck": 4,
-    "pickup_radius": 70
+    "speed": 0,
+    "critical_chance": 0,
+    "critical_damage": 0,
+    "luck": 0,
+    "pickup_radius": 0
   }
 ]
