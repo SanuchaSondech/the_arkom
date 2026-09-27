@@ -52,7 +52,9 @@ export class GameServiceImpl implements IGameService {
   public boot(scene: BootTarget): void {
     MasterDataManager.init(scene)
     SaveManager.load()
-    SaveManager.initAutoSaveListener(() => GameSessionManager.getSnapshot())
+    // ปิดแท็บ / พับแอป: data_base เซฟให้เอง แต่ต้องผ่าน prepareSnapshot
+    // เพื่อบันทึกเงินที่ค้างและเวลาคูลดาวน์ด้วย (ไม่อย่างนั้นเงินที่เก็บหลัง checkpoint ล่าสุดจะหาย)
+    SaveManager.initAutoSaveListener(() => this.save.prepareSnapshot())
   }
 
   public getMenuInfo(): MenuInfo {

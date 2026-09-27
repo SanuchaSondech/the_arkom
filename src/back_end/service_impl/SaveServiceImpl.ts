@@ -1,4 +1,4 @@
-import { GamePhase } from '../../types'
+import { GamePhase, type ActiveRunSnapshot } from '../../types'
 import { GameSessionManager, SaveManager } from '../../data_base/database_services'
 import { AbilityRegistry } from '../domain/AbilityRegistry'
 import { clearWaveCache } from '../helpers/spawnHelper'
@@ -7,19 +7,24 @@ import type { ISaveService } from '../services/ISaveService'
 
 export class SaveServiceImpl implements ISaveService {
   public saveCheckpoint(): boolean {
+    const snapshot = this.prepareSnapshot()
+    if (!snapshot) return false
+    SaveManager.saveCurrentRun(snapshot)
+    return true
+  }
+
+  public prepareSnapshot(): ActiveRunSnapshot | null {
+    if (!GameSessionManager.isSessionActive()) return null
+
     // เวลาคูลดาวน์นับอยู่ฝั่ง back_end เขียนลง session ก่อนถ่าย snapshot เพื่อให้เล่นต่อได้ตรงจุดเดิม
-    if (GameSessionManager.isSessionActive() && SkillCooldowns.isLoaded()) {
+    if (SkillCooldowns.isLoaded()) {
       GameSessionManager.setSkillCooldowns(SkillCooldowns.exportSnapshot(GameSessionManager.getEquippedSkills()))
     }
 
     const snapshot = GameSessionManager.getSnapshot()
-    if (!snapshot) return false
-
     // snapshot ไม่มีช่องเก็บเงินระหว่างรอบ จึงบันทึกเงินที่ค้างลงเซฟถาวรไปพร้อมกัน
-    RunCache.flushGold()
-
-    SaveManager.saveCurrentRun(snapshot)
-    return true
+    if (snapshot) RunCache.flushGold()
+    return snapshot
   }
 
   public changePhaseAndSave(newPhase: GamePhase): void {
