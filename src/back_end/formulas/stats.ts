@@ -11,7 +11,7 @@ import { PLAYER_CONFIG } from '../config/gameConfig'
 /** ชื่อสเตตัสที่อ้างอิงได้ (ตรงกับคีย์ใน CharacterStats) */
 export type StatKey = keyof CharacterStats
 
-/** โหมดการบวกค่า: หน่วยตรงๆ หรือคิดเป็นเปอร์เซ็นต์ของค่าฐาน */
+/** โหมดการบวกค่า: flat = บวกเป็นหน่วยตรงๆ, percent = คูณจาก (ค่าฐาน + flat ทั้งหมด) ดู applyModifiers */
 export type ModifierMode = 'flat' | 'percent'
 
 /**

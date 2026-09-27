@@ -2,7 +2,7 @@ import {
   SpecialTagTrigger,
   type ISpecialTagHandler,
   type SpecialTagContext,
-  type SpecialTagExecutionSummary,
+  type TagSummary,
 } from './ISpecialTag'
 import { SPECIAL_TAG_CONFIG } from '../config/gameConfig'
 
@@ -17,7 +17,7 @@ export const ghostRepelTag: ISpecialTagHandler = {
   execute(
     trigger: SpecialTagTrigger,
     _context: SpecialTagContext,
-    currentSummary: SpecialTagExecutionSummary
+    currentSummary: TagSummary
   ): void {
     if (trigger !== SpecialTagTrigger.ON_HURT) return
 

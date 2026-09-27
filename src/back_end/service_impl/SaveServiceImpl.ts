@@ -1,7 +1,7 @@
 import { GamePhase, type ActiveRunSnapshot } from '../../types'
 import { GameSessionManager, SaveManager } from '../../data_base/database_services'
-import { AbilityRegistry } from '../domain/AbilityRegistry'
-import { clearWaveCache } from '../helpers/spawnHelper'
+import { AbilityRegistry } from '../domain'
+import { clearWaveCache } from '../helpers'
 import { RunCache, RunGold, SkillCooldowns } from '../runtime'
 import type { ISaveService } from '../services/ISaveService'
 

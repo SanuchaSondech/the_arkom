@@ -85,9 +85,10 @@ export class GameServiceImpl implements IGameService {
     const mapWidth = map?.width ?? MAP_CONFIG.FALLBACK_WIDTH
     const mapHeight = map?.height ?? MAP_CONFIG.FALLBACK_HEIGHT
 
-    // ตำแหน่ง 0,0 = ยังไม่เคยบันทึก (เพิ่งเริ่มรอบ) ให้เกิดกลางแมพ
+    // session เริ่มตำแหน่งที่ (0, 0) = ยังไม่เคยบันทึก (เพิ่งเริ่มรอบ) ให้เกิดกลางแมพ
+    // ตำแหน่งที่บันทึกไว้ชิดขอบ เช่น (0, 500) ยังนับว่าบันทึกแล้ว
     const saved = GameSessionManager.getPlayerPosition()
-    const hasSaved = saved.x > 0 && saved.y > 0
+    const hasSaved = saved.x !== 0 || saved.y !== 0
 
     const level = GameSessionManager.getPlayerLevel()
 
