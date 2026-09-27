@@ -11,7 +11,10 @@ export interface PlayerHitResult {
   damage: DamageOutcome
   /** เอฟเฟกต์พิเศษที่ติดไปด้วย (null = ไม่ติด หรือสกิลนี้ไม่มีเอฟเฟกต์) */
   effect: SkillEffectOutcome | null
-  /** ผลลัพธ์สรุปจาก Special Tags (ON_HIT) เช่น ติดไฟ — finalDamage เท่ากับ damage.finalDamage */
+  /**
+   * ผลลัพธ์สรุปจาก Special Tags (ON_HIT) เช่น ติดไฟ — finalDamage เท่ากับ damage.finalDamage
+   * object นี้ใช้ซ้ำทุกการตี (ไม่สร้างใหม่ทุกครั้ง) อ่านให้เสร็จก่อนตีครั้งถัดไป ห้ามเก็บไว้ใช้ทีหลัง
+   */
   tagResult: TagSummary
 }
 
