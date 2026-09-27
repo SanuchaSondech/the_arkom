@@ -2,6 +2,7 @@ import { GamePhase } from '../../types'
 import { GameSessionManager, SaveManager } from '../../data_base/database_services'
 import { AbilityRegistry } from '../domain/AbilityRegistry'
 import { clearWaveCache } from '../helpers/spawnHelper'
+import { RunCache } from '../runtime'
 import type { ISaveService } from '../services/ISaveService'
 
 export class SaveServiceImpl implements ISaveService {
@@ -29,6 +30,7 @@ export class SaveServiceImpl implements ISaveService {
         this.clearCheckpoint()
         AbilityRegistry.clearCache()
         clearWaveCache()
+        RunCache.clear()
         GameSessionManager.endSession()
         break
 
@@ -37,6 +39,7 @@ export class SaveServiceImpl implements ISaveService {
         this.saveCheckpoint()
         AbilityRegistry.clearCache()
         clearWaveCache()
+        RunCache.clear()
         GameSessionManager.endSession()
         break
 
@@ -58,6 +61,8 @@ export class SaveServiceImpl implements ISaveService {
     if (!snapshot) return false
 
     GameSessionManager.restoreFromSnapshot(snapshot)
+    // ค่าที่จำไว้เป็นของ session เก่า ให้สร้างใหม่จากเซฟที่เพิ่งโหลด
+    RunCache.clear()
     return true
   }
 }

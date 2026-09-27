@@ -1,4 +1,3 @@
-import type { CharacterStats } from '../../types'
 import type { DetailedSkillDTO, SkillBranchMasterData } from '../../data_base/database_services'
 import type { OwnedSkill } from '../formulas'
 import type { SkillCardDTO } from '../helpers'
@@ -8,12 +7,16 @@ export type { OwnedSkill, SkillCardDTO }
 /** ผลลัพธ์จากการเลือกการ์ดสกิล พร้อมตัวเลือกสายแยก (ถ้ามี) */
 export interface ChooseCardResult {
   owned: OwnedSkill[]
-  /** ถ้าไม่ null = สกิลนี้มีสายย่อย ให้ front_end แสดงหน้าเลือกสาย */
+  /** เลเวลของสกิลนี้หลังเลือก (เท่าเดิมถ้าตันแล้ว) */
+  level: number
+  /** ถ้าไม่ null = สกิลนี้ถึงจุดแตกสาย ให้ front_end แสดงหน้าเลือกสาย */
   branchOptions: SkillBranchMasterData[] | null
 }
 
 /**
  * ISkillService — บริการจัดการสกิลและหน้าจอเลือกการ์ดตอนเลเวลอัป
+ *
+ * ตัวละคร เลเวลสกิล และสเตตัสผู้เล่น back_end อ่านจาก GameSessionManager เอง
  */
 export interface ISkillService {
   /**
@@ -31,41 +34,37 @@ export interface ISkillService {
   saveOwnedSkills(owned: readonly OwnedSkill[]): void
 
   /**
-   * Input: owned - สกิลที่ถืออยู่ (ไม่ส่ง = อ่านจาก session)
-   * Process: สุ่มการ์ดตามกติกาถ่วงน้ำหนัก พร้อมข้อมูลสกิลที่เลเวลหลังอัป
+   * Input: ไม่มี
+   * Process: สุ่มการ์ดจากสกิลที่ถืออยู่ใน session ตามกติกาถ่วงน้ำหนัก พร้อมข้อมูลเลเวลหลังอัป
    * Output: SkillCardDTO[]
    */
-  drawCards(owned?: readonly OwnedSkill[]): SkillCardDTO[]
+  drawCards(): SkillCardDTO[]
 
   /**
    * Input: skillId - สกิลที่ผู้เล่นเลือกจากการ์ด
-   * Process: อัปเลเวลหรือเพิ่มสกิลใหม่ แล้วเขียนกลับเข้า session ให้เลย
-   * Output: OwnedSkill[] (ชุดสกิลใหลังอัป)
+   * Process: อัปเลเวลหรือเพิ่มสกิลใหม่ (ไม่เกินเลเวลสูงสุด) แล้วเขียนกลับเข้า session
+   *          ถ้าเลเวลใหม่ถึงจุดแตกสายและสกิลมีสายย่อย จะคืนตัวเลือกสายมาด้วย
+   * Output: ChooseCardResult
    */
-  chooseCard(skillId: number): OwnedSkill[]
+  chooseCard(skillId: number): ChooseCardResult
 
   /**
-   * Input: characterId - ตัวละคร, skillId, level - สกิล, stats - สเตตัสผู้เล่น
-   * Process: คำนวณคูลดาวน์จริงของสกิล รวมโบนัสเฉพาะประเภทจากความสามารถเฉพาะตัว
-   * Output: คูลดาวน์ของสกิล
+   * Input: skillId - สกิลที่ถืออยู่
+   * Process: คำนวณคูลดาวน์จริงจากเลเวลสกิลและสเตตัสใน session รวมโบนัสจากความสามารถเฉพาะตัว
+   * Output: คูลดาวน์ของสกิล (0 เมื่อยังไม่มีสกิลนี้)
    */
-  getInterval(params: {
-    characterId: number
-    skillId: number
-    level: number
-    stats: CharacterStats
-  }): number
+  getInterval(skillId: number): number
 
   /**
-   * Input: skillId - สกิล, level - เลเวล
+   * Input: skillId - สกิล, level - เลเวล (ไม่ส่ง = เลเวลที่ถืออยู่ใน session)
    * Process: ดึงข้อมูลสกิลฉบับเต็มสำหรับวาด HUD หรือสร้างกระสุน
    * Output: DetailedSkillDTO | null
    */
-  getSkill(skillId: number, level: number): DetailedSkillDTO | null
+  getSkill(skillId: number, level?: number): DetailedSkillDTO | null
 
   /**
    * Input: skillId - หมายเลขสกิล
-   * Process: ดึงตัวเลือกสายแยก (branches) ของสกิลนี้เมื่อถึงเลเวลที่กำหนด
+   * Process: ดึงตัวเลือกสายแยก (branches) ของสกิลนี้
    * Output: SkillBranchMasterData[] (คืน [] ถ้าไม่มีสายแยก)
    */
   getBranchOptions(skillId: number): SkillBranchMasterData[]

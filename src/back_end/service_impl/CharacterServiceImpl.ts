@@ -3,6 +3,7 @@ import type { CharacterMasterData } from '../../data_base/database_services'
 import { GameSessionManager, MasterDataManager, SaveManager } from '../../data_base/database_services'
 import { AbilityRegistry } from '../domain'
 import { buildPlayerStats } from '../helpers'
+import { RunCache } from '../runtime'
 import type { CharacterSelectableDTO, ICharacterService } from '../services/ICharacterService'
 
 export class CharacterServiceImpl implements ICharacterService {
@@ -25,8 +26,12 @@ export class CharacterServiceImpl implements ICharacterService {
     })
   }
 
-  public getStats(characterId: number, itemIds: readonly number[] = []): CharacterStats | null {
-    return buildPlayerStats({ characterId, itemIds })
+  public getPreviewStats(characterId: number): CharacterStats | null {
+    return buildPlayerStats({ characterId })
+  }
+
+  public getCurrentStats(): CharacterStats | null {
+    return RunCache.getPlayerStats()
   }
 
   public isUnlocked(characterId: number): boolean {
@@ -39,7 +44,7 @@ export class CharacterServiceImpl implements ICharacterService {
       return false
     }
 
-    const stats = this.getStats(characterId)
+    const stats = this.getPreviewStats(characterId)
     if (!stats) {
       console.warn(` [CharacterService] หาข้อมูลตัวละคร ${characterId} หรือคลาสไม่เจอ`)
       return false
@@ -52,6 +57,9 @@ export class CharacterServiceImpl implements ICharacterService {
       mapId,
       initialHp: stats.maxHp,
     })
+
+    // รอบใหม่ = ล้างค่าที่จำไว้จากรอบก่อนทั้งหมด
+    RunCache.clear()
 
     return true
   }

@@ -1,50 +1,40 @@
-import type { CharacterStats } from '../../types'
 import { GameSessionManager, MasterDataManager } from '../../data_base/database_services'
-import { buildEnemyStats, getWaveByNumber, resolveEnemyHit, resolvePlayerHit, resolveSkillEffect } from '../helpers'
+import { resolveEnemyHit, resolvePlayerHit, resolveSkillEffect } from '../helpers'
+import { RunCache } from '../runtime'
 import { active_special_tags, SpecialTagTrigger } from '../special_tags'
-import type { EnemyRuntimeStats, ICombatService, PlayerHitResult } from '../services/ICombatService'
+import type {
+  EnemyHitResult,
+  EnemyRuntimeStats,
+  ICombatService,
+  PlayerHitResult,
+} from '../services/ICombatService'
 
 export class CombatServiceImpl implements ICombatService {
-  /**
-   * Input: ไม่มี
-   * Process: อ่าน itemIds จาก session inventory แล้วดึง special_tags ของทุกไอเทมมารวมกัน
-   * Output: string[]
-   */
-  private getActiveTags(): string[] {
-    const itemIds = GameSessionManager.getInventoryItemIds()
-    const tags: string[] = []
-    for (const id of itemIds) {
-      const item = MasterDataManager.items.get(id)
-      if (item?.special_tags) {
-        tags.push(...item.special_tags)
-      }
-    }
-    return tags
-  }
+  public processPlayerHit(skillId: number, enemyId: number): PlayerHitResult | null {
+    const level = GameSessionManager.getSkillLevel(skillId)
+    if (level <= 0) return null
 
-  public processPlayerHit(params: {
-    characterId: number
-    skillId: number
-    level: number
-    attackerStats: CharacterStats
-    targetDefense: number
-  }): PlayerHitResult | null {
-    const damage = resolvePlayerHit(params)
-    if (!damage) return null
+    const skill = MasterDataManager.skills.get(skillId, level)
+    const stats = RunCache.getPlayerStats()
+    if (!skill || !stats) return null
+
+    const damage = resolvePlayerHit({
+      skill,
+      characterId: GameSessionManager.getSelectedCharacterId(),
+      attackerStats: stats,
+      targetDefense: RunCache.getEnemyStats(enemyId)?.defense ?? 0,
+    })
 
     const effect = resolveSkillEffect({
-      skillId: params.skillId,
-      level: params.level,
-      attackerStats: params.attackerStats,
+      skill,
+      attackerStats: stats,
       damageDealt: damage.finalDamage,
     })
 
-    // เสียบ ON_HIT special tags จากไอเทมที่ถืออยู่
-    const tagResult = active_special_tags(
-      this.getActiveTags(),
-      SpecialTagTrigger.ON_HIT,
-      { damage: damage.finalDamage, playerStats: params.attackerStats }
-    )
+    const tagResult = active_special_tags(RunCache.getActiveTags(), SpecialTagTrigger.ON_HIT, {
+      damage: damage.finalDamage,
+      playerStats: stats,
+    })
 
     return {
       damage: { ...damage, finalDamage: tagResult.finalDamage },
@@ -53,30 +43,33 @@ export class CombatServiceImpl implements ICombatService {
     }
   }
 
-  public processEnemyHit(params: {
-    enemyAttack: number
-    characterId: number
-    playerStats: CharacterStats
-  }): number {
-    const raw = resolveEnemyHit(params)
+  public processEnemyHit(enemyId: number): EnemyHitResult | null {
+    const enemy = RunCache.getEnemyStats(enemyId)
+    const stats = RunCache.getPlayerStats()
+    if (!enemy || !stats) return null
 
-    // เสียบ ON_HURT special tags จากไอเทมที่ถืออยู่
-    const tagResult = active_special_tags(
-      this.getActiveTags(),
-      SpecialTagTrigger.ON_HURT,
-      { damage: raw, playerStats: params.playerStats }
-    )
+    const raw = resolveEnemyHit({
+      enemyAttack: enemy.attack,
+      characterId: GameSessionManager.getSelectedCharacterId(),
+      playerStats: stats,
+    })
 
-    return Math.max(0, Math.floor(tagResult.finalDamage))
-  }
+    const tagResult = active_special_tags(RunCache.getActiveTags(), SpecialTagTrigger.ON_HURT, {
+      damage: raw,
+      playerStats: stats,
+    })
 
-  public createEnemyStats(enemyId: number, waveNumber: number): EnemyRuntimeStats | null {
-    return buildEnemyStats(enemyId, getWaveByNumber(waveNumber))
-  }
+    const damage = Math.max(0, Math.floor(tagResult.finalDamage))
+    let hp = Math.max(0, GameSessionManager.getPlayerHp() - damage)
 
-  public applyDamageToPlayer(currentHp: number, damage: number): { hp: number; isDead: boolean } {
-    const hp = Math.max(0, currentHp - damage)
+    // ไอเทมที่กันตาย (preventDeath) ให้รอดด้วยเลือด 1
+    if (hp <= 0 && tagResult.preventDeath) hp = 1
+
     GameSessionManager.setPlayerHp(hp)
-    return { hp, isDead: hp <= 0 }
+    return { damage, hp, isDead: hp <= 0 }
+  }
+
+  public getEnemyStats(enemyId: number): EnemyRuntimeStats | null {
+    return RunCache.getEnemyStats(enemyId)
   }
 }

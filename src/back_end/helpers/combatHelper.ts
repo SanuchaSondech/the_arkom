@@ -1,5 +1,4 @@
 import type { CharacterStats } from '../../types'
-import { MasterDataManager } from '../../data_base/database_services'
 import type { DetailedSkillDTO } from '../../data_base/database_services'
 import { AbilityRegistry } from '../domain'
 import {
@@ -41,27 +40,24 @@ export function toDamageScales(
 }
 
 /**
- * Input: characterId, skillId, level - สกิลที่ยิง, attackerStats - สเตตัสผู้เล่น,
- *        targetDefense - พลังป้องกันของเป้าหมาย, rng - ตัวสุ่ม
- * Process: ดึงสกิลฉบับเต็ม → แปลงสเกลเป็นตัวเลข → ใส่ตัวคูณจากความสามารถเฉพาะตัว → คำนวณดาเมจ
- * Output: DamageOutcome | null (null เมื่อหาสกิลไม่เจอ)
+ * Input: skill - สกิลฉบับเต็ม ณ เลเวลที่ถืออยู่, characterId - ตัวละครที่เล่น,
+ *        attackerStats - สเตตัสผู้เล่น, targetDefense - พลังป้องกันของเป้าหมาย, rng - ตัวสุ่ม
+ * Process: แปลงสเกลของสกิลเป็นตัวเลข → ใส่ตัวคูณจากความสามารถเฉพาะตัว → คำนวณดาเมจ
+ *          ผู้เรียกดึงสกิลมาครั้งเดียวแล้วส่งเข้ามา เพื่อไม่ต้องค้นซ้ำทุกฟังก์ชันในการตีครั้งเดียว
+ * Output: DamageOutcome
  */
 export function resolvePlayerHit(params: {
+  skill: DetailedSkillDTO
   characterId: number
-  skillId: number
-  level: number
   attackerStats: CharacterStats
   targetDefense: number
   rng?: RandomFn
-}): DamageOutcome | null {
-  const { characterId, skillId, level, attackerStats, targetDefense, rng = defaultRng } = params
-
-  const skill = MasterDataManager.skills.get(skillId, level)
-  if (!skill) return null
+}): DamageOutcome {
+  const { skill, characterId, attackerStats, targetDefense, rng = defaultRng } = params
 
   const ability = AbilityRegistry.create(characterId)
   const bonusMultiplier = ability.getDamageMultiplier({
-    skillId,
+    skillId: skill.id,
     skillTypeIds: skill.typeIds,
     stats: attackerStats,
   })
@@ -113,23 +109,21 @@ export interface SkillEffectOutcome {
 }
 
 /**
- * Input: skillId, level - สกิลที่ยิง, attackerStats - สเตตัสผู้เล่น,
+ * Input: skill - สกิลฉบับเต็ม ณ เลเวลที่ถืออยู่, attackerStats - สเตตัสผู้เล่น,
  *        damageDealt - ความเสียหายที่เพิ่งทำได้, rng - ตัวสุ่ม
  * Process: ทอยว่าสกิลนี้ติดเอฟเฟกต์พิเศษหรือไม่ ถ้าติดให้คำนวณค่าทุกแบบเตรียมไว้
  *          (dot / slow / lifesteal คำนวณพร้อมกันเพราะราคาถูกและทำให้ผู้เรียกไม่ต้องแยกเคส)
  * Output: SkillEffectOutcome | null (null = ไม่ติดเอฟเฟกต์ หรือสกิลนี้ไม่มีเอฟเฟกต์)
  */
 export function resolveSkillEffect(params: {
-  skillId: number
-  level: number
+  skill: DetailedSkillDTO
   attackerStats: CharacterStats
   damageDealt: number
   rng?: RandomFn
 }): SkillEffectOutcome | null {
-  const { skillId, level, attackerStats, damageDealt, rng = defaultRng } = params
+  const { skill, attackerStats, damageDealt, rng = defaultRng } = params
 
-  const skill = MasterDataManager.skills.get(skillId, level)
-  if (!skill || !skill.effect) return null
+  if (!skill.effect) return null
   if (!rollEffectTrigger(skill.effect.chance, rng)) return null
 
   const effect = skill.effect

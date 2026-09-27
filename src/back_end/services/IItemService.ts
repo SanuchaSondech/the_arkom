@@ -1,26 +1,36 @@
+import type { CharacterStats } from '../../types'
 import type { DetailedItemDTO } from '../../data_base/database_services'
 import type { ChestType } from '../config/gameConfig'
 
 export type { ChestType }
+
+/** ผลลัพธ์หลังผู้เล่นเก็บไอเทม */
+export interface TakeItemResult {
+  /** ไอเทมทั้งหมดในกระเป๋าหลังเก็บ */
+  itemIds: number[]
+  /** สเตตัสใหม่หลังรวมไอเทมชิ้นนี้แล้ว พร้อมอัปเดต UI (null = ยังไม่มี session) */
+  stats: CharacterStats | null
+}
 
 /**
  * IItemService — บริการหีบสมบัติและไอเทมที่ถืออยู่
  */
 export interface IItemService {
   /**
-   * Input: chestType - ประเภทหีบ, luck - ค่าโชคของผู้เล่น
-   * Process: สุ่มตัวเลือกไอเทมตามช่วงความหายากของหีบประเภทนั้น
+   * Input: chestType - ประเภทหีบ
+   * Process: สุ่มตัวเลือกไอเทมตามช่วงความหายากของหีบ โดยใช้ luck ของผู้เล่นใน session
    *          (หีบธรรมดา 5 ใบ F-C, หีบหัวหน้า 5 ใบ D-A, หีบบอส 3 ใบ S)
    * Output: DetailedItemDTO[] — ผู้เล่นเลือก 1 ชิ้นจากรายการนี้
    */
-  openChest(chestType: ChestType, luck: number): DetailedItemDTO[]
+  openChest(chestType: ChestType): DetailedItemDTO[]
 
   /**
    * Input: itemId - ไอเทมที่ผู้เล่นเลือก
-   * Process: เพิ่มเข้ากระเป๋าใน GameSessionManager
-   * Output: number[] (รายการไอเทมหลังเพิ่ม)
+   * Process: เพิ่มเข้ากระเป๋าใน session → คำนวณสเตตัสใหม่ทันที
+   *          → ถ้าเลือดสูงสุดลดลงต่ำกว่าเลือดปัจจุบัน จะบีบเลือดลงตาม
+   * Output: TakeItemResult
    */
-  takeItem(itemId: number): number[]
+  takeItem(itemId: number): TakeItemResult
 
   /**
    * Input: ไม่มี

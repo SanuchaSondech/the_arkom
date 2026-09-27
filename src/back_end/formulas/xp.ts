@@ -76,3 +76,49 @@ export function countLevelUps(totalXpBefore: number, gainedXp: number): number {
   const after = calcLevelFromXp(totalXpBefore + gainedXp)
   return Math.max(0, after - before)
 }
+
+/** ผลลัพธ์หลังบวก XP แบบเก็บ "เลเวล + XP ในหลอดปัจจุบัน" */
+export interface XpGainOutcome {
+  level: number
+  /** XP ที่เหลือในหลอดของเลเวลใหม่ */
+  currentXp: number
+  /** จำนวนครั้งที่ต้องเปิดหน้าจอเลือกการ์ด */
+  levelUps: number
+}
+
+/**
+ * Input: level - เลเวลปัจจุบัน, currentXp - XP ในหลอดของเลเวลนี้, gainedXp - XP ที่เพิ่งได้
+ * Process: เติม XP เข้าหลอด ถ้าเต็มให้หักออกแล้วขึ้นเลเวล วนจนหลอดไม่เต็ม
+ *          (ได้ XP ก้อนใหญ่ทีเดียวอาจข้ามหลายเลเวล)
+ * Output: XpGainOutcome
+ */
+export function applyXpGain(level: number, currentXp: number, gainedXp: number): XpGainOutcome {
+  let nextLevel = Math.max(XP_CONFIG.MIN_LEVEL, level)
+  let xp = currentXp + Math.max(0, gainedXp)
+  let levelUps = 0
+  let need = xpNeededForNextLevel(nextLevel)
+
+  while (need > 0 && xp >= need) {
+    xp -= need
+    nextLevel++
+    levelUps++
+    need = xpNeededForNextLevel(nextLevel)
+  }
+
+  return { level: nextLevel, currentXp: xp, levelUps }
+}
+
+/**
+ * Input: level - เลเวลปัจจุบัน, currentXp - XP ในหลอดของเลเวลนี้
+ * Process: แปลงเป็นข้อมูลพร้อมวาดหลอด XP
+ * Output: XpProgress
+ */
+export function buildXpProgress(level: number, currentXp: number): XpProgress {
+  const neededXp = xpNeededForNextLevel(level)
+  return {
+    level,
+    currentXp,
+    neededXp,
+    ratio: neededXp > 0 ? Math.min(1, Math.max(0, currentXp) / neededXp) : 0,
+  }
+}

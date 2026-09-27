@@ -14,7 +14,7 @@ export enum WaveEventType {
   SPAWN_BOSS = 'SPAWN_BOSS',
   /** บอสตายแล้ว — ให้หยุดเกมและเปิดหีบบอส */
   OPEN_BOSS_CHEST = 'OPEN_BOSS_CHEST',
-  /** จบ wave เรียบร้อย — ขึ้น wave ถัดไปได้ */
+  /** จบ wave เรียบร้อย — เรียก advanceWave() เพื่อขึ้น wave ถัดไป */
   WAVE_COMPLETED = 'WAVE_COMPLETED',
 }
 
@@ -24,25 +24,17 @@ export interface WaveEvent {
   enemy?: DetailedEnemyDTO
 }
 
-export interface WaveTickInput {
+/**
+ * ผลลัพธ์ของ tick() 1 เฟรม
+ *
+ * ออบเจกต์นี้และ events ถูกใช้ซ้ำทุกเฟรม (ไม่สร้างใหม่ เพื่อไม่ให้เกิด GC)
+ * อ่านค่าให้เสร็จภายในเฟรมนั้น ห้ามเก็บ reference ไว้ใช้เฟรมถัดไป
+ */
+export interface WaveTickResult {
   waveNumber: number
   phase: WavePhase
-  /** เวลาที่ผ่านไปใน wave นี้ (วินาที) */
-  elapsedSec: number
-  /** เวลาที่ผ่านไปตั้งแต่เฟรมก่อน (วินาที) */
-  deltaSec: number
-  /** เวลาตั้งแต่หัวหน้าตัวล่าสุดเกิด (วินาที) */
-  secSinceLastElite: number
-  hasAliveMinions: boolean
-  isBossDefeated: boolean
-  isChestResolved: boolean
-}
-
-export interface WaveTickResult {
-  /** เฟสหลังประมวลผลเฟรมนี้ — ผู้เรียกต้องเก็บไปใช้เฟรมถัดไป */
-  phase: WavePhase
-  /** สิ่งที่ต้องลงมือทำในเฟรมนี้ */
-  events: WaveEvent[]
+  /** สิ่งที่ต้องลงมือทำในเฟรมนี้ (ส่วนใหญ่ว่าง) */
+  events: readonly WaveEvent[]
   durationSec: number
   remainingSec: number
 }
@@ -50,41 +42,62 @@ export interface WaveTickResult {
 /**
  * IWaveService — บริการควบคุม loop ของ wave
  *
- * ออกแบบเป็น "ฟังก์ชันตัดสินใจ" ที่ไม่เก็บ state เอง
- * front_end เรียก tick() ทุกเฟรมแล้วทำตาม event ที่ได้กลับมา
+ * เลข wave, เวลาที่ผ่านไป และเฟส back_end เก็บเอง (session + RunCache)
+ * front_end เรียก tick() ทุกเฟรม แล้วทำตาม events ที่ได้กลับมา
  */
 export interface IWaveService {
   /**
-   * Input: input - สถานะ wave ปัจจุบันของเฟรมนี้
-   * Process: เดิน state machine ของ wave แล้วสรุปว่าต้องทำอะไรบ้าง
-   * Output: WaveTickResult
+   * Input: deltaSec - เวลาตั้งแต่เฟรมก่อน (วินาที), aliveMinions - จำนวนลูกน้องที่ยังอยู่บนจอ
+   * Process: เดินเวลา wave → ทอยสปอนหัวหน้า → เดิน state machine → สรุปเหตุการณ์ที่เกิดตอนเปลี่ยนเฟส
+   * Output: WaveTickResult (ออบเจกต์ใช้ซ้ำทุกเฟรม)
    */
-  tick(input: WaveTickInput): WaveTickResult
-
-  /**
-   * Input: waveNumber - หมายเลข wave
-   * Process: คำนวณความยาวของ wave (จาก master data ถ้ามี ไม่มีก็ใช้สูตร 1-4 นาที)
-   * Output: วินาที
-   */
-  getWaveDuration(waveNumber: number): number
-
-  /**
-   * Input: waveNumber - หมายเลข wave
-   * Process: สร้างแผนการสปอนลูกน้องของ wave นั้น (บอสไม่รวมอยู่ในแผน)
-   * Output: SpawnPlanEntry[]
-   */
-  getSpawnPlan(waveNumber: number): SpawnPlanEntry[]
-
-  /**
-   * Input: waveNumber - หมายเลข wave
-   * Process: หาบอสประจำ wave นั้น
-   * Output: DetailedEnemyDTO | null
-   */
-  getBoss(waveNumber: number): DetailedEnemyDTO | null
+  tick(deltaSec: number, aliveMinions: number): WaveTickResult
 
   /**
    * Input: ไม่มี
-   * Process: เลื่อนไป wave ถัดไปแล้วเขียนกลับเข้า GameSessionManager
+   * Process: แจ้งว่าบอสของ wave นี้ตายแล้ว tick() ถัดไปจะส่ง OPEN_BOSS_CHEST
+   * Output: void
+   */
+  notifyBossDefeated(): void
+
+  /**
+   * Input: ไม่มี
+   * Process: แจ้งว่าผู้เล่นเลือกไอเทมจากหีบบอสแล้ว tick() ถัดไปจะส่ง WAVE_COMPLETED
+   * Output: void
+   */
+  notifyChestResolved(): void
+
+  /**
+   * Input: ไม่มี
+   * Process: อ่านหมายเลข wave ปัจจุบันจาก session
+   * Output: หมายเลข wave (เริ่มที่ 1)
+   */
+  getCurrentWave(): number
+
+  /**
+   * Input: waveNumber - หมายเลข wave (ไม่ส่ง = wave ปัจจุบัน)
+   * Process: คำนวณความยาวของ wave (จาก master data ถ้ามี ไม่มีก็ใช้สูตร)
+   * Output: วินาที
+   */
+  getWaveDuration(waveNumber?: number): number
+
+  /**
+   * Input: waveNumber - หมายเลข wave (ไม่ส่ง = wave ปัจจุบัน)
+   * Process: สร้างแผนการสปอนลูกน้องของ wave นั้น (บอสไม่รวมอยู่ในแผน)
+   * Output: SpawnPlanEntry[]
+   */
+  getSpawnPlan(waveNumber?: number): SpawnPlanEntry[]
+
+  /**
+   * Input: waveNumber - หมายเลข wave (ไม่ส่ง = wave ปัจจุบัน)
+   * Process: หาบอสประจำ wave นั้น
+   * Output: DetailedEnemyDTO | null
+   */
+  getBoss(waveNumber?: number): DetailedEnemyDTO | null
+
+  /**
+   * Input: ไม่มี
+   * Process: เลื่อนไป wave ถัดไป รีเซ็ตเวลาและเฟส แล้วเขียนกลับเข้า GameSessionManager
    * Output: หมายเลข wave ใหม่
    */
   advanceWave(): number

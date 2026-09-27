@@ -1,21 +1,26 @@
-import { SaveManager } from '../../data_base/database_services'
-import { calcXpProgress, countLevelUps, type XpProgress } from '../formulas'
+import { GameSessionManager, SaveManager } from '../../data_base/database_services'
+import { applyXpGain, buildXpProgress, type XpProgress } from '../formulas'
 import type { IProgressionService, XpGainResult } from '../services/IProgressionService'
 
 export class ProgressionServiceImpl implements IProgressionService {
-  public gainXp(currentTotalXp: number, gainedXp: number): XpGainResult {
-    const safeGain = Math.max(0, gainedXp)
-    const totalXp = currentTotalXp + safeGain
+  public gainXp(amount: number): XpGainResult {
+    const outcome = applyXpGain(
+      GameSessionManager.getPlayerLevel(),
+      GameSessionManager.getPlayerXp(),
+      amount
+    )
+
+    GameSessionManager.setPlayerLevel(outcome.level)
+    GameSessionManager.setPlayerXp(outcome.currentXp)
 
     return {
-      totalXp,
-      progress: calcXpProgress(totalXp),
-      levelUps: countLevelUps(currentTotalXp, safeGain),
+      progress: buildXpProgress(outcome.level, outcome.currentXp),
+      levelUps: outcome.levelUps,
     }
   }
 
-  public getProgress(totalXp: number): XpProgress {
-    return calcXpProgress(totalXp)
+  public getProgress(): XpProgress {
+    return buildXpProgress(GameSessionManager.getPlayerLevel(), GameSessionManager.getPlayerXp())
   }
 
   public getGold(): number {

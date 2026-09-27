@@ -23,11 +23,18 @@ export interface ICharacterService {
   getSelectableCharacters(): CharacterSelectableDTO[]
 
   /**
-   * Input: characterId - ตัวละครที่เลือก, itemIds - ไอเทมที่ถืออยู่ (ไม่ส่ง = ยังไม่มีไอเทม)
-   * Process: คำนวณสเตตัสสุทธิจากคลาส + ความสามารถเฉพาะตัว + ไอเทม
+   * Input: characterId - ตัวละครที่ต้องการดู
+   * Process: คำนวณสเตตัสเริ่มต้นจากคลาส + ความสามารถเฉพาะตัว (ยังไม่มีไอเทม) สำหรับหน้าเลือกตัวละคร
    * Output: CharacterStats | null
    */
-  getStats(characterId: number, itemIds?: readonly number[]): CharacterStats | null
+  getPreviewStats(characterId: number): CharacterStats | null
+
+  /**
+   * Input: ไม่มี
+   * Process: คืนสเตตัสสุทธิของผู้เล่นในรอบที่กำลังเล่น (ตัวละคร + ไอเทมจาก session)
+   * Output: CharacterStats | null (null เมื่อยังไม่มี session)
+   */
+  getCurrentStats(): CharacterStats | null
 
   /**
    * Input: characterId - ตัวละคร
