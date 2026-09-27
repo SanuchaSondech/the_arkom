@@ -1,8 +1,6 @@
 import { GameSessionManager, MasterDataManager, SaveManager } from '../../data_base/database_services'
+import { MAP_CONFIG } from '../config/gameConfig'
 import type { IMapService, MapSelectableDTO } from '../services/IMapService'
-
-/** ขนาดฉากที่ใช้เมื่อยังหาแผนที่ไม่เจอ เพื่อให้เปิดฉากได้โดยไม่พัง */
-const FALLBACK_BOUNDS = { width: 2000, height: 2000 }
 
 export class MapServiceImpl implements IMapService {
   public getSelectableMaps(): MapSelectableDTO[] {
@@ -20,7 +18,7 @@ export class MapServiceImpl implements IMapService {
 
   public getMapBounds(mapId: number = GameSessionManager.getSelectedMapId()): { width: number; height: number } {
     const map = MasterDataManager.maps.get(mapId)
-    if (!map) return { ...FALLBACK_BOUNDS }
+    if (!map) return { width: MAP_CONFIG.FALLBACK_WIDTH, height: MAP_CONFIG.FALLBACK_HEIGHT }
     return { width: map.width, height: map.height }
   }
 

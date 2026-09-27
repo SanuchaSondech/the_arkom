@@ -1,3 +1,5 @@
+import { COMBAT_CONFIG } from '../config/gameConfig'
+
 /**
  * RunClock — นาฬิกาของรอบ (ms) เดินเมื่อ front_end เรียก GameService.tickPlayer() ทุกเฟรม
  *
@@ -7,9 +9,6 @@
  *
  * เป็น state จริงของรอบ (session ไม่มีช่องเก็บ) โหลดเซฟแล้วเริ่มนับใหม่ — ไม่กระทบการเล่น
  */
-
-/** ความยาวหน้าต่างนับเพดานดูดเลือด (ms) */
-const LIFESTEAL_WINDOW_MS = 1000
 
 let clockMs = 0
 let running = false
@@ -22,13 +21,13 @@ let tagIntervalAccSec = 0
 export const RunClock = {
   /**
    * Input: deltaMs - เวลาที่ผ่านไปตั้งแต่เฟรมก่อน
-   * Process: เดินนาฬิกาของรอบ และเริ่มหน้าต่างดูดเลือดใหม่ทุก 1 วินาที
+   * Process: เดินนาฬิกาของรอบ และเริ่มหน้าต่างดูดเลือดใหม่ทุก COMBAT_CONFIG.LIFESTEAL_WINDOW_MS
    * Output: void
    */
   advance(deltaMs: number): void {
     running = true
     clockMs += Math.max(0, deltaMs)
-    if (clockMs - lifestealWindowStartMs >= LIFESTEAL_WINDOW_MS) {
+    if (clockMs - lifestealWindowStartMs >= COMBAT_CONFIG.LIFESTEAL_WINDOW_MS) {
       lifestealWindowStartMs = clockMs
       lifestealHealedInWindow = 0
     }

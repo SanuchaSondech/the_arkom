@@ -25,6 +25,8 @@ export const COMBAT_CONFIG = {
   SLOW_MIN_MULTIPLIER: 0.3,
   /** ดูดเลือดรวมทุกแหล่งได้ไม่เกินกี่ % ของเลือดสูงสุด ต่อ 1 วินาที */
   LIFESTEAL_MAX_PER_SEC_PCT: 3,
+  /** เพดานดูดเลือดนับเป็นหน้าต่างละกี่ ms (1000 = รีเซ็ตทุก 1 วินาที) */
+  LIFESTEAL_WINDOW_MS: 1000,
 } as const
 
 // ==========================================
@@ -170,6 +172,36 @@ export const DROP_CONFIG = {
 export const SPECIAL_TAG_CONFIG = {
   /** tag ที่ทำงานแบบ ON_INTERVAL ถูกเรียกทุกกี่วินาที (เดินจาก GameService.tickPlayer) */
   INTERVAL_SEC: 1,
+  /** fire_burn: ตีโดนแล้วเพิ่มดาเมจกี่ % (เข้ากลุ่ม "เราตีแรงขึ้น" จึงผ่านคริและ defense) */
+  FIRE_BURN_BONUS_PCT: 20,
+  /** ghost_repel: ลดดาเมจที่ผู้เล่นได้รับกี่ % (โดนอย่างน้อย 1 เสมอ) */
+  GHOST_REPEL_REDUCTION_PCT: 20,
+} as const
+
+// ==========================================
+// ABILITY — ความสามารถเฉพาะตัวของตัวละคร
+// ==========================================
+
+export const ABILITY_CONFIG = {
+  /**
+   * ยอด (นักมวย) ตาม classes.json: "physical_attack+30%, arkom_attack+10%, demerit-100%
+   * เมื่อใช้อาวุธประเภทมือเปล่า: cooldown+50"
+   */
+  YOD_PHYSICAL_ATTACK_PCT: 30,
+  YOD_ARKOM_ATTACK_PCT: 10,
+  YOD_DEMERIT_PCT: -100,
+  /** สเตตัส cooldown ที่เพิ่มเมื่อสกิลเป็นประเภทมือเปล่า (หน่วยเดียวกับสเตตัส cooldown: +50 = ยิงถี่ขึ้น 1.5 เท่า) */
+  YOD_BAREHAND_COOLDOWN_BONUS: 50,
+} as const
+
+// ==========================================
+// MAP — ค่าสำรองของแผนที่
+// ==========================================
+
+export const MAP_CONFIG = {
+  /** ขนาดฉาก (px) ที่ใช้เมื่อหาแผนที่ใน master data ไม่เจอ เพื่อให้เปิดฉากได้โดยไม่พัง */
+  FALLBACK_WIDTH: 2000,
+  FALLBACK_HEIGHT: 2000,
 } as const
 
 // ==========================================

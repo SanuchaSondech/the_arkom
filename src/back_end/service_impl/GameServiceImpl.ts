@@ -1,7 +1,7 @@
 import { GamePhase, type SettingsData } from '../../types'
 import type { DetailedItemDTO } from '../../data_base/database_services'
 import { GameSessionManager, MasterDataManager, SaveManager } from '../../data_base/database_services'
-import { LOOT_CONFIG, SPECIAL_TAG_CONFIG, WAVE_CONFIG } from '../config/gameConfig'
+import { LOOT_CONFIG, MAP_CONFIG, SPECIAL_TAG_CONFIG, WAVE_CONFIG } from '../config/gameConfig'
 import {
   applyRecovery,
   buildXpProgress,
@@ -25,9 +25,6 @@ import type {
 } from '../services/IGameService'
 import { ProgressionServiceImpl } from './ProgressionServiceImpl'
 import { SaveServiceImpl } from './SaveServiceImpl'
-
-/** ขนาดฉากที่ใช้เมื่อยังหาแผนที่ไม่เจอ เพื่อให้เปิดฉากได้โดยไม่พัง */
-const FALLBACK_MAP_SIZE = 2000
 
 export class GameServiceImpl implements IGameService {
   // ใช้ตัวในไฟล์นี้เอง ไม่ import จาก services/index เพื่อไม่ให้ import วนกัน (ทั้งคู่ไม่มี state)
@@ -85,8 +82,8 @@ export class GameServiceImpl implements IGameService {
 
     const mapId = GameSessionManager.getSelectedMapId()
     const map = MasterDataManager.maps.get(mapId)
-    const mapWidth = map?.width ?? FALLBACK_MAP_SIZE
-    const mapHeight = map?.height ?? FALLBACK_MAP_SIZE
+    const mapWidth = map?.width ?? MAP_CONFIG.FALLBACK_WIDTH
+    const mapHeight = map?.height ?? MAP_CONFIG.FALLBACK_HEIGHT
 
     // ตำแหน่ง 0,0 = ยังไม่เคยบันทึก (เพิ่งเริ่มรอบ) ให้เกิดกลางแมพ
     const saved = GameSessionManager.getPlayerPosition()

@@ -1,4 +1,5 @@
 import { MasterDataManager } from '../../../data_base/database_services'
+import { ABILITY_CONFIG } from '../../config/gameConfig'
 import type { StatModifier } from '../../formulas'
 import { BaseAbility } from '../BaseAbility'
 
@@ -14,9 +15,6 @@ import { BaseAbility } from '../BaseAbility'
  *   ระหว่างที่ยังไม่มี ยอดจะไม่ได้โบนัสคูลดาวน์ (ปลอดภัยกว่าให้โบนัสผิดประเภท)
  */
 const BAREHAND_SKILL_TYPE_NAME = 'barehand'
-
-/** คูลดาวน์ที่ยอดได้เพิ่มเมื่อใช้สกิลมือเปล่า (หน่วยเดียวกับสเตตัส cooldown) */
-const BAREHAND_COOLDOWN_BONUS = 50
 
 /**
  * YodAbility — ความสามารถเฉพาะตัวของ "ยอด" (character.id = 1, คลาสนักมวย)
@@ -36,22 +34,22 @@ export class YodAbility extends BaseAbility {
 
   public override getStatModifiers(): StatModifier[] {
     return [
-      { stat: 'physical_attack', value: 30, mode: 'percent' },
-      { stat: 'arkom_attack', value: 10, mode: 'percent' },
-      { stat: 'demerit', value: -100, mode: 'percent' },
+      { stat: 'physical_attack', value: ABILITY_CONFIG.YOD_PHYSICAL_ATTACK_PCT, mode: 'percent' },
+      { stat: 'arkom_attack', value: ABILITY_CONFIG.YOD_ARKOM_ATTACK_PCT, mode: 'percent' },
+      { stat: 'demerit', value: ABILITY_CONFIG.YOD_DEMERIT_PCT, mode: 'percent' },
     ]
   }
 
   /**
    * Input: skillTypeIds - ประเภทของสกิลที่กำลังจะยิง
    * Process: ถ้าสกิลเป็นประเภทมือเปล่า ให้โบนัสคูลดาวน์ (ค้น id ด้วยชื่อครั้งแรกแล้วจำไว้)
-   * Output: number (BAREHAND_COOLDOWN_BONUS หรือ 0)
+   * Output: number (ABILITY_CONFIG.YOD_BAREHAND_COOLDOWN_BONUS หรือ 0)
    */
   public override getCooldownBonus(skillTypeIds: readonly number[]): number {
     if (this.barehandTypeId === undefined) {
       this.barehandTypeId = MasterDataManager.lookups.skillTypeByName(BAREHAND_SKILL_TYPE_NAME)?.id
     }
     if (this.barehandTypeId === undefined) return 0
-    return skillTypeIds.includes(this.barehandTypeId) ? BAREHAND_COOLDOWN_BONUS : 0
+    return skillTypeIds.includes(this.barehandTypeId) ? ABILITY_CONFIG.YOD_BAREHAND_COOLDOWN_BONUS : 0
   }
 }

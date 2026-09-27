@@ -4,9 +4,7 @@ import {
   type SpecialTagContext,
   type TagSummary,
 } from './ISpecialTag'
-
-/** โบนัสดาเมจของไฟอาคม เข้ากลุ่ม "เราตีแรงขึ้น" (ค่าตั้งต้น ปรับได้หลังเทสต์เล่น) */
-const FIRE_BURN_BONUS_PCT = 20
+import { SPECIAL_TAG_CONFIG } from '../config/gameConfig'
 
 /**
  * fire_burn — ไฟอาคมเผาไหม้เมื่อโจมตีโดน (ON_HIT)
@@ -24,7 +22,7 @@ export const fireBurnTag: ISpecialTagHandler = {
   ): void {
     if (trigger !== SpecialTagTrigger.ON_HIT) return
 
-    currentSummary.bonusDamagePct += FIRE_BURN_BONUS_PCT
+    currentSummary.bonusDamagePct += SPECIAL_TAG_CONFIG.FIRE_BURN_BONUS_PCT
     currentSummary.statusEffects.push('burn')
     currentSummary.triggeredTags.push('fire_burn')
   },
