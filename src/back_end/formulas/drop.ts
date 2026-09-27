@@ -1,5 +1,5 @@
-import { ChestType, CHEST_CONFIG, DROP_CONFIG, RARITY_ORDER, type RarityName } from '../config/gameConfig'
-import { pickWeightedDistinct, type RandomFn, type Weighted, defaultRng } from './rng'
+import { ChestType, CHEST_CONFIG, DROP_CONFIG, LOOT_CONFIG, RARITY_ORDER, type RarityName } from '../config/gameConfig'
+import { pickWeightedDistinct, rollChance, type RandomFn, type Weighted, defaultRng } from './rng'
 
 /**
  * drop — สูตรสุ่มไอเทมและหีบสมบัติ (ฟังก์ชันบริสุทธิ์ล้วน)
@@ -112,4 +112,63 @@ export function rollChestOptions(params: {
   }))
 
   return pickWeightedDistinct(pool, rule.optionCount, rng)
+}
+
+// ==========================================
+// ของที่ได้เมื่อศัตรูตาย
+// ==========================================
+
+/** ประเภทศัตรูที่มีผลต่อของดรอป */
+export type EnemyKind = 'normal' | 'elite' | 'boss'
+
+/**
+ * Input: chance - โอกาสพื้นฐาน (0-1), luck - ค่าโชคของผู้เล่น
+ * Process: เพิ่มโอกาสตามโชค chance × (1 + luck / 100) และไม่ให้เกิน 100%
+ * Output: number (0-1)
+ */
+export function scaleChanceByLuck(chance: number, luck: number): number {
+  return Math.min(1, chance * (1 + Math.max(0, luck) / LOOT_CONFIG.LUCK_CHANCE_DIVISOR))
+}
+
+/**
+ * Input: kind - ประเภทศัตรูที่ตาย, waveNumber - wave ปัจจุบัน, luck - โชค, rng - ตัวสุ่ม
+ * Process: ลูกน้องมีโอกาสดรอปเงิน หัวหน้าและบอสดรอปทุกครั้ง (บอสยิ่ง wave สูงยิ่งได้มาก)
+ * Output: number (จำนวนเงิน, 0 = ไม่ดรอป)
+ */
+export function rollKillGold(
+  kind: EnemyKind,
+  waveNumber: number,
+  luck: number,
+  rng: RandomFn = defaultRng
+): number {
+  switch (kind) {
+    case 'boss':
+      return LOOT_CONFIG.BOSS_GOLD_BASE + LOOT_CONFIG.BOSS_GOLD_PER_WAVE * Math.max(1, waveNumber)
+    case 'elite':
+      return LOOT_CONFIG.ELITE_GOLD
+    default:
+      return rollChance(scaleChanceByLuck(LOOT_CONFIG.MINION_GOLD_CHANCE, luck), rng)
+        ? LOOT_CONFIG.MINION_GOLD
+        : 0
+  }
+}
+
+/**
+ * Input: kind - ประเภทศัตรูที่ตาย, luck - โชค, rng - ตัวสุ่ม
+ * Process: บอสดรอปหีบบอสเสมอ หัวหน้าและลูกน้องทอยตามโอกาสที่ปรับด้วยโชค
+ * Output: ChestType | null (null = ไม่ดรอปหีบ)
+ */
+export function rollKillChest(
+  kind: EnemyKind,
+  luck: number,
+  rng: RandomFn = defaultRng
+): ChestType | null {
+  switch (kind) {
+    case 'boss':
+      return ChestType.BOSS
+    case 'elite':
+      return rollChance(scaleChanceByLuck(LOOT_CONFIG.ELITE_CHEST_CHANCE, luck), rng) ? ChestType.ELITE : null
+    default:
+      return rollChance(scaleChanceByLuck(LOOT_CONFIG.NORMAL_CHEST_CHANCE, luck), rng) ? ChestType.NORMAL : null
+  }
 }

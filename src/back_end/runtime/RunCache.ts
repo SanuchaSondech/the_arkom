@@ -1,5 +1,5 @@
 import type { CharacterStats } from '../../types'
-import { GameSessionManager, MasterDataManager } from '../../data_base/database_services'
+import { GameSessionManager, MasterDataManager, SaveManager } from '../../data_base/database_services'
 import { WavePhase } from '../formulas'
 import { buildEnemyStats, buildPlayerStats, getWaveByNumber, type EnemyRuntimeStats } from '../helpers'
 
@@ -28,6 +28,35 @@ interface WaveLoopState {
 let playerStats: CharacterStats | null = null
 let activeTags: string[] | null = null
 
+/**
+ * ตรารับรองว่าแคชสเตตัส/tag เป็นของ session และกระเป๋าชุดไหน
+ * session สร้าง array กระเป๋าใหม่ทุกครั้งที่ไอเทมเปลี่ยน เริ่มรอบใหม่ หรือโหลดเซฟ
+ * จึงเทียบ reference ได้ใน O(1) ว่าแคชยังใช้ได้ไหม (กันกรณี front_end โหลดเซฟเองตรงๆ)
+ */
+let stampInventory: readonly number[] | null = null
+let stampCharacterId = -1
+
+/** เงินที่เก็บได้ในรอบนี้ แต่ยังไม่ได้บันทึกลงเซฟถาวร */
+let pendingGold = 0
+/** เงินที่เก็บได้ทั้งหมดในรอบนี้ (ใช้คิดโบนัสตอนจบรอบ) */
+let runGoldTotal = 0
+
+/**
+ * Input: ไม่มี
+ * Process: ถ้ากระเป๋าหรือตัวละครใน session ไม่ใช่ชุดเดียวกับตอนสร้างแคช ให้ล้างแคชสเตตัสและ tag
+ * Output: void
+ */
+function validatePlayerStamp(): void {
+  const inventory = GameSessionManager.getInventoryItemIds()
+  const characterId = GameSessionManager.getSelectedCharacterId()
+  if (inventory !== stampInventory || characterId !== stampCharacterId) {
+    playerStats = null
+    activeTags = null
+    stampInventory = inventory
+    stampCharacterId = characterId
+  }
+}
+
 let enemyCacheWave = 0
 const enemyStatsById = new Map<number, EnemyRuntimeStats>()
 
@@ -47,6 +76,7 @@ export const RunCache = {
    * Output: CharacterStats | null (null เมื่อยังไม่มี session หรือหาตัวละครไม่เจอ)
    */
   getPlayerStats(): CharacterStats | null {
+    validatePlayerStamp()
     if (!playerStats && GameSessionManager.isSessionActive()) {
       playerStats = buildPlayerStats({
         characterId: GameSessionManager.getSelectedCharacterId(),
@@ -62,6 +92,7 @@ export const RunCache = {
    * Output: readonly string[]
    */
   getActiveTags(): readonly string[] {
+    validatePlayerStamp()
     if (!activeTags) {
       const unique = new Set<string>()
       for (const itemId of GameSessionManager.getInventoryItemIds()) {
@@ -82,6 +113,40 @@ export const RunCache = {
   invalidatePlayer(): void {
     playerStats = null
     activeTags = null
+    stampInventory = null
+  },
+
+  /**
+   * Input: amount - เงินที่เพิ่งได้
+   * Process: สะสมไว้ในแคชก่อน ไม่เขียนดิสก์ทุกครั้งที่ผีตาย (localStorage ช้า)
+   *          จะถูกบันทึกจริงตอน flushGold() เช่น ตอนเซฟ checkpoint หรือจบรอบ
+   * Output: void
+   */
+  addRunGold(amount: number): void {
+    if (amount <= 0) return
+    pendingGold += amount
+    runGoldTotal += amount
+  },
+
+  /**
+   * Input: ไม่มี
+   * Process: คืนเงินทั้งหมดที่เก็บได้ในรอบนี้ (รวมส่วนที่บันทึกไปแล้ว)
+   * Output: number
+   */
+  getRunGold(): number {
+    return runGoldTotal
+  },
+
+  /**
+   * Input: extra - เงินโบนัสที่จะบันทึกไปพร้อมกัน (ค่าเริ่มต้น 0)
+   * Process: บันทึกเงินที่ค้างอยู่ + โบนัส ลงเซฟถาวรครั้งเดียว
+   * Output: number (จำนวนที่เพิ่งบันทึก)
+   */
+  flushGold(extra: number = 0): number {
+    const amount = pendingGold + Math.max(0, extra)
+    pendingGold = 0
+    if (amount > 0) SaveManager.addGold(amount)
+    return amount
   },
 
   /**
@@ -137,6 +202,10 @@ export const RunCache = {
   clear(): void {
     playerStats = null
     activeTags = null
+    stampInventory = null
+    stampCharacterId = -1
+    pendingGold = 0
+    runGoldTotal = 0
     enemyCacheWave = 0
     enemyStatsById.clear()
     waveLoop.waveNumber = 0

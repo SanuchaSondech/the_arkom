@@ -1,0 +1,223 @@
+# Back-End — คู่มือสำหรับ Front-End
+
+Front-End เรียก Back-End ผ่าน `back_end/services` **ที่เดียว** ไม่ต้อง import `data_base` เลย
+ข้อมูลของรอบที่กำลังเล่น (ตัวละคร, เลเวลสกิล, สเตตัส, เลือด, EXP, wave) Back-End อ่านจาก session เอง
+Front-End จึงส่งมาแค่ "เกิดอะไรขึ้น" เช่น สกิลไหนโดนผีตัวไหน
+
+```ts
+import {
+  GameService, WaveService, CombatService, SkillService, ItemService, SaveService,
+  WaveEventType, ChestType,
+} from '../../../back_end/services'
+import { GamePhase } from '../../../types'
+```
+
+| Service | ใช้ทำอะไร |
+| --- | --- |
+| `GameService` | เปิดเกม, หน้าเมนู, ตั้งค่า, ตั้งฉาก, HUD, หน้าพักเกม, ผีตาย, จบรอบ |
+| `CharacterService` | หน้าเลือกตัวละคร, เริ่มรอบใหม่ |
+| `MapService` | หน้าเลือกแมพ, ขอบแมพ |
+| `WaveService` | loop ของ wave (เรียกทุกเฟรม), แผนสปอน, บอส |
+| `CombatService` | ตีโดนผี, ผีตีโดนผู้เล่น, สเตตัสผีตอนสปอน |
+| `SkillService` | การ์ดเลเวลอัป, คูลดาวน์สกิล |
+| `ItemService` | เปิดหีบ, เก็บไอเทม |
+| `SaveService` | เซฟ checkpoint, เปลี่ยนเฟสเกม |
+| `ProgressionService` | เงิน, ปลดล็อกตัวละคร/แมพ |
+
+## เปลี่ยนจากโค้ดเดิม
+
+| ตอนนี้ Front-End เรียก | เปลี่ยนเป็น |
+| --- | --- |
+| `MasterDataManager.init(this)` + `SaveManager.load()` + `SaveManager.initAutoSaveListener(...)` | `GameService.boot(this)` |
+| `SaveManager.load().gold`, `SaveManager.hasActiveRun()` | `GameService.getMenuInfo()` |
+| `SaveManager.getCurrentRun()` + `GameSessionManager.restoreFromSnapshot(...)` | `GameService.continueRun()` |
+| `SaveManager.updateSettings(...)` | `GameService.updateSettings(...)` |
+| `MasterDataManager.getMap(...)`, `GameSessionManager.getPlayerPosition()`, `getPlayerHp()`, `getCurrentWave()` | `GameService.getSceneSetup()` |
+| `hud.updateHP(hp, 100)` | `GameService.getHudState()` (มี `maxHp` จริง) |
+| `GameSessionManager.setPlayerPosition(x, y)` | `GameService.savePlayerPosition(x, y)` |
+
+## 1. BootScene
+
+```ts
+create() {
+  GameService.boot(this)            // โหลด master data + เซฟ + เซฟอัตโนมัติตอนปิดแอป
+  this.scene.start('MainMenuScene')
+}
+```
+
+## 2. MainMenuScene
+
+```ts
+const menu = GameService.getMenuInfo()          // { gold, hasContinue, settings }
+if (menu.hasContinue) { /* แสดงปุ่มเล่นต่อ */ }
+
+onContinue() {
+  if (GameService.continueRun()) this.scene.start('GameScene')
+}
+
+onToggleSfx() {
+  const settings = GameService.updateSettings({ sfxVolume: menu.settings.sfxVolume > 0 ? 0 : 1 })
+}
+```
+
+## 3. เลือกตัวละคร / เลือกแมพ
+
+```ts
+const characters = CharacterService.getSelectableCharacters()   // มี isUnlocked, className, abilityName
+const preview = CharacterService.getPreviewStats(charId)        // สเตตัสไว้โชว์ก่อนเลือก
+const maps = MapService.getSelectableMaps()                     // มี isUnlocked, canEnter
+
+if (CharacterService.startSession(charId, mapId)) this.scene.start('GameScene')
+```
+
+## 4. GameScene — create()
+
+```ts
+create() {
+  const setup = GameService.getSceneSetup()
+  if (!setup) return this.scene.start('MainMenuScene')   // ไม่มีรอบที่กำลังเล่น
+
+  this.physics.world.setBounds(0, 0, setup.mapWidth, setup.mapHeight)
+  this.player = /* สร้างที่ */ (setup.spawnX, setup.spawnY)
+
+  // แผนสปอนลูกน้องของ wave นี้: [{ enemyId, intervalSec, maxOnScreen }]
+  this.spawnPlan = WaveService.getSpawnPlan()
+}
+
+spawnEnemy(enemyId: number) {
+  const e = CombatService.getEnemyStats(enemyId)
+  // e.maxHp, e.speed, e.attack, e.kind ('normal' | 'elite' | 'boss'), e.aiType, e.imagePath, e.spriteConfig
+  // เลือดของผีแต่ละตัว Front-End ถือเองใน object ของผีตัวนั้น (เริ่มที่ e.maxHp)
+}
+```
+
+## 5. GameScene — update() ทุกเฟรม
+
+```ts
+update(_time: number, deltaMs: number) {
+  const wave = WaveService.tick(deltaMs / 1000, this.minions.countActive())
+
+  for (const event of wave.events) {
+    switch (event.type) {
+      case WaveEventType.SPAWN_ELITE:     this.spawnEnemy(event.enemy!.id); break
+      case WaveEventType.CLEAR_MINIONS:   this.minions.clear(true, true); break
+      case WaveEventType.SPAWN_BOSS:      this.spawnEnemy(event.enemy!.id); break
+      case WaveEventType.OPEN_BOSS_CHEST: this.openChest(ChestType.BOSS); break
+      case WaveEventType.WAVE_COMPLETED:  this.onWaveCompleted(); break
+    }
+  }
+
+  GameService.savePlayerPosition(this.player.x, this.player.y)
+  this.hud.render(GameService.getHudState())
+}
+```
+
+> `tick()` และ `getHudState()` คืน **ออบเจกต์ตัวเดิมทุกเฟรม** (เพื่อไม่ให้เกิด GC)
+> ใช้ค่าให้เสร็จในเฟรมนั้น ห้ามเก็บ reference ไว้ใช้เฟรมถัดไป
+
+## 6. สกิลยิง / ตีโดนผี
+
+```ts
+// คูลดาวน์ (วินาที) — ถามใหม่หลังเลือกการ์ดหรือเก็บไอเทม ไม่ต้องถามทุกเฟรม
+const intervalSec = SkillService.getInterval(skillId)
+
+onBulletHit(skillId: number, enemy: EnemyObject) {
+  const hit = CombatService.processPlayerHit(skillId, enemy.enemyId)
+  if (!hit) return
+
+  enemy.hp -= hit.damage.finalDamage
+  this.showDamageText(hit.damage.finalDamage, hit.damage.isCritical)
+  if (hit.effect) { /* hit.effect.effectType: 'dot' | 'slow' | ... */ }
+
+  if (enemy.hp <= 0) this.onEnemyDied(enemy)
+}
+```
+
+## 7. ผีตาย → EXP, เงิน, หีบ, เลเวลอัป
+
+```ts
+onEnemyDied(enemy: EnemyObject) {
+  const result = GameService.onEnemyKilled(enemy.enemyId)
+  if (!result) return
+  // result: { xp, gold, chest, levelUps, progress }
+
+  if (result.chest) this.dropChest(result.chest)       // ChestType.NORMAL | ChestType.ELITE
+  if (result.levelUps > 0) this.openLevelUp(result.levelUps)
+}
+```
+
+- ถ้าผีตัวนั้นเป็นบอส Back-End จะรู้เอง และ `tick()` ถัดไปจะส่ง `OPEN_BOSS_CHEST` มาให้
+- หีบบอสมาทาง event นี้เท่านั้น `result.chest` ของบอสเป็น `null` เสมอ จะได้ไม่เปิดซ้ำ
+
+## 8. เลเวลอัป (เลือกการ์ด)
+
+```ts
+openLevelUp(times: number) {
+  SaveService.changePhaseAndSave(GamePhase.PAUSED_LEVEL_UP)   // หยุดเกม + เซฟกันแอปปิด
+  const cards = SkillService.drawCards()   // [{ skill, nextLevel, isNew, triggersBranch }]
+  // ...แสดงการ์ด
+}
+
+onPickCard(skillId: number) {
+  const r = SkillService.chooseCard(skillId)   // { owned, level, branchOptions }
+  if (r.branchOptions) { /* สกิลถึงเลเวล 5 ให้แสดงหน้าเลือกสายย่อย */ }
+  // ถ้า times > 1 ให้เปิดการ์ดชุดใหม่อีกรอบ
+}
+```
+
+## 9. หีบ + ไอเทม
+
+```ts
+openChest(type: ChestType) {
+  SaveService.changePhaseAndSave(GamePhase.PAUSED_CHEST)
+  const options = ItemService.openChest(type)   // ใช้ luck ของผู้เล่นให้เอง
+}
+
+onPickItem(itemId: number, type: ChestType) {
+  const { stats } = ItemService.takeItem(itemId)   // สเตตัสใหม่ทันที อัปเดต UI ได้เลย
+  if (type === ChestType.BOSS) WaveService.notifyChestResolved()
+}
+```
+
+## 10. โดนผีตี / จบ wave / จบรอบ
+
+```ts
+onPlayerTouched(enemy: EnemyObject) {
+  // เรียกตามจังหวะ enemy.attackCooldown (ms) ของผีตัวนั้น
+  const r = CombatService.processEnemyHit(enemy.enemyId)   // หักเลือดใน session ให้แล้ว
+  if (r?.isDead) this.showGameOver(GameService.endRun(false))
+}
+
+onWaveCompleted() {
+  if (GameService.isFinalWave()) this.showVictory(GameService.endRun(true))
+  else {
+    WaveService.advanceWave()
+    this.spawnPlan = WaveService.getSpawnPlan()
+  }
+}
+```
+
+`endRun()` คิดโบนัสเงิน บันทึกเงินทั้งหมดลงเซฟ ลบเซฟค้าง และปิด session ให้เสร็จในตัว
+คืน `{ isWin, wavesCleared, level, goldEarned, bonusGold, totalGold }` สำหรับหน้าสรุปผล
+
+## 11. พักเกม
+
+```ts
+onPause() {
+  SaveService.saveCheckpoint()
+  const info = GameService.getPauseInfo()   // { stats, skills, items, level, wave, runGold }
+}
+
+onExitToMenu() {
+  SaveService.changePhaseAndSave(GamePhase.MAIN_MENU)   // เซฟไว้กด "เล่นต่อ" ได้
+  this.scene.start('MainMenuScene')
+}
+```
+
+## กติกาที่ควรรู้
+
+- ฟังก์ชันที่หาข้อมูลไม่เจอจะคืน `null` หรือ `[]` ไม่ throw ให้เช็กก่อนใช้
+- หน่วยเวลา: `tick(deltaSec)` เป็นวินาที, `getInterval()` เป็นวินาที, `attackCooldown` ของผีเป็น ms
+- เงินระหว่างรอบถูกบันทึกลงเซฟตอน `saveCheckpoint()`, `changePhaseAndSave(...)` และ `endRun()`
+  ไม่ได้เขียนดิสก์ทุกครั้งที่ผีตาย
+- ยังไม่มี: สุ่มการ์ดใหม่ (Reroll) และไม่รับสกิล (Skip) เพราะ session ยังไม่มีช่องเก็บจำนวนครั้ง

@@ -43,6 +43,8 @@ export const WAVE_CONFIG = {
   MAX_WAVE_DURATION_SEC: 240,
   /** ไต่จาก FIRST ถึง MAX ภายในกี่ wave (wave ที่เกินนี้ใช้ MAX ตลอด) */
   DURATION_RAMP_WAVES: 10,
+  /** จำนวน wave ต่อ 1 รอบ ใช้เมื่อ master data ยังไม่มีข้อมูล wave (ถ้ามีข้อมูล ใช้จำนวน wave ในข้อมูล) */
+  TOTAL_WAVES: 8,
 
   /** โอกาสเกิดหัวหน้า (elite) ต่อวินาที ระหว่างที่ wave กำลังดำเนินอยู่ */
   ELITE_SPAWN_CHANCE_PER_SEC: 0.02,
@@ -120,6 +122,31 @@ export const DROP_CONFIG = {
    * ยิ่ง luck สูง เลขชี้กำลังยิ่งเข้าใกล้ 0 ทำให้ทุก rarity มีน้ำหนักใกล้เคียงกัน
    */
   LUCK_SCALE: 50,
+} as const
+
+// ==========================================
+// LOOT — ของที่ได้เมื่อศัตรูตาย และเงินตอนจบรอบ (ตามเอกสารออกแบบสูตร)
+// ==========================================
+
+export const LOOT_CONFIG = {
+  /** โอกาสลูกน้อง 1 ตัวดรอปหีบธรรมดา (0.3% ≈ 10 ใบต่อรอบ) */
+  NORMAL_CHEST_CHANCE: 0.003,
+  /** โอกาสหัวหน้า (elite) ดรอปหีบหัวหน้า */
+  ELITE_CHEST_CHANCE: 0.5,
+  /** โอกาสลูกน้องดรอปเงิน และจำนวนที่ดรอป */
+  MINION_GOLD_CHANCE: 0.2,
+  MINION_GOLD: 1,
+  /** เงินจากหัวหน้า (ได้ทุกครั้ง) */
+  ELITE_GOLD: 10,
+  /** เงินจากบอส = BASE + PER_WAVE × เลข wave */
+  BOSS_GOLD_BASE: 30,
+  BOSS_GOLD_PER_WAVE: 10,
+  /** เงินโบนัสต่อ 1 wave ที่ผ่าน ตอนจบรอบ */
+  WAVE_CLEAR_GOLD: 20,
+  /** ชนะครบทุก wave ได้เงินที่เก็บระหว่างรอบเพิ่มอีกกี่เท่า (0.5 = +50%) */
+  WIN_GOLD_BONUS: 0.5,
+  /** โอกาสทุกอย่าง × (1 + luck / DIVISOR) */
+  LUCK_CHANCE_DIVISOR: 100,
 } as const
 
 // ==========================================

@@ -10,6 +10,9 @@ export class SaveServiceImpl implements ISaveService {
     const snapshot = GameSessionManager.getSnapshot()
     if (!snapshot) return false
 
+    // snapshot ไม่มีช่องเก็บเงินระหว่างรอบ จึงบันทึกเงินที่ค้างลงเซฟถาวรไปพร้อมกัน
+    RunCache.flushGold()
+
     SaveManager.saveCurrentRun(snapshot)
     return true
   }
@@ -27,6 +30,7 @@ export class SaveServiceImpl implements ISaveService {
       // จบรอบแล้ว ไม่ว่าชนะหรือแพ้ — เซฟเล่นค้างไม่มีความหมายอีกต่อไป
       case GamePhase.GAME_OVER:
       case GamePhase.VICTORY:
+        RunCache.flushGold()
         this.clearCheckpoint()
         AbilityRegistry.clearCache()
         clearWaveCache()

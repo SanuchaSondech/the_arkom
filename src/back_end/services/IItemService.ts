@@ -1,8 +1,9 @@
 import type { CharacterStats } from '../../types'
 import type { DetailedItemDTO } from '../../data_base/database_services'
-import type { ChestType } from '../config/gameConfig'
+import { ChestType } from '../config/gameConfig'
 
-export type { ChestType }
+/** ส่งออกเป็นค่า เพื่อให้ front_end ใช้ ChestType.BOSS ได้โดยไม่ต้อง import config */
+export { ChestType }
 
 /** ผลลัพธ์หลังผู้เล่นเก็บไอเทม */
 export interface TakeItemResult {

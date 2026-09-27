@@ -1,7 +1,8 @@
 import { MasterDataManager } from '../../data_base/database_services'
 import type { DetailedEnemyDTO, DetailedWaveDTO } from '../../data_base/database_services'
 import { WAVE_CONFIG } from '../config/gameConfig'
-import { calcEnemyAttack, calcEnemyHp, calcSpawnInterval } from '../formulas'
+import type { SpriteSheetConfig } from '../../types'
+import { calcEnemyAttack, calcEnemyHp, calcSpawnInterval, calcWaveDuration, type EnemyKind } from '../formulas'
 
 /**
  * spawnHelper — เตรียมข้อมูลศัตรูและแผนการสปอนประจำ wave
@@ -17,9 +18,18 @@ let _cachedSortedWaves: DetailedWaveDTO[] | null = null
 const ENEMY_TYPE_ELITE = 'elite'
 const ENEMY_TYPE_BOSS = 'boss'
 
-/** สเตตัสศัตรูที่สเกลตามความยากของ wave เรียบร้อยแล้ว */
+/** ข้อมูลศัตรูครบชุดพร้อมสร้าง Sprite บนจอ สเตตัสสเกลตามความยากของ wave แล้ว */
 export interface EnemyRuntimeStats {
   enemyId: number
+  name: string
+  /** ธรรมดา / หัวหน้า / บอส — ใช้ตัดสินของดรอปและขนาด sprite */
+  kind: EnemyKind
+  /** ชื่อรูปแบบ AI เช่น rush, surround, patrol, ranged ('' เมื่อไม่ระบุ) */
+  aiType: string
+  /** path รูปจาก master data ('' เมื่อไม่ระบุ) */
+  imagePath: string
+  /** ขนาดเฟรมและแอนิเมชันสำหรับสร้าง sprite (undefined เมื่อ data_base ไม่ได้เตรียมไว้) */
+  spriteConfig?: SpriteSheetConfig
   maxHp: number
   defense: number
   speed: number
@@ -53,6 +63,17 @@ export function isBoss(enemy: DetailedEnemyDTO): boolean {
  */
 export function isElite(enemy: DetailedEnemyDTO): boolean {
   return enemy.enemyType?.name.toLowerCase() === ENEMY_TYPE_ELITE
+}
+
+/**
+ * Input: enemy - ข้อมูลศัตรูฉบับเต็ม
+ * Process: แปลงประเภทศัตรูเป็นค่าที่สูตรของดรอปใช้
+ * Output: EnemyKind
+ */
+export function getEnemyKind(enemy: DetailedEnemyDTO): EnemyKind {
+  if (isBoss(enemy)) return 'boss'
+  if (isElite(enemy)) return 'elite'
+  return 'normal'
 }
 
 /**
@@ -103,14 +124,14 @@ export function getWaveByNumber(waveNumber: number): DetailedWaveDTO | null {
 
 /**
  * Input: enemyId - ศัตรูที่จะเกิด, wave - wave ปัจจุบัน (null = ยังไม่มีข้อมูล wave)
- * Process: ดึงสเตตัสพื้นฐานของศัตรูแล้วคูณตัวสเกลความยากประจำ wave
+ * Process: ดึงข้อมูลศัตรูฉบับเต็ม คูณตัวสเกลความยากประจำ wave และแนบข้อมูลสำหรับสร้าง sprite
  * Output: EnemyRuntimeStats | null (null เมื่อหาศัตรูไม่เจอ)
  */
 export function buildEnemyStats(
   enemyId: number,
   wave: DetailedWaveDTO | null
 ): EnemyRuntimeStats | null {
-  const enemy = MasterDataManager.enemies.getRaw(enemyId)
+  const enemy = MasterDataManager.enemies.get(enemyId)
   if (!enemy) return null
 
   const hpMultiplier = wave?.hp_multiplier ?? WAVE_CONFIG.FALLBACK_HP_MULTIPLIER
@@ -118,6 +139,11 @@ export function buildEnemyStats(
 
   return {
     enemyId: enemy.id,
+    name: enemy.name,
+    kind: getEnemyKind(enemy),
+    aiType: enemy.aiType?.name ?? '',
+    imagePath: enemy.image_path ?? '',
+    spriteConfig: enemy.spriteConfig,
     maxHp: calcEnemyHp(enemy.hp, hpMultiplier),
     defense: enemy.defense,
     speed: enemy.speed,
@@ -168,4 +194,23 @@ export function findWaveElites(wave: DetailedWaveDTO | null): DetailedEnemyDTO[]
   return wave.enemies
     .map((e) => e.enemy)
     .filter((e): e is DetailedEnemyDTO => e !== undefined && isElite(e))
+}
+
+/**
+ * Input: waveNumber - หมายเลข wave
+ * Process: ใช้ความยาวจาก master data (time_end - time_start) ถ้ามี
+ *          ถ้าไม่มี หรือเล่นเลยจำนวน wave ที่มีข้อมูลไปแล้ว ให้ใช้สูตร
+ *          (ไม่ยืมเวลาของ wave สุดท้ายมาใช้ซ้ำ เพราะจะขัดกับ "ยิ่ง wave สูงยิ่งใช้เวลานาน")
+ * Output: วินาที
+ */
+export function resolveWaveDurationSec(waveNumber: number): number {
+  if (waveNumber > getWaveCount()) return calcWaveDuration(waveNumber)
+
+  const wave = getWaveByNumber(waveNumber)
+  if (wave && wave.time_end !== undefined && wave.time_end !== null) {
+    const duration = wave.time_end - wave.time_start
+    if (duration > 0) return duration
+  }
+
+  return calcWaveDuration(waveNumber)
 }

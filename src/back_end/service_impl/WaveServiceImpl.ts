@@ -3,14 +3,13 @@ import type { DetailedEnemyDTO } from '../../data_base/database_services'
 import { GameSessionManager } from '../../data_base/database_services'
 import {
   WavePhase,
-  calcWaveDuration,
   defaultRng,
   nextWavePhase,
   pickOne,
   shouldSpawnElite,
   type WaveTransitionInput,
 } from '../formulas'
-import { buildSpawnPlan, findWaveBoss, findWaveElites, getWaveByNumber, getWaveCount } from '../helpers'
+import { buildSpawnPlan, findWaveBoss, findWaveElites, getWaveByNumber, resolveWaveDurationSec } from '../helpers'
 import { RunCache } from '../runtime'
 import type { IWaveService, SpawnPlanEntry, WaveEvent, WaveTickResult } from '../services/IWaveService'
 import { WaveEventType } from '../services/IWaveService'
@@ -74,7 +73,8 @@ export class WaveServiceImpl implements IWaveService {
     const loop = RunCache.waveLoop
 
     // wave ใหม่ หรือเพิ่งโหลดเซฟ → ตั้ง state loop จาก session
-    if (loop.waveNumber !== waveNumber) {
+    // (back_end เขียนเฟสลง session ทุกครั้งที่เปลี่ยน ถ้าไม่ตรงกันแปลว่ามีคนโหลดเซฟทับ)
+    if (loop.waveNumber !== waveNumber || toSubPhase(loop.phase) !== GameSessionManager.getWavePhase()) {
       RunCache.resetWaveLoop(
         waveNumber,
         fromSubPhase(GameSessionManager.getWavePhase()),
@@ -136,17 +136,7 @@ export class WaveServiceImpl implements IWaveService {
   }
 
   public getWaveDuration(waveNumber: number = this.getCurrentWave()): number {
-    // เล่นเลยจำนวน wave ที่มีข้อมูลไปแล้ว ให้ใช้สูตรต่อ
-    // (ไม่ยืมเวลาของ wave สุดท้ายมาใช้ซ้ำ เพราะจะขัดกับ "ยิ่ง wave สูงยิ่งใช้เวลานาน")
-    if (waveNumber > getWaveCount()) return calcWaveDuration(waveNumber)
-
-    const wave = getWaveByNumber(waveNumber)
-    if (wave && wave.time_end !== undefined && wave.time_end !== null) {
-      const duration = wave.time_end - wave.time_start
-      if (duration > 0) return duration
-    }
-
-    return calcWaveDuration(waveNumber)
+    return resolveWaveDurationSec(waveNumber)
   }
 
   public getSpawnPlan(waveNumber: number = this.getCurrentWave()): SpawnPlanEntry[] {
