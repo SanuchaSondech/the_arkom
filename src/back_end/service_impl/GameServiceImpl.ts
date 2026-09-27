@@ -2,7 +2,14 @@ import { GamePhase, type SettingsData } from '../../types'
 import type { DetailedItemDTO } from '../../data_base/database_services'
 import { GameSessionManager, MasterDataManager, SaveManager } from '../../data_base/database_services'
 import { LOOT_CONFIG, SPECIAL_TAG_CONFIG, WAVE_CONFIG } from '../config/gameConfig'
-import { applyRecovery, buildXpProgress, rollKillChest, rollKillGold, xpNeededForNextLevel } from '../formulas'
+import {
+  applyRecovery,
+  buildXpProgress,
+  calcDefenseMitigation,
+  rollKillChest,
+  rollKillGold,
+  xpNeededForNextLevel,
+} from '../formulas'
 import { getWaveCount, resolveWaveDurationSec } from '../helpers'
 import { applyTagRewards, RunCache, runTags } from '../runtime'
 import { SpecialTagTrigger } from '../special_tags'
@@ -148,8 +155,10 @@ export class GameServiceImpl implements IGameService {
   }
 
   public getPauseInfo(): PauseInfo {
+    const stats = RunCache.getPlayerStats()
     return {
-      stats: RunCache.getPlayerStats(),
+      stats,
+      defenseReductionPct: Math.round(calcDefenseMitigation(stats?.defense ?? 0) * 10) / 10,
       skills: GameSessionManager.getEquippedSkills().map((s) => ({
         skillId: s.skillId,
         level: s.level,

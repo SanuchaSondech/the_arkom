@@ -19,17 +19,6 @@ export function xpNeededForNextLevel(currentLevel: number): number {
   return Math.floor(NEED_BASE + NEED_LINEAR * level + NEED_QUAD * (level - 1) ** 2)
 }
 
-/**
- * Input: level - เลเวลเป้าหมาย
- * Process: รวม need(1) ถึง need(level - 1) — ใช้แสดงผลหรือเทสต์สมดุล ไม่ได้ใช้ใน game loop
- * Output: EXP สะสมทั้งหมดที่ต้องใช้เพื่อไปถึงเลเวลนั้น (number)
- */
-export function totalXpForLevel(level: number): number {
-  let total = 0
-  for (let l = XP_CONFIG.MIN_LEVEL; l < level; l++) total += xpNeededForNextLevel(l)
-  return total
-}
-
 export interface XpProgress {
   level: number
   /** XP ที่สะสมได้ภายในเลเวลปัจจุบัน (นับใหม่จาก 0 ทุกครั้งที่เลเวลอัป) */

@@ -5,6 +5,7 @@ import {
   buildFallbackCards,
   drawLevelUpCards,
   getSkillInterval,
+  getSkillLevelTable,
   type LevelUpCardDTO,
   type SkillCardDTO,
 } from '../helpers'
@@ -189,6 +190,10 @@ export class SkillServiceImpl implements ISkillService {
     const useLevel = level ?? GameSessionManager.getSkillLevel(skillId)
     if (useLevel <= 0) return null
     return MasterDataManager.skills.get(skillId, useLevel) ?? null
+  }
+
+  public getSkillLevels(skillId: number): DetailedSkillDTO[] {
+    return getSkillLevelTable(skillId)
   }
 
   public getBranchOptions(skillId: number): SkillBranchMasterData[] {

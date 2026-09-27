@@ -272,27 +272,47 @@ export const RunCache = {
     return rounds
   },
 
-  /** จำนวนครั้งที่สุ่มการ์ดใหม่ไปแล้วในรอบนี้ */
+  /**
+   * Input: ไม่มี
+   * Process: อ่านจำนวนครั้งที่สุ่มการ์ดใหม่ไปแล้วในรอบนี้
+   * Output: number
+   */
   getRerollsUsed(): number {
     return rerollsUsed
   },
 
-  /** นับการสุ่มใหม่เพิ่ม 1 ครั้ง */
+  /**
+   * Input: ไม่มี
+   * Process: นับการสุ่มการ์ดใหม่เพิ่ม 1 ครั้ง
+   * Output: void
+   */
   addReroll(): void {
     rerollsUsed++
   },
 
-  /** จำนวนครั้งที่ไม่รับสกิลไปแล้วในรอบนี้ */
+  /**
+   * Input: ไม่มี
+   * Process: อ่านจำนวนครั้งที่ไม่รับสกิลไปแล้วในรอบนี้
+   * Output: number
+   */
   getSkipsUsed(): number {
     return skipsUsed
   },
 
-  /** นับการไม่รับสกิลเพิ่ม 1 ครั้ง */
+  /**
+   * Input: ไม่มี
+   * Process: นับการไม่รับสกิลเพิ่ม 1 ครั้ง
+   * Output: void
+   */
   addSkip(): void {
     skipsUsed++
   },
 
-  /** EXP ที่ยังติดหนี้อยู่ (ต้องเก็บคืนก่อน EXP ใหม่จะเข้าหลอด) */
+  /**
+   * Input: ไม่มี
+   * Process: อ่าน EXP ที่ยังติดหนี้จากการไม่รับสกิล (ต้องเก็บคืนก่อน EXP ใหม่จะเข้าหลอด)
+   * Output: number (0 = ไม่มีหนี้)
+   */
   getXpDebt(): number {
     return xpDebt
   },
@@ -316,7 +336,11 @@ export const RunCache = {
     for (const id of skillIds) lastDrawnSkillIds.add(id)
   },
 
-  /** การ์ดชุดล่าสุดที่ยื่นให้ผู้เล่น */
+  /**
+   * Input: ไม่มี
+   * Process: อ่าน skillId ของการ์ดชุดล่าสุดที่ยื่นให้ผู้เล่น (ใช้กันซ้ำตอนสุ่มใหม่)
+   * Output: ReadonlySet<number>
+   */
   getLastDrawnSkills(): ReadonlySet<number> {
     return lastDrawnSkillIds
   },

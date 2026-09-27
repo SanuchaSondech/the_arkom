@@ -17,8 +17,10 @@ import type { IWaveService, SpawnPlanEntry, WaveEvent, WaveTickResult } from '..
 import { WaveEventType } from '../services/IWaveService'
 
 /**
- * เฟสของ back_end ละเอียดกว่า WaveSubPhase ใน session (types/ แก้ไม่ได้)
- * จึงแปลงเป็นเฟสหยาบตอนเขียนลง session และแปลงกลับตอนโหลดเซฟ
+ * Input: phase - เฟสของ back_end (WavePhase)
+ * Process: แปลงเป็นเฟสหยาบของ session (WaveSubPhase ใน types/ ซึ่งแก้ไม่ได้) ตอนเขียนลง session
+ *          CLEARING และ BOSS_FIGHT → BOSS_ARRIVED, CHEST_OPEN → BOSS_DEFEATED
+ * Output: WaveSubPhase
  */
 function toSubPhase(phase: WavePhase): WaveSubPhase {
   switch (phase) {
@@ -35,8 +37,10 @@ function toSubPhase(phase: WavePhase): WaveSubPhase {
 }
 
 /**
- * โหลดเซฟกลับมาตอนบอสมาแล้ว → เริ่มที่ CLEARING
- * เฟรมถัดไปจอว่าง ระบบจะเข้า BOSS_FIGHT และสั่งสปอนบอสใหม่ให้เอง
+ * Input: phase - เฟสจาก session (WaveSubPhase)
+ * Process: แปลงกลับเป็นเฟสของ back_end ตอนโหลดเซฟ
+ *          BOSS_ARRIVED → CLEARING: เฟรมถัดไปจอว่าง ระบบจะเข้า BOSS_FIGHT และสั่งสปอนบอสใหม่ให้เอง
+ * Output: WavePhase
  */
 function fromSubPhase(phase: WaveSubPhase): WavePhase {
   switch (phase) {

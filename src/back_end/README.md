@@ -257,7 +257,7 @@ onWaveCompleted() {
 ```ts
 onPause() {
   SaveService.saveCheckpoint()
-  const info = GameService.getPauseInfo()   // { stats, skills, items, level, wave, runGold }
+  const info = GameService.getPauseInfo()   // { stats, defenseReductionPct, skills, items, level, wave, runGold }
 }
 
 onExitToMenu() {

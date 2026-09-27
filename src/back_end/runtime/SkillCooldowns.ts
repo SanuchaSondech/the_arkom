@@ -99,17 +99,29 @@ export const SkillCooldowns = {
     return owned.map((e) => ({ skillId: e.skillId, remainingMs: Math.round(SkillCooldowns.remainingOf(e.skillId) * 1000) }))
   },
 
-  /** true = เคยโหลด/นับคูลดาวน์ในรอบนี้แล้ว (ใช้ตัดสินว่าต้องเขียนลง session ไหม) */
+  /**
+   * Input: ไม่มี
+   * Process: ตรวจว่าเคยโหลดหรือนับคูลดาวน์ในรอบนี้แล้วหรือยัง (ใช้ตัดสินว่าต้องเขียนลง session ตอน checkpoint ไหม)
+   * Output: boolean
+   */
   isLoaded(): boolean {
     return loaded
   },
 
-  /** ล้างความยาวคูลดาวน์ที่จำไว้ (สเตตัสหรือเลเวลสกิลเปลี่ยน) — เวลาที่เหลือยังนับต่อ */
+  /**
+   * Input: ไม่มี
+   * Process: ล้างความยาวคูลดาวน์ที่จำไว้เมื่อสเตตัสหรือเลเวลสกิลเปลี่ยน — เวลาที่เหลือยังนับต่อ
+   * Output: void
+   */
   invalidateIntervals(): void {
     intervalSec.clear()
   },
 
-  /** ล้างทุกอย่าง (เริ่มรอบใหม่ / จบรอบ / โหลดเซฟ) */
+  /**
+   * Input: ไม่มี
+   * Process: ล้างเวลาที่เหลือและความยาวคูลดาวน์ทั้งหมด (เริ่มรอบใหม่ / จบรอบ / โหลดเซฟ)
+   * Output: void
+   */
   clear(): void {
     remainingSec.clear()
     intervalSec.clear()

@@ -69,6 +69,8 @@ export interface PauseSkillEntry {
 /** ข้อมูลหน้าพักเกม */
 export interface PauseInfo {
   stats: CharacterStats | null
+  /** เกราะของผู้เล่นลดดาเมจกี่ % (ติดลบ = โดนแรงขึ้น) ไว้โชว์ข้างค่า defense */
+  defenseReductionPct: number
   skills: PauseSkillEntry[]
   items: DetailedItemDTO[]
   level: number

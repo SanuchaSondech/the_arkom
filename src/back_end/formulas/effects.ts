@@ -76,11 +76,3 @@ export function toRemainingMs(durationSec: number): number {
   return Math.max(0, Math.floor(durationSec * 1000))
 }
 
-/**
- * Input: remainingMs - เวลาที่เหลือ, deltaMs - เวลาที่ผ่านไป
- * Process: นับถอยหลังเอฟเฟกต์ โดยไม่ให้ติดลบ (ติดซ้ำ = ตั้ง remainingMs ใหม่ ไม่ทบซ้อน)
- * Output: number (เวลาที่เหลือใหม่, 0 = หมดอายุแล้ว)
- */
-export function tickRemainingMs(remainingMs: number, deltaMs: number): number {
-  return Math.max(0, remainingMs - deltaMs)
-}

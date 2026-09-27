@@ -137,24 +137,3 @@ export function drawSkillCards(params: {
   return pickWeightedDistinct(pool, count, rng)
 }
 
-/**
- * Input: owned - สกิลที่ถืออยู่, chosenSkillId - สกิลที่ผู้เล่นเลือกจากการ์ด
- * Process: ถ้ามีอยู่แล้วให้อัปเลเวล (ไม่เกินเพดาน limit) ถ้ายังไม่มีให้เพิ่มเข้าที่เลเวล 1
- * Output: บันทึกสกิลที่ผู้เล่นเลือก (OwnedSkill[] ชุดใหม่)
- */
-export function applySkillChoice(
-  owned: readonly OwnedSkill[],
-  chosenSkillId: number
-): OwnedSkill[] {
-  const existing = owned.find((o) => o.skillId === chosenSkillId)
-
-  if (!existing) {
-    return [...owned, { skillId: chosenSkillId, level: 1 }]
-  }
-
-  return owned.map((o) =>
-    o.skillId === chosenSkillId
-      ? { ...o, level: Math.min(SKILL_CONFIG.MAX_LEVEL, o.level + 1) }
-      : o
-  )
-}

@@ -168,6 +168,13 @@ export interface ISkillService {
 
   /**
    * Input: skillId - หมายเลขสกิล
+   * Process: ดึงข้อมูลสกิลทุกเลเวล (1 ถึงเลเวลสูงสุด) สำหรับหน้าดูรายละเอียด/เทียบค่าแต่ละเลเวล
+   * Output: DetailedSkillDTO[] (เฉพาะเลเวลที่มีข้อมูล)
+   */
+  getSkillLevels(skillId: number): DetailedSkillDTO[]
+
+  /**
+   * Input: skillId - หมายเลขสกิล
    * Process: ดึงตัวเลือกสายแยก (branches) ของสกิลนี้
    * Output: SkillBranchMasterData[] (คืน [] ถ้าไม่มีสายแยก)
    */

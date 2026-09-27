@@ -49,30 +49,6 @@ export interface Weighted<T> {
 }
 
 /**
- * Input: entries - รายการพร้อมน้ำหนัก, rng - ตัวสุ่ม
- * Process: สุ่มแบบถ่วงน้ำหนัก (น้ำหนักมาก = โอกาสออกมาก) โดยข้ามรายการที่น้ำหนัก <= 0
- * Output: T (สิ่งที่เป็นไปได้) | undefined 
- */
-export function pickWeighted<T>(
-  entries: readonly Weighted<T>[],
-  rng: RandomFn = defaultRng
-): T | undefined {
-  const valid = entries.filter((e) => e.weight > 0)
-  if (valid.length === 0) return undefined
-
-  const total = valid.reduce((sum, e) => sum + e.weight, 0)
-  let roll = rng() * total
-
-  for (const entry of valid) {
-    roll -= entry.weight
-    if (roll <= 0) return entry.value
-  }
-
-  // เผื่อกรณีปัดเศษทศนิยมคลาดเคลื่อน ให้คืนตัวสุดท้าย
-  return valid[valid.length - 1].value
-}
-
-/**
  * Input: entries - รายการพร้อมน้ำหนัก, count - จำนวนที่ต้องการ, rng - ตัวสุ่ม
  * Process: สุ่มแบบถ่วงน้ำหนัก "ไม่ซ้ำตัว" โดยตัดตัวที่ถูกเลือกออกจากกองทุกรอบ
  *          ใช้กับการยื่นการ์ดสกิล 5 ใบ หรือไอเทมในหีบ ที่ห้ามซ้ำกันเอง

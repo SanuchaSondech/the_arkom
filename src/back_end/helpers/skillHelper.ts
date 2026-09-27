@@ -2,8 +2,6 @@ import { MasterDataManager } from '../../data_base/database_services'
 import type { DetailedSkillDTO } from '../../data_base/database_services'
 import { SKILL_CONFIG } from '../config/gameConfig'
 import {
-  applySkillChoice,
-  canUpgrade,
   defaultRng,
   drawSkillCards,
   needsBranchChoice,
@@ -164,28 +162,6 @@ export function buildFallbackCards(maxHp: number): FallbackCardDTO[] {
     { kind: 'heal', amount: Math.max(1, Math.round((maxHp * SKILL_CONFIG.FALLBACK_HEAL_PCT) / 100)) },
     { kind: 'gold', amount: SKILL_CONFIG.FALLBACK_GOLD },
   ]
-}
-
-/**
- * Input: owned - สกิลที่ถืออยู่, chosenSkillId - สกิลที่ผู้เล่นเลือก
- * Process: อัปเลเวลสกิลเดิม หรือเพิ่มสกิลใหม่ที่เลเวล 1
- *          ผลลัพธ์เป็นชุดใหม่ ผู้เรียกต้องเอาไปเขียนกลับเข้า GameSessionManager เอง
- * Output: OwnedSkill[]
- */
-export function chooseSkillCard(
-  owned: readonly OwnedSkill[],
-  chosenSkillId: number
-): OwnedSkill[] {
-  return applySkillChoice(owned, chosenSkillId)
-}
-
-/**
- * Input: owned - สกิลที่ถืออยู่
- * Process: ตรวจว่ายังมีสกิลที่อัปต่อได้เหลืออยู่หรือไม่ (ใช้ตัดสินใจว่าจะเปิดหน้าการ์ดไหม)
- * Output: boolean
- */
-export function hasUpgradableSkill(owned: readonly OwnedSkill[]): boolean {
-  return owned.some((o) => canUpgrade(o.level))
 }
 
 /**
