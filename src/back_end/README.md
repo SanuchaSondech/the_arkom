@@ -191,6 +191,18 @@ openLevelUp(times: number) {
     else { /* การ์ดสำรอง: card.kind = 'heal' | 'gold', card.amount */ }
   }
   // สกิลไม่พอ 5 ใบ (เช่น เต็มหมดแล้ว) จะมีการ์ดฮีลและเงินต่อท้ายให้เอง ไม่มีทางได้หน้าว่าง
+  // ปุ่ม "สุ่มใหม่":   SkillService.getRerollsLeft() ครั้ง (ฟรี 2 ครั้งต่อรอบ)
+  // ปุ่ม "ไม่รับสกิล": หัก SkillService.getSkipPenalty() EXP
+}
+
+onReroll() {
+  const r = SkillService.rerollCards()   // null = สิทธิ์หมดแล้ว ใช้การ์ดชุดเดิมต่อ
+  if (r) { /* แสดง r.cards ใหม่ และ r.rerollsLeft */ }
+}
+
+onSkip() {
+  const r = SkillService.skipCards()     // { penalty, skipsUsed, xpDebt, nextPenalty, progress }
+  // ปิดหน้าการ์ด (หรือเปิดชุดถัดไปถ้าเลเวลอัปหลายครั้ง)
 }
 
 onPickCard(card: LevelUpCardDTO) {
@@ -262,4 +274,5 @@ onExitToMenu() {
 - ถ้ายังไม่เรียก `GameService.tickPlayer()` ทุกเฟรม เลือดจะไม่ฟื้น และช่วงอมตะ/เพดานดูดเลือดจะถูกปิดไว้
 - เงินระหว่างรอบถูกบันทึกลงเซฟตอน `saveCheckpoint()`, `changePhaseAndSave(...)` และ `endRun()`
   ไม่ได้เขียนดิสก์ทุกครั้งที่ผีตาย
-- ยังไม่มี: สุ่มการ์ดใหม่ (Reroll) และไม่รับสกิล (Skip) เพราะ session ยังไม่มีช่องเก็บจำนวนครั้ง
+- สุ่มใหม่ / ไม่รับสกิล: ตอนนี้ Back-End จำจำนวนครั้งและหนี้ EXP ไว้เอง
+  ถ้าปิดเกมแล้วกด "เล่นต่อ" ค่าเหล่านี้จะรีเซ็ต (รอ data_base เพิ่มช่องใน session — DB_REQUESTS.md ข้อ 4)

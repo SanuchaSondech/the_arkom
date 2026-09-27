@@ -42,6 +42,8 @@ export const XP_CONFIG = {
   NEED_BASE: 12,
   NEED_LINEAR: 1,
   NEED_QUAD: 0.2,
+  /** ไม่รับสกิล (Skip) ครั้งที่ n ของรอบ หัก need(L) × min(1, STEP × n) — ครั้งที่ 5 ขึ้นไปหักเต็มหลอด */
+  SKIP_PENALTY_STEP: 0.2,
 } as const
 
 // ==========================================
@@ -105,6 +107,9 @@ export const SKILL_CONFIG = {
   SAME_CATEGORY_MULTIPLIER: 1.4,
   /** จำกัดจำนวนครั้งที่โบนัส category ทบกันได้ */
   MAX_CATEGORY_STACK: 3,
+
+  /** สุ่มการ์ดใหม่ (Reroll) ได้ฟรีกี่ครั้งต่อรอบ */
+  FREE_REROLLS_PER_RUN: 2,
 
   /** การ์ดสำรอง (โผล่เมื่อสกิลที่สุ่มได้ไม่ครบ CARD_CHOICES เช่น ทุกสกิลเต็มแล้ว): ฮีลกี่ % ของเลือดสูงสุด */
   FALLBACK_HEAL_PCT: 30,

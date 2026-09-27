@@ -1,7 +1,13 @@
 import type { DetailedSkillDTO, SkillBranchMasterData } from '../../data_base/database_services'
 import { GameSessionManager, MasterDataManager } from '../../data_base/database_services'
-import { canUpgrade, needsBranchChoice, type OwnedSkill } from '../formulas'
-import { buildFallbackCards, drawLevelUpCards, getSkillInterval, type LevelUpCardDTO } from '../helpers'
+import { buildXpProgress, calcSkipPenalty, canUpgrade, needsBranchChoice, type OwnedSkill } from '../formulas'
+import {
+  buildFallbackCards,
+  drawLevelUpCards,
+  getSkillInterval,
+  type LevelUpCardDTO,
+  type SkillCardDTO,
+} from '../helpers'
 import { SKILL_CONFIG } from '../config/gameConfig'
 import { RunCache, SkillCooldowns } from '../runtime'
 import type {
@@ -10,6 +16,8 @@ import type {
   ChooseFallbackResult,
   FallbackCardKind,
   ISkillService,
+  RerollResult,
+  SkipResult,
 } from '../services/ISkillService'
 
 export class SkillServiceImpl implements ISkillService {
@@ -22,7 +30,64 @@ export class SkillServiceImpl implements ISkillService {
   }
 
   public drawCards(): LevelUpCardDTO[] {
-    const cards: LevelUpCardDTO[] = drawLevelUpCards({ owned: this.getOwnedSkills() })
+    return this.buildCards(drawLevelUpCards({ owned: this.getOwnedSkills() }))
+  }
+
+  public getRerollsLeft(): number {
+    return Math.max(0, SKILL_CONFIG.FREE_REROLLS_PER_RUN - RunCache.getRerollsUsed())
+  }
+
+  public rerollCards(): RerollResult | null {
+    if (this.getRerollsLeft() <= 0) return null
+    RunCache.addReroll()
+
+    const owned = this.getOwnedSkills()
+    const skillCards = drawLevelUpCards({ owned, exclude: RunCache.getLastDrawnSkills() })
+
+    // สกิลที่ไม่ซ้ำชุดเดิมมีไม่พอ → เติมจากสกิลที่เหลือ (รวมชุดเดิม) ให้ได้จำนวนเท่าที่เป็นไปได้
+    if (skillCards.length < SKILL_CONFIG.CARD_CHOICES) {
+      const picked = new Set(skillCards.map((c) => c.skill.id))
+      for (const card of drawLevelUpCards({ owned })) {
+        if (skillCards.length >= SKILL_CONFIG.CARD_CHOICES) break
+        if (!picked.has(card.skill.id)) skillCards.push(card)
+      }
+    }
+
+    return { cards: this.buildCards(skillCards), rerollsLeft: this.getRerollsLeft() }
+  }
+
+  public getSkipPenalty(): number {
+    return calcSkipPenalty(GameSessionManager.getPlayerLevel(), RunCache.getSkipsUsed() + 1)
+  }
+
+  public skipCards(): SkipResult {
+    const level = GameSessionManager.getPlayerLevel()
+    const penalty = this.getSkipPenalty()
+
+    // หักจากหลอดก่อน ส่วนที่หลอดมีไม่พอกลายเป็นหนี้ (ไม่ลดเลเวล)
+    const xp = GameSessionManager.getPlayerXp()
+    const fromBar = Math.min(xp, penalty)
+    GameSessionManager.setPlayerXp(xp - fromBar)
+    RunCache.addXpDebt(penalty - fromBar)
+    RunCache.addSkip()
+
+    return {
+      penalty,
+      skipsUsed: RunCache.getSkipsUsed(),
+      xpDebt: RunCache.getXpDebt(),
+      nextPenalty: this.getSkipPenalty(),
+      progress: buildXpProgress(level, GameSessionManager.getPlayerXp()),
+    }
+  }
+
+  /**
+   * Input: skillCards - การ์ดสกิลที่สุ่มได้
+   * Process: จำชุดนี้ไว้สำหรับสุ่มใหม่ แล้วเติมการ์ดสำรองถ้าการ์ดสกิลไม่ครบ
+   * Output: LevelUpCardDTO[]
+   */
+  private buildCards(skillCards: readonly SkillCardDTO[]): LevelUpCardDTO[] {
+    RunCache.rememberDrawnSkills(skillCards.map((c) => c.skill.id))
+    const cards: LevelUpCardDTO[] = [...skillCards]
     if (cards.length >= SKILL_CONFIG.CARD_CHOICES) return cards
 
     const maxHp = RunCache.getPlayerStats()?.maxHp ?? 0

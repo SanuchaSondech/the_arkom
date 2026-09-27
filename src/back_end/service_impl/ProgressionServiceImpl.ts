@@ -1,13 +1,22 @@
 import { GameSessionManager, SaveManager } from '../../data_base/database_services'
 import { applyXpGain, buildXpProgress, type XpProgress } from '../formulas'
+import { RunCache } from '../runtime'
 import type { IProgressionService, XpGainResult } from '../services/IProgressionService'
 
 export class ProgressionServiceImpl implements IProgressionService {
   public gainXp(amount: number): XpGainResult {
+    // ติดหนี้ EXP จากการข้ามสกิลอยู่ → จ่ายหนี้ก่อน ส่วนที่เหลือค่อยเข้าหลอด
+    let gained = Math.max(0, amount)
+    const paid = Math.min(RunCache.getXpDebt(), gained)
+    if (paid > 0) {
+      RunCache.addXpDebt(-paid)
+      gained -= paid
+    }
+
     const outcome = applyXpGain(
       GameSessionManager.getPlayerLevel(),
       GameSessionManager.getPlayerXp(),
-      amount
+      gained
     )
 
     GameSessionManager.setPlayerLevel(outcome.level)

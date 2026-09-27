@@ -18,7 +18,7 @@ export interface XpGainResult {
 export interface IProgressionService {
   /**
    * Input: amount - XP ที่เพิ่งได้
-   * Process: อ่านเลเวลและ XP จาก session → เติม XP → ขึ้นเลเวลกี่ครั้งก็ได้ → เขียนกลับเข้า session
+   * Process: จ่ายหนี้ EXP จากการข้ามสกิลก่อน (ถ้ามี) → เติม XP ที่เหลือ → ขึ้นเลเวลกี่ครั้งก็ได้ → เขียนกลับเข้า session
    * Output: XpGainResult
    */
   gainXp(amount: number): XpGainResult

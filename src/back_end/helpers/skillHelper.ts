@@ -96,7 +96,7 @@ export function buildSkillCandidates(owned: readonly OwnedSkill[] = []): SkillCa
 }
 
 /**
- * Input: owned - สกิลที่ผู้เล่นถืออยู่พร้อมเลเวล, count - จำนวนการ์ด, rng - ตัวสุ่ม
+ * Input: owned - สกิลที่ผู้เล่นถืออยู่พร้อมเลเวล, count - จำนวนการ์ด, exclude - skillId ที่ห้ามโผล่, rng - ตัวสุ่ม
  * Process: สุ่มการ์ดตามกติกาถ่วงน้ำหนัก แล้วดึงข้อมูลสกิลที่ "เลเวลหลังอัป" มาประกอบเป็นการ์ด
  *          การ์ดที่หาข้อมูลสกิลไม่เจอจะถูกตัดทิ้งแทนการส่งการ์ดเปล่าไปให้ UI
  * Output: SkillCardDTO[]
@@ -104,13 +104,16 @@ export function buildSkillCandidates(owned: readonly OwnedSkill[] = []): SkillCa
 export function drawLevelUpCards(params: {
   owned: readonly OwnedSkill[]
   count?: number
+  /** skillId ที่ไม่ต้องการให้โผล่ (เช่น การ์ดชุดก่อนตอนสุ่มใหม่) */
+  exclude?: ReadonlySet<number>
   rng?: RandomFn
 }): SkillCardDTO[] {
-  const { owned, count = SKILL_CONFIG.CARD_CHOICES, rng = defaultRng } = params
+  const { owned, count = SKILL_CONFIG.CARD_CHOICES, exclude, rng = defaultRng } = params
 
   const levelBySkillId = new Map(owned.map((o) => [o.skillId, o.level]))
+  const candidates = buildSkillCandidates(owned)
   const drawnIds = drawSkillCards({
-    candidates: buildSkillCandidates(owned),
+    candidates: exclude && exclude.size > 0 ? candidates.filter((c) => !exclude.has(c.skillId)) : candidates,
     owned,
     count,
     rng,

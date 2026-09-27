@@ -55,6 +55,17 @@ let lifestealHealedInWindow = 0
 /** เวลาสะสมที่ยังไม่ครบรอบของ tag ON_INTERVAL (วินาที) */
 let tagIntervalAccSec = 0
 
+/**
+ * Reroll / Skip — session ยังไม่มีช่องเก็บ (ขอ data_base ไว้ใน DB_REQUESTS.md ข้อ 4)
+ * จึงเก็บไว้ฝั่งนี้ก่อน: ปิดเกมแล้วกด "เล่นต่อ" จำนวนครั้งและหนี้ EXP จะรีเซ็ต
+ */
+let rerollsUsed = 0
+let skipsUsed = 0
+/** EXP ที่ติดหนี้จากการข้าม (session บีบ XP ต่ำสุด 0 จึงเก็บส่วนที่ติดลบไว้ที่นี่) */
+let xpDebt = 0
+/** skillId ของการ์ดชุดล่าสุดที่ยื่นให้ผู้เล่น (สุ่มใหม่แล้วไม่ให้ซ้ำชุดเดิม) */
+const lastDrawnSkillIds = new Set<number>()
+
 /** เงินที่เก็บได้ในรอบนี้ แต่ยังไม่ได้บันทึกลงเซฟถาวร */
 let pendingGold = 0
 /** เงินที่เก็บได้ทั้งหมดในรอบนี้ (ใช้คิดโบนัสตอนจบรอบ) */
@@ -261,6 +272,55 @@ export const RunCache = {
     return rounds
   },
 
+  /** จำนวนครั้งที่สุ่มการ์ดใหม่ไปแล้วในรอบนี้ */
+  getRerollsUsed(): number {
+    return rerollsUsed
+  },
+
+  /** นับการสุ่มใหม่เพิ่ม 1 ครั้ง */
+  addReroll(): void {
+    rerollsUsed++
+  },
+
+  /** จำนวนครั้งที่ไม่รับสกิลไปแล้วในรอบนี้ */
+  getSkipsUsed(): number {
+    return skipsUsed
+  },
+
+  /** นับการไม่รับสกิลเพิ่ม 1 ครั้ง */
+  addSkip(): void {
+    skipsUsed++
+  },
+
+  /** EXP ที่ยังติดหนี้อยู่ (ต้องเก็บคืนก่อน EXP ใหม่จะเข้าหลอด) */
+  getXpDebt(): number {
+    return xpDebt
+  },
+
+  /**
+   * Input: amount - EXP ที่จะเพิ่มเป็นหนี้ (บวก) หรือจ่ายคืน (ลบ)
+   * Process: ปรับยอดหนี้ ไม่ให้ต่ำกว่า 0
+   * Output: void
+   */
+  addXpDebt(amount: number): void {
+    xpDebt = Math.max(0, xpDebt + amount)
+  },
+
+  /**
+   * Input: skillIds - skillId ของการ์ดสกิลที่เพิ่งยื่นให้ผู้เล่น
+   * Process: จำชุดล่าสุดไว้ สำหรับสุ่มใหม่ให้ไม่ซ้ำชุดเดิม
+   * Output: void
+   */
+  rememberDrawnSkills(skillIds: readonly number[]): void {
+    lastDrawnSkillIds.clear()
+    for (const id of skillIds) lastDrawnSkillIds.add(id)
+  },
+
+  /** การ์ดชุดล่าสุดที่ยื่นให้ผู้เล่น */
+  getLastDrawnSkills(): ReadonlySet<number> {
+    return lastDrawnSkillIds
+  },
+
   /** สถานะ loop ของ wave ปัจจุบัน (WaveService เป็นคนเดียวที่แก้ค่าในนี้) */
   waveLoop,
 
@@ -297,6 +357,10 @@ export const RunCache = {
     lifestealWindowStartMs = 0
     lifestealHealedInWindow = 0
     tagIntervalAccSec = 0
+    rerollsUsed = 0
+    skipsUsed = 0
+    xpDebt = 0
+    lastDrawnSkillIds.clear()
     enemyCacheWave = 0
     enemyStatsById.clear()
     waveLoop.waveNumber = 0

@@ -1,5 +1,5 @@
 import type { DetailedSkillDTO, SkillBranchMasterData } from '../../data_base/database_services'
-import type { OwnedSkill } from '../formulas'
+import type { OwnedSkill, XpProgress } from '../formulas'
 import type { FallbackCardDTO, FallbackCardKind, LevelUpCardDTO, SkillCardDTO } from '../helpers'
 
 export type { OwnedSkill, SkillCardDTO, FallbackCardDTO, FallbackCardKind, LevelUpCardDTO }
@@ -20,6 +20,26 @@ export interface ChooseBranchResult {
   skillId: number
   /** เลเวลของสกิลสายย่อย (เท่ากับเลเวลของสกิลแม่ตอนแตกสาย) */
   level: number
+}
+
+/** ผลลัพธ์จากการสุ่มการ์ดใหม่ */
+export interface RerollResult {
+  cards: LevelUpCardDTO[]
+  /** สุ่มใหม่ฟรีได้อีกกี่ครั้งในรอบนี้ */
+  rerollsLeft: number
+}
+
+/** ผลลัพธ์จากการไม่รับสกิล */
+export interface SkipResult {
+  /** EXP ที่ถูกหักครั้งนี้ */
+  penalty: number
+  /** ข้ามไปแล้วกี่ครั้งในรอบนี้ (รวมครั้งนี้) */
+  skipsUsed: number
+  /** EXP ที่ยังติดหนี้ (หักจากหลอดไม่พอ ส่วนที่เหลือต้องเก็บคืนก่อน) */
+  xpDebt: number
+  /** EXP ที่จะถูกหักถ้าข้ามอีกครั้ง (ไว้แสดงบนปุ่ม) */
+  nextPenalty: number
+  progress: XpProgress
 }
 
 /** ผลลัพธ์จากการเลือกการ์ดสำรอง */
@@ -61,6 +81,37 @@ export interface ISkillService {
    * Output: LevelUpCardDTO[] — เช็ก card.kind: 'skill' → chooseCard(), 'heal' / 'gold' → chooseFallback()
    */
   drawCards(): LevelUpCardDTO[]
+
+  /**
+   * Input: ไม่มี
+   * Process: จำนวนครั้งที่ยังสุ่มการ์ดใหม่ได้ฟรีในรอบนี้ (ฟรี 2 ครั้งต่อรอบ)
+   * Output: number
+   */
+  getRerollsLeft(): number
+
+  /**
+   * Input: ไม่มี
+   * Process: ใช้สิทธิ์สุ่มใหม่ 1 ครั้ง แล้วสุ่มการ์ดชุดใหม่ที่ไม่ซ้ำชุดก่อน
+   *          (ถ้าสกิลที่เหลือไม่พอ จะเติมจากชุดเดิม แล้วค่อยเติมการ์ดสำรอง)
+   * Output: RerollResult | null (null = สิทธิ์สุ่มใหม่หมดแล้ว ชุดการ์ดเดิมยังใช้ได้)
+   */
+  rerollCards(): RerollResult | null
+
+  /**
+   * Input: ไม่มี
+   * Process: EXP ที่จะถูกหักถ้ากดไม่รับสกิลตอนนี้ (ไว้แสดงบนปุ่มก่อนกด)
+   * Output: number
+   */
+  getSkipPenalty(): number
+
+  /**
+   * Input: ไม่มี
+   * Process: ไม่รับสกิลรอบนี้ — ครั้งที่ n หัก EXP need(L) × 20% × n (สูงสุด 100%)
+   *          หักจากหลอดปัจจุบันก่อน ถ้าไม่พอ ส่วนที่เหลือกลายเป็นหนี้ที่ต้องเก็บคืนก่อน EXP ใหม่จะเข้าหลอด
+   *          ไม่มีการลดเลเวล
+   * Output: SkipResult
+   */
+  skipCards(): SkipResult
 
   /**
    * Input: kind - การ์ดสำรองที่เลือก ('heal' | 'gold')

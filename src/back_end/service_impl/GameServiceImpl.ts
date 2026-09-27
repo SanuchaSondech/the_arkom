@@ -35,6 +35,7 @@ export class GameServiceImpl implements IGameService {
     xp: 0,
     xpNeeded: 0,
     xpRatio: 0,
+    xpDebt: 0,
     wave: 1,
     totalWaves: 0,
     waveRemainingSec: 0,
@@ -138,6 +139,7 @@ export class GameServiceImpl implements IGameService {
     h.xp = xp
     h.xpNeeded = xpNeeded
     h.xpRatio = xpNeeded > 0 ? Math.min(1, Math.max(0, xp) / xpNeeded) : 0
+    h.xpDebt = RunCache.getXpDebt()
     h.wave = wave
     h.totalWaves = this.getTotalWaves()
     h.waveRemainingSec = Math.max(0, durationSec - GameSessionManager.getWaveElapsedSec())

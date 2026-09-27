@@ -86,3 +86,13 @@ export function buildXpProgress(level: number, currentXp: number): XpProgress {
     ratio: neededXp > 0 ? Math.min(1, Math.max(0, currentXp) / neededXp) : 0,
   }
 }
+
+/**
+ * Input: level - เลเวลปัจจุบัน, skipNumber - การข้ามครั้งที่เท่าไหร่ของรอบนี้ (เริ่มที่ 1)
+ * Process: หัก need(L) × min(1, SKIP_PENALTY_STEP × n) — ครั้งแรก 20%, ครั้งที่ 2 40% … ครั้งที่ 5 ขึ้นไป 100%
+ * Output: number (EXP ที่ต้องหัก)
+ */
+export function calcSkipPenalty(level: number, skipNumber: number): number {
+  const ratio = Math.min(1, XP_CONFIG.SKIP_PENALTY_STEP * Math.max(1, skipNumber))
+  return Math.floor(xpNeededForNextLevel(level) * ratio)
+}

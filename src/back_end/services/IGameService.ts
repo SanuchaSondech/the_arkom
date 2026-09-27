@@ -48,6 +48,8 @@ export interface HudState {
   xpNeeded: number
   /** 0.0 - 1.0 สำหรับวาดหลอด XP */
   xpRatio: number
+  /** EXP ที่ติดหนี้จากการไม่รับสกิล (0 = ไม่มีหนี้) — แสดงเป็นหลอดติดลบได้ */
+  xpDebt: number
   wave: number
   totalWaves: number
   /** วินาทีที่เหลือก่อนบอสมา (0 ระหว่างสู้บอส) */
