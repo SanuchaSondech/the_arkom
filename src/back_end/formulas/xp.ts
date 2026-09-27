@@ -1,40 +1,33 @@
 import { XP_CONFIG } from '../config/gameConfig'
 
 /**
- * xp — สูตรเส้นโค้งเลเวลของผู้เล่น 
+ * xp — สูตรเส้นโค้งเลเวลของผู้เล่น
  *
- * เส้นโค้งที่ใช้: totalXpForLevel(L) = FACTOR × L × (L - 1)
- * ทั้งสามฟังก์ชันในไฟล์นี้เป็นสมการเดียวกันที่มองคนละด้าน จึงสอดคล้องกันเสมอ
+ * session เก็บแบบ "เลเวล + EXP ในหลอดปัจจุบัน" (ไม่ใช่ EXP สะสม)
+ * ทุกฟังก์ชันในไฟล์นี้จึงคิดจาก need(L) = EXP ที่ต้องใช้เลื่อนจากเลเวล L ไป L+1
  */
-
-/**
- * Input: level - เลเวลเป้าหมาย
- * Process: คำนวณ XP สะสมทั้งหมดที่ต้องมีเพื่ออัพเลเวล
- * Output: จำนวน xp (number)
- */
-export function totalXpForLevel(level: number): number {
-  if (level <= XP_CONFIG.MIN_LEVEL) return 0
-  return XP_CONFIG.CURVE_FACTOR * level * (level - 1)
-}
 
 /**
  * Input: currentLevel - เลเวลปัจจุบัน
- * Process: คำนวณ XP ที่ต้องเก็บเพิ่มจากจุดเริ่มเลเวลนี้เพื่อขึ้นเลเวลถัดไป
- * Output: xp ที่มีอยู่ (number)
+ * Process: need(L) = ⌊ BASE + LINEAR × L + QUAD × (L - 1)² ⌋
+ *          ช่วงแรกขึ้นเลเวลเร็ว (13 EXP) แล้วค่อยๆ ช้าลงแบบกำลังสอง
+ * Output: EXP ที่ต้องเก็บในหลอดของเลเวลนี้เพื่อขึ้นเลเวลถัดไป (number)
  */
 export function xpNeededForNextLevel(currentLevel: number): number {
-  return totalXpForLevel(currentLevel + 1) - totalXpForLevel(currentLevel)
+  const level = Math.max(XP_CONFIG.MIN_LEVEL, currentLevel)
+  const { NEED_BASE, NEED_LINEAR, NEED_QUAD } = XP_CONFIG
+  return Math.floor(NEED_BASE + NEED_LINEAR * level + NEED_QUAD * (level - 1) ** 2)
 }
 
 /**
- * Input: totalXp - XP สะสมทั้งหมดของผู้เล่น
- * Process: ถอดสมการกลับเพื่อหาเลเวลจาก XP สะสม
- * Output: เลเวลปัจจุบัน (number)
+ * Input: level - เลเวลเป้าหมาย
+ * Process: รวม need(1) ถึง need(level - 1) — ใช้แสดงผลหรือเทสต์สมดุล ไม่ได้ใช้ใน game loop
+ * Output: EXP สะสมทั้งหมดที่ต้องใช้เพื่อไปถึงเลเวลนั้น (number)
  */
-export function calcLevelFromXp(totalXp: number): number {
-  if (totalXp <= 0) return XP_CONFIG.MIN_LEVEL
-  const f = XP_CONFIG.CURVE_FACTOR
-  return Math.floor((1 + Math.sqrt(1 + (4 * totalXp) / f)) / 2)
+export function totalXpForLevel(level: number): number {
+  let total = 0
+  for (let l = XP_CONFIG.MIN_LEVEL; l < level; l++) total += xpNeededForNextLevel(l)
+  return total
 }
 
 export interface XpProgress {
@@ -47,35 +40,6 @@ export interface XpProgress {
   ratio: number
 }
 
-/**
- * Input: totalXp - XP สะสมทั้งหมด
- * Process: แปลง XP สะสมเป็นข้อมูลพร้อมแสดงผลบนหลอด XP
- * Output: XpProgress
- */
-export function calcXpProgress(totalXp: number): XpProgress {
-  const level = calcLevelFromXp(totalXp)
-  const currentXp = totalXp - totalXpForLevel(level)
-  const neededXp = xpNeededForNextLevel(level)
-
-  return {
-    level,
-    currentXp,
-    neededXp,
-    ratio: neededXp > 0 ? Math.min(1, currentXp / neededXp) : 0,
-  }
-}
-
-/**
- * Input: totalXpBefore - XP ก่อนได้รับ, gainedXp - XP ที่เพิ่งได้
- * Process: คำนวณว่าการได้ XP ครั้งนี้ทำให้เลเวลอัปกี่ครั้ง
- *          (ฆ่าบอสทีเดียวอาจข้ามหลายเลเวล ต้องเปิดการ์ดหลายรอบ)
- * Output: จำนวนครั้งที่ต้องเปิดหน้าจอเลือกการ์ด (number)
- */
-export function countLevelUps(totalXpBefore: number, gainedXp: number): number {
-  const before = calcLevelFromXp(totalXpBefore)
-  const after = calcLevelFromXp(totalXpBefore + gainedXp)
-  return Math.max(0, after - before)
-}
 
 /** ผลลัพธ์หลังบวก XP แบบเก็บ "เลเวล + XP ในหลอดปัจจุบัน" */
 export interface XpGainOutcome {

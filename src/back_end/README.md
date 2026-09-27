@@ -107,6 +107,16 @@ update(_time: number, deltaMs: number) {
     }
   }
 
+  // สปอนลูกน้อง: ระยะห่างจริง = intervalSec × spawnIntervalScale (ผีเกิดถี่ขึ้นเรื่อยๆ จนปลาย wave)
+  for (const entry of this.spawnPlan) {
+    this.spawnTimer[entry.enemyId] = (this.spawnTimer[entry.enemyId] ?? 0) + deltaMs / 1000
+    if (this.spawnTimer[entry.enemyId] >= entry.intervalSec * wave.spawnIntervalScale) {
+      this.spawnTimer[entry.enemyId] = 0
+      this.spawnEnemy(entry.enemyId)
+    }
+  }
+
+  GameService.tickPlayer(deltaMs / 1000)   // ฟื้นเลือด + นาฬิกาช่วงอมตะ/ดูดเลือด — ต้องเรียกทุกเฟรม
   GameService.savePlayerPosition(this.player.x, this.player.y)
   this.hud.render(GameService.getHudState())
 }
@@ -132,9 +142,12 @@ onBulletHit(skillId: number, enemy: EnemyObject) {
   enemy.hp -= hit.damage.finalDamage
   this.showDamageText(hit.damage.finalDamage, hit.damage.isCritical)
 
-  if (hit.effect?.effectType === 'debuff') {
-    enemy.vulnerabilityPct = hit.effect.value            // หมดเวลาใน hit.effect.remainingMs แล้วตั้งกลับเป็น 0
-  }
+  const fx = hit.effect
+  if (fx?.effectType === 'debuff') enemy.vulnerabilityPct = fx.value           // หมดเวลาแล้วตั้งกลับเป็น 0
+  if (fx?.effectType === 'dot')    enemy.startDot(fx.dotTickDamage, fx.dotTickMs, fx.remainingMs)  // ไม่คิดเกราะ
+  if (fx?.effectType === 'slow')   enemy.speedMultiplier = fx.slowMultiplier  // คิดค่าต้านของผีแล้ว
+  // lifesteal: Back-End ฮีลผู้เล่นให้แล้ว fx.lifesteal คือเลือดที่ได้จริง (ไว้โชว์ตัวเลข)
+  // ทุกเอฟเฟกต์: หมดเวลาใน fx.remainingMs ms, ติดซ้ำ = ตั้งเวลาใหม่ ไม่ทบซ้อน
 
   if (enemy.hp <= 0) this.onEnemyDied(enemy)
 }
@@ -200,6 +213,7 @@ onPickItem(itemId: number, type: ChestType) {
 onPlayerTouched(enemy: EnemyObject) {
   // เรียกตามจังหวะ enemy.attackCooldown (ms) ของผีตัวนั้น
   const r = CombatService.processEnemyHit(enemy.enemyId)   // หักเลือดใน session ให้แล้ว
+  if (r?.blocked) return                                   // อยู่ในช่วงอมตะ 300 ms หลังโดนครั้งก่อน
   if (r?.isDead) this.showGameOver(GameService.endRun(false))
 }
 
@@ -232,7 +246,9 @@ onExitToMenu() {
 ## กติกาที่ควรรู้
 
 - ฟังก์ชันที่หาข้อมูลไม่เจอจะคืน `null` หรือ `[]` ไม่ throw ให้เช็กก่อนใช้
-- หน่วยเวลา: `tick(deltaSec)` เป็นวินาที, `getInterval()` เป็นวินาที, `attackCooldown` ของผีเป็น ms
+- หน่วยเวลา: `tick(deltaSec)` และ `tickPlayer(deltaSec)` เป็นวินาที, `getInterval()` เป็นวินาที,
+  `attackCooldown` ของผี และ `remainingMs` / `dotTickMs` ของเอฟเฟกต์เป็น ms
+- ถ้ายังไม่เรียก `GameService.tickPlayer()` ทุกเฟรม เลือดจะไม่ฟื้น และช่วงอมตะ/เพดานดูดเลือดจะถูกปิดไว้
 - เงินระหว่างรอบถูกบันทึกลงเซฟตอน `saveCheckpoint()`, `changePhaseAndSave(...)` และ `endRun()`
   ไม่ได้เขียนดิสก์ทุกครั้งที่ผีตาย
 - ยังไม่มี: สุ่มการ์ดใหม่ (Reroll) และไม่รับสกิล (Skip) เพราะ session ยังไม่มีช่องเก็บจำนวนครั้ง

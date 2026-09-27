@@ -2,7 +2,7 @@ import { GamePhase, type SettingsData } from '../../types'
 import type { DetailedItemDTO } from '../../data_base/database_services'
 import { GameSessionManager, MasterDataManager, SaveManager } from '../../data_base/database_services'
 import { LOOT_CONFIG, WAVE_CONFIG } from '../config/gameConfig'
-import { buildXpProgress, rollKillChest, rollKillGold, xpNeededForNextLevel } from '../formulas'
+import { applyRecovery, buildXpProgress, rollKillChest, rollKillGold, xpNeededForNextLevel } from '../formulas'
 import { getWaveCount, resolveWaveDurationSec } from '../helpers'
 import { RunCache } from '../runtime'
 import type {
@@ -95,6 +95,18 @@ export class GameServiceImpl implements IGameService {
       stats,
       xp: buildXpProgress(level, GameSessionManager.getPlayerXp()),
     }
+  }
+
+  public tickPlayer(deltaSec: number): number {
+    RunCache.advanceClock(deltaSec * 1000)
+
+    const hp = GameSessionManager.getPlayerHp()
+    const stats = RunCache.getPlayerStats()
+    if (!stats || hp <= 0 || hp >= stats.maxHp) return hp
+
+    const next = applyRecovery(hp, stats.maxHp, stats.recovery, deltaSec)
+    GameSessionManager.setPlayerHp(next)
+    return next
   }
 
   public savePlayerPosition(x: number, y: number): void {

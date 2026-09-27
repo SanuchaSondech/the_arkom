@@ -19,6 +19,12 @@ export const COMBAT_CONFIG = {
   DEFENSE_NEG_MAX_MULT: 2,
   /** ความเสียหายขั้นต่ำที่โจมตีติดเสมอ (กันเคสตีไม่เข้าเลย) */
   MIN_DAMAGE: 1,
+  /** ดาเมจต่อเนื่อง (dot) ติ๊กทุกกี่ ms — ไม่คิดคริและเกราะ */
+  DOT_TICK_MS: 500,
+  /** สโลว์หนักสุดเหลือความเร็วกี่เท่า (0.3 = ช้าลงได้สูงสุด 70% ไม่มีวันหยุดนิ่ง) */
+  SLOW_MIN_MULTIPLIER: 0.3,
+  /** ดูดเลือดรวมทุกแหล่งได้ไม่เกินกี่ % ของเลือดสูงสุด ต่อ 1 วินาที */
+  LIFESTEAL_MAX_PER_SEC_PCT: 3,
 } as const
 
 // ==========================================
@@ -26,13 +32,16 @@ export const COMBAT_CONFIG = {
 // ==========================================
 
 export const XP_CONFIG = {
-  /**
-   * ตัวคูณเส้นโค้ง XP สะสม: totalXp(level) = FACTOR × level × (level - 1)
-   * ผลพลอยได้คือ XP ที่ต้องใช้เลื่อนขั้นถัดไป = FACTOR × 2 × level
-   */
-  CURVE_FACTOR: 5,
   /** เลเวลต่ำสุดของผู้เล่น */
   MIN_LEVEL: 1,
+  /**
+   * EXP ที่ต้องใช้เลื่อนจากเลเวล L ไป L+1:
+   *   need(L) = ⌊ BASE + LINEAR × L + QUAD × (L - 1)² ⌋
+   * ได้ need(1) = 13, need(10) = 38, need(20) = 104 → จบ 8 wave ที่ประมาณเลเวล 39
+   */
+  NEED_BASE: 12,
+  NEED_LINEAR: 1,
+  NEED_QUAD: 0.2,
 } as const
 
 // ==========================================
@@ -40,23 +49,36 @@ export const XP_CONFIG = {
 // ==========================================
 
 export const WAVE_CONFIG = {
-  /** ความยาว wave แรก (วินาที) = 1 นาที */
-  FIRST_WAVE_DURATION_SEC: 60,
-  /** ความยาว wave สูงสุด (วินาที) = 4 นาที */
-  MAX_WAVE_DURATION_SEC: 240,
-  /** ไต่จาก FIRST ถึง MAX ภายในกี่ wave (wave ที่เกินนี้ใช้ MAX ตลอด) */
-  DURATION_RAMP_WAVES: 10,
   /** จำนวน wave ต่อ 1 รอบ ใช้เมื่อ master data ยังไม่มีข้อมูล wave (ถ้ามีข้อมูล ใช้จำนวน wave ในข้อมูล) */
   TOTAL_WAVES: 8,
+
+  /** ความยาว wave = min(MAX, FIRST + STEP × (wave - 1)) → 60, 80, 100 … 200 วินาทีที่ wave 8 */
+  FIRST_WAVE_DURATION_SEC: 60,
+  DURATION_STEP_SEC: 20,
+  MAX_WAVE_DURATION_SEC: 240,
+
+  /**
+   * ตัวคูณความยากตามเลข wave แบบ 1 + LINEAR × (w - 1) + QUAD × (w - 1)²
+   * ช่วงแรกง่าย แล้วเร่งช่วงท้าย: HP ×5.6 และ ATK ×3.3 ที่ wave 8
+   * แล้วคูณ hp_multiplier / attack_multiplier จากตาราง wave อีกชั้น (ใช้ปรับเฉพาะแมพ ค่าปกติ 1.0)
+   */
+  HP_LINEAR: 0.10,
+  HP_QUAD: 0.08,
+  ATK_LINEAR: 0.12,
+  ATK_QUAD: 0.03,
+  /** อัตราเกิดผีคูณ 1 + LINEAR × (w - 1) → ×3.1 ที่ wave 8 */
+  SPAWN_LINEAR: 0.30,
+  /** ระหว่าง wave ผีเกิดถี่ขึ้นเรื่อยๆ: ×(1 + RAMP × เวลาที่ผ่านไป / ความยาว wave) → ปลาย wave ×1.5 */
+  SPAWN_RAMP_IN_WAVE: 0.5,
+  /** EXP ต่อผีคูณ 1 + LINEAR × (w - 1) → ×1.7 ที่ wave 8 */
+  XP_LINEAR: 0.10,
 
   /** โอกาสเกิดหัวหน้า (elite) ต่อวินาที ระหว่างที่ wave กำลังดำเนินอยู่ */
   ELITE_SPAWN_CHANCE_PER_SEC: 0.02,
   /** เว้นระยะขั้นต่ำระหว่างหัวหน้าสองตัว (วินาที) */
   ELITE_MIN_INTERVAL_SEC: 30,
-  /** โอกาสที่หัวหน้าจะดรอปไอเทมเมื่อถูกฆ่า */
-  ELITE_DROP_CHANCE: 0.5,
 
-  /** ตัวคูณ HP/ATK ที่ใช้เมื่อ master data ของ wave ยังไม่มี */
+  /** ตัวคูณเสริมจากตาราง wave เมื่อ master data ไม่ได้ระบุ (ไม่มีผล) */
   FALLBACK_HP_MULTIPLIER: 1.0,
   FALLBACK_ATTACK_MULTIPLIER: 1.0,
   /** เพดานศัตรูบนจอเมื่อ wave_enemy ไม่ได้ระบุ max_on_screen */
@@ -157,10 +179,17 @@ export const LOOT_CONFIG = {
 // ==========================================
 
 export const PLAYER_CONFIG = {
-  /** คูลดาวน์ลดได้สูงสุดกี่ % (กันสกิลยิงถี่เกินไป) */
-  MAX_COOLDOWN_REDUCTION: 80,
+  /** ฟื้นเลือดต่อวินาที = recovery / DIVISOR (recovery 5 = 0.5 HP ต่อวินาที) */
+  RECOVERY_DIVISOR: 10,
+  /**
+   * สเตตัส cooldown ต่ำสุด (%) — สูตรเป็นแบบเร่งความถี่ (haste) จึงไม่ต้องมีเพดานบน
+   * ช่วงเวลายิง = คูลดาวน์สกิล / (1 + cooldown / 100)
+   */
+  MIN_COOLDOWN_STAT: -50,
   /** ช่วงเวลาถี่สุดที่สกิลยิงได้ (วินาที) */
   MIN_SKILL_INTERVAL_SEC: 0.05,
+  /** ช่วงอมตะหลังโดนตี (ms) กันผีหลายตัวรุมตายในเฟรมเดียว */
+  HIT_IFRAME_MS: 300,
   /** โอกาสคริติคอลสูงสุด (1.0 = 100%) */
   MAX_CRITICAL_CHANCE: 1.0,
 } as const

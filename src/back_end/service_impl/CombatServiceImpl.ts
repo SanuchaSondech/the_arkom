@@ -1,4 +1,6 @@
 import { GameSessionManager, MasterDataManager } from '../../data_base/database_services'
+import { PLAYER_CONFIG } from '../config/gameConfig'
+import { calcLifestealCapPerSec } from '../formulas'
 import { resolveEnemyHit, resolvePlayerHit, resolveSkillEffect } from '../helpers'
 import { RunCache } from '../runtime'
 import { active_special_tags, SpecialTagTrigger } from '../special_tags'
@@ -30,11 +32,12 @@ export class CombatServiceImpl implements ICombatService {
     })
 
     // 2) คำนวณดาเมจครั้งเดียวตามสูตรในเอกสาร
+    const enemy = RunCache.getEnemyStats(enemyId)
     const damage = resolvePlayerHit({
       skill,
       characterId: GameSessionManager.getSelectedCharacterId(),
       attackerStats: stats,
-      targetDefense: (RunCache.getEnemyStats(enemyId)?.defense ?? 0) + (target?.defenseDelta ?? 0),
+      targetDefense: (enemy?.defense ?? 0) + (target?.defenseDelta ?? 0),
       extraBonusPct: tagResult.bonusDamagePct,
       vulnerabilityPct: target?.vulnerabilityPct ?? 0,
     })
@@ -45,7 +48,15 @@ export class CombatServiceImpl implements ICombatService {
       skill,
       attackerStats: stats,
       damageDealt: damage.finalDamage,
+      targetResist: enemy?.knockbackResist ?? 0,
     })
+
+    // 4) ดูดเลือด: หักเพดานต่อวินาทีแล้วฮีลเข้า session เลย
+    if (effect && effect.lifesteal > 0) {
+      effect.lifesteal = RunCache.takeLifesteal(effect.lifesteal, calcLifestealCapPerSec(stats.maxHp))
+      const hp = GameSessionManager.getPlayerHp()
+      if (hp > 0) GameSessionManager.setPlayerHp(Math.min(stats.maxHp, hp + effect.lifesteal))
+    }
 
     return { damage, effect, tagResult }
   }
@@ -54,6 +65,12 @@ export class CombatServiceImpl implements ICombatService {
     const enemy = RunCache.getEnemyStats(enemyId)
     const stats = RunCache.getPlayerStats()
     if (!enemy || !stats) return null
+
+    // ช่วงอมตะหลังโดนตี กันผีหลายตัวรุมตายในเฟรมเดียว
+    if (RunCache.consumeHitIframe(PLAYER_CONFIG.HIT_IFRAME_MS)) {
+      const hp = GameSessionManager.getPlayerHp()
+      return { damage: 0, blocked: true, hp, isDead: hp <= 0 }
+    }
 
     const raw = resolveEnemyHit({
       enemyAttack: enemy.attack,
@@ -73,7 +90,7 @@ export class CombatServiceImpl implements ICombatService {
     if (hp <= 0 && tagResult.preventDeath) hp = 1
 
     GameSessionManager.setPlayerHp(hp)
-    return { damage, hp, isDead: hp <= 0 }
+    return { damage, blocked: false, hp, isDead: hp <= 0 }
   }
 
   public getEnemyStats(enemyId: number): EnemyRuntimeStats | null {

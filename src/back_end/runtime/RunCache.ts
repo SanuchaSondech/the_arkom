@@ -36,6 +36,18 @@ let activeTags: string[] | null = null
 let stampInventory: readonly number[] | null = null
 let stampCharacterId = -1
 
+/**
+ * นาฬิกาของรอบ (ms) เดินเมื่อ front_end เรียก GameService.tickPlayer() ทุกเฟรม
+ * ใช้กับช่วงอมตะหลังโดนตี และเพดานดูดเลือดต่อวินาที
+ * ถ้า front_end ยังไม่เรียก tickPlayer (clockRunning = false) กติกาที่ต้องใช้เวลาจะถูกปิดไว้
+ * เพื่อไม่ให้ผู้เล่นอมตะค้างหรือดูดเลือดไม่ได้เลย
+ */
+let clockMs = 0
+let clockRunning = false
+let lastHitAtMs = Number.NEGATIVE_INFINITY
+let lifestealWindowStartMs = 0
+let lifestealHealedInWindow = 0
+
 /** เงินที่เก็บได้ในรอบนี้ แต่ยังไม่ได้บันทึกลงเซฟถาวร */
 let pendingGold = 0
 /** เงินที่เก็บได้ทั้งหมดในรอบนี้ (ใช้คิดโบนัสตอนจบรอบ) */
@@ -163,7 +175,7 @@ export const RunCache = {
       enemyStatsById.clear()
       enemyCacheWave = waveNumber
       for (const entry of wave?.enemies ?? []) {
-        const stats = buildEnemyStats(entry.enemy_id, wave)
+        const stats = buildEnemyStats(entry.enemy_id, waveNumber, wave)
         if (stats) enemyStatsById.set(entry.enemy_id, stats)
       }
     }
@@ -172,9 +184,49 @@ export const RunCache = {
     if (cached) return cached
 
     // ศัตรูที่ไม่ได้ผูกกับ wave นี้ (เช่น เรียกจากสกิลพิเศษ) สร้างแล้วจำไว้เหมือนกัน
-    const built = buildEnemyStats(enemyId, wave)
+    const built = buildEnemyStats(enemyId, waveNumber, wave)
     if (built) enemyStatsById.set(enemyId, built)
     return built
+  },
+
+  /**
+   * Input: deltaMs - เวลาที่ผ่านไปตั้งแต่เฟรมก่อน
+   * Process: เดินนาฬิกาของรอบ และเริ่มหน้าต่างดูดเลือดใหม่ทุก 1 วินาที
+   * Output: void
+   */
+  advanceClock(deltaMs: number): void {
+    clockRunning = true
+    clockMs += Math.max(0, deltaMs)
+    if (clockMs - lifestealWindowStartMs >= 1000) {
+      lifestealWindowStartMs = clockMs
+      lifestealHealedInWindow = 0
+    }
+  },
+
+  /**
+   * Input: iframeMs - ความยาวช่วงอมตะ
+   * Process: ถ้ายังอยู่ในช่วงอมตะจากการโดนตีครั้งก่อน คืน true (ไม่รับดาเมจ)
+   *          ถ้าไม่ใช่ บันทึกเวลาโดนตีครั้งนี้แล้วคืน false
+   * Output: boolean (true = กันไว้ได้)
+   */
+  consumeHitIframe(iframeMs: number): boolean {
+    if (!clockRunning) return false
+    if (clockMs - lastHitAtMs < iframeMs) return true
+    lastHitAtMs = clockMs
+    return false
+  },
+
+  /**
+   * Input: heal - เลือดที่ขอดูด, capPerSec - เพดานต่อวินาที
+   * Process: ให้ดูดได้ไม่เกินเพดานที่เหลือของวินาทีนี้
+   * Output: number (เลือดที่ได้จริง)
+   */
+  takeLifesteal(heal: number, capPerSec: number): number {
+    if (heal <= 0) return 0
+    if (!clockRunning) return heal
+    const granted = Math.max(0, Math.min(heal, capPerSec - lifestealHealedInWindow))
+    lifestealHealedInWindow += granted
+    return granted
   },
 
   /** สถานะ loop ของ wave ปัจจุบัน (WaveService เป็นคนเดียวที่แก้ค่าในนี้) */
@@ -206,6 +258,11 @@ export const RunCache = {
     stampCharacterId = -1
     pendingGold = 0
     runGoldTotal = 0
+    clockMs = 0
+    clockRunning = false
+    lastHitAtMs = Number.NEGATIVE_INFINITY
+    lifestealWindowStartMs = 0
+    lifestealHealedInWindow = 0
     enemyCacheWave = 0
     enemyStatsById.clear()
     waveLoop.waveNumber = 0

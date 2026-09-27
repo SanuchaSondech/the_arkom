@@ -37,6 +37,11 @@ export interface WaveTickResult {
   events: readonly WaveEvent[]
   durationSec: number
   remainingSec: number
+  /**
+   * ตัวคูณระยะห่างการสปอน ณ เฟรมนี้ (1.0 ต้น wave → ประมาณ 0.67 ปลาย wave = ผีเกิดถี่ขึ้น)
+   * ช่วงเวลาสปอนจริง = SpawnPlanEntry.intervalSec × spawnIntervalScale
+   */
+  spawnIntervalScale: number
 }
 
 /**
@@ -83,7 +88,7 @@ export interface IWaveService {
 
   /**
    * Input: waveNumber - หมายเลข wave (ไม่ส่ง = wave ปัจจุบัน)
-   * Process: สร้างแผนการสปอนลูกน้องของ wave นั้น (บอสไม่รวมอยู่ในแผน)
+   * Process: สร้างแผนการสปอนลูกน้องของ wave นั้น คูณอัตราเกิดตามเลข wave แล้ว (บอสไม่รวมอยู่ในแผน)
    * Output: SpawnPlanEntry[]
    */
   getSpawnPlan(waveNumber?: number): SpawnPlanEntry[]

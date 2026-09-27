@@ -86,7 +86,7 @@ export function clampStats(stats: CharacterStats): CharacterStats {
     merit:           Math.max(0, stats.merit),
     demerit:         Math.max(0, stats.demerit),
     range:           Math.max(1, stats.range),
-    cooldown:        Math.min(PLAYER_CONFIG.MAX_COOLDOWN_REDUCTION, stats.cooldown),
+    cooldown:        Math.max(PLAYER_CONFIG.MIN_COOLDOWN_STAT, stats.cooldown),
     speed:           Math.max(0, stats.speed),
     critical_chance: Math.min(PLAYER_CONFIG.MAX_CRITICAL_CHANCE, Math.max(0, stats.critical_chance)),
     critical_damage: Math.max(1, stats.critical_damage),
@@ -97,19 +97,20 @@ export function clampStats(stats: CharacterStats): CharacterStats {
 
 /**
  * Input: baseIntervalSec - คูลดาวน์พื้นฐานของสกิล (วินาที), cooldownStat - สเตตัส cooldown ของผู้เล่น (%)
- * Process: ลดคูลดาวน์ตามสเตตัส แล้วกำหนดไม่ให้ลดคูลดาวน์ต่ำกว่าที่กำหนด
+ * Process: สูตรเร่งความถี่ (haste): ช่วงเวลา = คูลดาวน์ / (1 + cooldown / 100)
+ *          ทุก 10 แต้มยิงถี่ขึ้น 10% เท่ากันเสมอ จึงไม่ต้องมีเพดานบน (0 = ปกติ, 100 = ถี่ขึ้น 2 เท่า, -20 = ช้าลง)
+ *          ติดลบได้ถึง MIN_COOLDOWN_STAT และไม่ให้ถี่กว่า MIN_SKILL_INTERVAL_SEC
  * Output: วินาทีระหว่างการยิงแต่ละครั้ง (number)
  */
 export function calcActualInterval(baseIntervalSec: number, cooldownStat: number): number {
-  const reduction = Math.min(PLAYER_CONFIG.MAX_COOLDOWN_REDUCTION, Math.max(0, cooldownStat))
-  const interval = baseIntervalSec * (1 - reduction / 100)
-  return Math.max(PLAYER_CONFIG.MIN_SKILL_INTERVAL_SEC, interval)
+  const haste = 1 + Math.max(PLAYER_CONFIG.MIN_COOLDOWN_STAT, cooldownStat) / 100
+  return Math.max(PLAYER_CONFIG.MIN_SKILL_INTERVAL_SEC, baseIntervalSec / haste)
 }
 
 /**
- * Input: currentHp, maxHp - เลือดปัจจุบันและสูงสุด, recovery - สเตตัสฟื้นฟูต่อวินาที, deltaSec - เวลาที่ผ่านไป
- * Process: ฟื้นเลือดตามเวลา โดยไม่ให้เกิน maxHp
- * Output: HP ใหม่หลังฟื้นฟู (number)
+ * Input: currentHp, maxHp - เลือดปัจจุบันและสูงสุด, recovery - สเตตัสฟื้นฟู, deltaSec - เวลาที่ผ่านไป
+ * Process: ฟื้นเลือด recovery / RECOVERY_DIVISOR ต่อวินาที โดยไม่ให้เกิน maxHp (ตายแล้วไม่ฟื้น)
+ * Output: HP ใหม่หลังฟื้นฟู (number, อาจมีทศนิยม)
  */
 export function applyRecovery(
   currentHp: number,
@@ -118,5 +119,6 @@ export function applyRecovery(
   deltaSec: number
 ): number {
   if (currentHp <= 0) return 0
-  return Math.min(maxHp, currentHp + recovery * deltaSec)
+  const perSec = Math.max(0, recovery) / PLAYER_CONFIG.RECOVERY_DIVISOR
+  return Math.min(maxHp, currentHp + perSec * Math.max(0, deltaSec))
 }

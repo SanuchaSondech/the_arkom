@@ -2,7 +2,17 @@ import { MasterDataManager } from '../../data_base/database_services'
 import type { DetailedEnemyDTO, DetailedWaveDTO } from '../../data_base/database_services'
 import { WAVE_CONFIG } from '../config/gameConfig'
 import type { SpriteSheetConfig } from '../../types'
-import { calcEnemyAttack, calcEnemyHp, calcSpawnInterval, calcWaveDuration, type EnemyKind } from '../formulas'
+import {
+  calcEnemyAttack,
+  calcEnemyHp,
+  calcSpawnInterval,
+  calcWaveAttackMultiplier,
+  calcWaveDuration,
+  calcWaveHpMultiplier,
+  calcWaveSpawnMultiplier,
+  calcWaveXpMultiplier,
+  type EnemyKind,
+} from '../formulas'
 
 /**
  * spawnHelper — เตรียมข้อมูลศัตรูและแผนการสปอนประจำ wave
@@ -42,7 +52,7 @@ export interface EnemyRuntimeStats {
 /** แผนการสปอนศัตรู 1 ชนิดใน wave หนึ่ง */
 export interface SpawnPlanEntry {
   enemyId: number
-  /** เว้นกี่วินาทีต่อการเกิด 1 ตัว (Infinity = ไม่สปอน) */
+  /** เว้นกี่วินาทีต่อการเกิด 1 ตัว ณ ต้น wave (คูณ spawnIntervalScale จาก tick() ระหว่าง wave) */
   intervalSec: number
   maxOnScreen: number
 }
@@ -123,19 +133,23 @@ export function getWaveByNumber(waveNumber: number): DetailedWaveDTO | null {
 }
 
 /**
- * Input: enemyId - ศัตรูที่จะเกิด, wave - wave ปัจจุบัน (null = ยังไม่มีข้อมูล wave)
- * Process: ดึงข้อมูลศัตรูฉบับเต็ม คูณตัวสเกลความยากประจำ wave และแนบข้อมูลสำหรับสร้าง sprite
+ * Input: enemyId - ศัตรูที่จะเกิด, waveNumber - หมายเลข wave, wave - ข้อมูล wave (null = ยังไม่มีข้อมูล)
+ * Process: ดึงข้อมูลศัตรูฉบับเต็ม → คูณตัวคูณความยากตามเลข wave (สูตร) × ตัวคูณของแมพ (ตาราง wave)
+ *          → EXP คูณตามเลข wave → แนบข้อมูลสำหรับสร้าง sprite
  * Output: EnemyRuntimeStats | null (null เมื่อหาศัตรูไม่เจอ)
  */
 export function buildEnemyStats(
   enemyId: number,
+  waveNumber: number,
   wave: DetailedWaveDTO | null
 ): EnemyRuntimeStats | null {
   const enemy = MasterDataManager.enemies.get(enemyId)
   if (!enemy) return null
 
-  const hpMultiplier = wave?.hp_multiplier ?? WAVE_CONFIG.FALLBACK_HP_MULTIPLIER
-  const attackMultiplier = wave?.attack_multiplier ?? WAVE_CONFIG.FALLBACK_ATTACK_MULTIPLIER
+  const hpMultiplier =
+    calcWaveHpMultiplier(waveNumber) * (wave?.hp_multiplier ?? WAVE_CONFIG.FALLBACK_HP_MULTIPLIER)
+  const attackMultiplier =
+    calcWaveAttackMultiplier(waveNumber) * (wave?.attack_multiplier ?? WAVE_CONFIG.FALLBACK_ATTACK_MULTIPLIER)
 
   return {
     enemyId: enemy.id,
@@ -149,25 +163,27 @@ export function buildEnemyStats(
     speed: enemy.speed,
     attack: calcEnemyAttack(enemy.attack, attackMultiplier),
     attackCooldown: enemy.attack_cooldown,
-    xpReward: enemy.xp_reward,
+    xpReward: Math.round(enemy.xp_reward * calcWaveXpMultiplier(waveNumber)),
     knockbackResist: enemy.knockback_resist,
   }
 }
 
 /**
- * Input: wave - wave ปัจจุบัน
- * Process: แปลง spawn_rate ของศัตรูแต่ละชนิดเป็นระยะห่างเวลา และเติมเพดานบนจอถ้าไม่ได้ระบุ
- *          ตัดบอสออกจากแผน เพราะบอสเกิดตอนหมดเวลา wave ไม่ได้เกิดระหว่างทาง
+ * Input: wave - ข้อมูล wave, waveNumber - หมายเลข wave
+ * Process: อัตราการเกิดของศัตรูแต่ละชนิด × ตัวคูณตามเลข wave → แปลงเป็นระยะห่างเวลา
+ *          เติมเพดานบนจอถ้าไม่ได้ระบุ และตัดบอสออก เพราะบอสเกิดตอนหมดเวลา wave
+ *          (ระหว่าง wave ให้คูณ intervalSec ด้วย WaveTickResult.spawnIntervalScale ของเฟรมนั้น)
  * Output: SpawnPlanEntry[]
  */
-export function buildSpawnPlan(wave: DetailedWaveDTO | null): SpawnPlanEntry[] {
+export function buildSpawnPlan(wave: DetailedWaveDTO | null, waveNumber: number): SpawnPlanEntry[] {
   if (!wave) return []
+  const spawnMultiplier = calcWaveSpawnMultiplier(waveNumber)
 
   return wave.enemies
     .filter((entry) => !entry.enemy || !isBoss(entry.enemy))
     .map((entry) => ({
       enemyId: entry.enemy_id,
-      intervalSec: calcSpawnInterval(entry.spawn_rate),
+      intervalSec: calcSpawnInterval(entry.spawn_rate * spawnMultiplier),
       maxOnScreen: entry.max_on_screen ?? WAVE_CONFIG.DEFAULT_MAX_ON_SCREEN,
     }))
     .filter((entry) => Number.isFinite(entry.intervalSec))

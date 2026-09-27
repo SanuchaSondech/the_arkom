@@ -3,6 +3,7 @@ import type { DetailedEnemyDTO } from '../../data_base/database_services'
 import { GameSessionManager } from '../../data_base/database_services'
 import {
   WavePhase,
+  calcSpawnRampMultiplier,
   defaultRng,
   nextWavePhase,
   pickOne,
@@ -58,6 +59,7 @@ export class WaveServiceImpl implements IWaveService {
     events: this.events,
     durationSec: 0,
     remainingSec: 0,
+    spawnIntervalScale: 1,
   }
   private readonly transition: WaveTransitionInput = {
     phase: WavePhase.SPAWNING,
@@ -120,6 +122,7 @@ export class WaveServiceImpl implements IWaveService {
     r.phase = phase
     r.durationSec = loop.durationSec
     r.remainingSec = Math.max(0, loop.durationSec - elapsedSec)
+    r.spawnIntervalScale = 1 / calcSpawnRampMultiplier(elapsedSec, loop.durationSec)
     return r
   }
 
@@ -140,7 +143,7 @@ export class WaveServiceImpl implements IWaveService {
   }
 
   public getSpawnPlan(waveNumber: number = this.getCurrentWave()): SpawnPlanEntry[] {
-    return buildSpawnPlan(getWaveByNumber(waveNumber))
+    return buildSpawnPlan(getWaveByNumber(waveNumber), waveNumber)
   }
 
   public getBoss(waveNumber: number = this.getCurrentWave()): DetailedEnemyDTO | null {

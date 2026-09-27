@@ -144,6 +144,14 @@ export interface IGameService {
   getSceneSetup(): SceneSetup | null
 
   /**
+   * Input: deltaSec - เวลาตั้งแต่เฟรมก่อน (วินาที)
+   * Process: เรียกทุกเฟรม — ฟื้นเลือดตาม recovery (recovery / 10 ต่อวินาที)
+   *          และเดินนาฬิกาที่ใช้กับช่วงอมตะหลังโดนตีและเพดานดูดเลือด
+   * Output: เลือดปัจจุบันหลังฟื้นฟู
+   */
+  tickPlayer(deltaSec: number): number
+
+  /**
    * Input: x, y - ตำแหน่งผู้เล่น
    * Process: บันทึกตำแหน่งลง session (เรียกทุกเฟรมได้ ไม่สร้างออบเจกต์ใหม่)
    * Output: void

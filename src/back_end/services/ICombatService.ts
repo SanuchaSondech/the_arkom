@@ -28,8 +28,10 @@ export interface HitTargetModifiers {
 
 /** ผลลัพธ์เมื่อศัตรูตีโดนผู้เล่น 1 ครั้ง */
 export interface EnemyHitResult {
-  /** ดาเมจที่เข้าตัวผู้เล่นจริง */
+  /** ดาเมจที่เข้าตัวผู้เล่นจริง (0 เมื่อ blocked) */
   damage: number
+  /** true = อยู่ในช่วงอมตะหลังโดนตีครั้งก่อน ไม่เสียเลือด (ต้องเรียก GameService.tickPlayer ทุกเฟรม) */
+  blocked: boolean
   /** เลือดผู้เล่นหลังโดนตี (เขียนกลับเข้า session แล้ว) */
   hp: number
   isDead: boolean
@@ -47,13 +49,14 @@ export interface ICombatService {
    *        target - debuff ที่ผีตัวนี้ติดอยู่ (ไม่ส่ง = ไม่มี)
    * Process: หาเลเวลสกิลและสเตตัสผู้เล่นจาก session → special tag ON_HIT ให้โบนัส %
    *          → คำนวณดาเมจ (ดิบ × โบนัส × รับเพิ่ม × คริ × เกราะ) → ทอยเอฟเฟกต์พิเศษ
+   *          → ถ้าเป็นดูดเลือด ฮีลผู้เล่นให้เลย (ไม่เกิน 3% ของเลือดสูงสุดต่อวินาที)
    * Output: PlayerHitResult | null (null เมื่อผู้เล่นไม่มีสกิลนี้ หรือยังไม่มี session)
    */
   processPlayerHit(skillId: number, enemyId: number, target?: HitTargetModifiers): PlayerHitResult | null
 
   /**
    * Input: enemyId - ศัตรูที่ตีโดนผู้เล่น
-   * Process: ใช้พลังโจมตีของศัตรูใน wave นี้ → หัก defense ผู้เล่น → ความสามารถเฉพาะตัว
+   * Process: ตรวจช่วงอมตะ → ใช้พลังโจมตีของศัตรูใน wave นี้ → หัก defense ผู้เล่น → ความสามารถเฉพาะตัว
    *          → special tag ON_HURT → หักเลือดแล้วเขียนกลับเข้า session
    * Output: EnemyHitResult | null (null เมื่อหาศัตรูไม่เจอ หรือยังไม่มี session)
    */
