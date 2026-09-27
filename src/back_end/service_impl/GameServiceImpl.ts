@@ -11,7 +11,7 @@ import {
   xpNeededForNextLevel,
 } from '../formulas'
 import { getWaveCount, resolveWaveDurationSec } from '../helpers'
-import { applyTagRewards, RunCache, runTags } from '../runtime'
+import { applyTagRewards, EnemyCache, LevelUpCounters, PlayerCache, RunClock, RunGold, runTags, WaveLoop } from '../runtime'
 import { SpecialTagTrigger } from '../special_tags'
 import type {
   BootTarget,
@@ -80,7 +80,7 @@ export class GameServiceImpl implements IGameService {
   public getSceneSetup(): SceneSetup | null {
     if (!GameSessionManager.isSessionActive()) return null
 
-    const stats = RunCache.getPlayerStats()
+    const stats = PlayerCache.getStats()
     if (!stats) return null
 
     const mapId = GameSessionManager.getSelectedMapId()
@@ -109,13 +109,13 @@ export class GameServiceImpl implements IGameService {
   }
 
   public tickPlayer(deltaSec: number): number {
-    RunCache.advanceClock(deltaSec * 1000)
+    RunClock.advance(deltaSec * 1000)
 
-    const stats = RunCache.getPlayerStats()
+    const stats = PlayerCache.getStats()
     if (!stats) return GameSessionManager.getPlayerHp()
 
     // tag ที่ทำงานเป็นจังหวะ (เช่น ฮีลทุกวินาที)
-    const rounds = RunCache.takeTagIntervals(deltaSec, SPECIAL_TAG_CONFIG.INTERVAL_SEC)
+    const rounds = RunClock.takeTagIntervals(deltaSec, SPECIAL_TAG_CONFIG.INTERVAL_SEC)
     for (let i = 0; i < rounds && GameSessionManager.getPlayerHp() > 0; i++) {
       applyTagRewards(runTags(SpecialTagTrigger.ON_INTERVAL, { damage: 0, playerStats: stats }), stats.maxHp)
     }
@@ -139,25 +139,25 @@ export class GameServiceImpl implements IGameService {
     const xpNeeded = xpNeededForNextLevel(level)
     const wave = GameSessionManager.getCurrentWave()
 
-    const loop = RunCache.waveLoop
+    const loop = WaveLoop.state
     const durationSec = loop.waveNumber === wave ? loop.durationSec : resolveWaveDurationSec(wave)
 
     h.hp = GameSessionManager.getPlayerHp()
-    h.maxHp = RunCache.getPlayerStats()?.maxHp ?? 0
+    h.maxHp = PlayerCache.getStats()?.maxHp ?? 0
     h.level = level
     h.xp = xp
     h.xpNeeded = xpNeeded
     h.xpRatio = xpNeeded > 0 ? Math.min(1, Math.max(0, xp) / xpNeeded) : 0
-    h.xpDebt = RunCache.getXpDebt()
+    h.xpDebt = LevelUpCounters.getXpDebt()
     h.wave = wave
     h.totalWaves = this.getTotalWaves()
     h.waveRemainingSec = Math.max(0, durationSec - GameSessionManager.getWaveElapsedSec())
-    h.runGold = RunCache.getRunGold()
+    h.runGold = RunGold.getTotal()
     return h
   }
 
   public getPauseInfo(): PauseInfo {
-    const stats = RunCache.getPlayerStats()
+    const stats = PlayerCache.getStats()
     return {
       stats,
       defenseReductionPct: Math.round(calcDefenseMitigation(stats?.defense ?? 0) * 10) / 10,
@@ -171,17 +171,17 @@ export class GameServiceImpl implements IGameService {
         .filter((d): d is DetailedItemDTO => d !== undefined),
       level: GameSessionManager.getPlayerLevel(),
       wave: GameSessionManager.getCurrentWave(),
-      runGold: RunCache.getRunGold(),
+      runGold: RunGold.getTotal(),
     }
   }
 
   public onEnemyKilled(enemyId: number): EnemyKilledResult | null {
     if (!GameSessionManager.isSessionActive()) return null
 
-    const enemy = RunCache.getEnemyStats(enemyId)
+    const enemy = EnemyCache.getStats(enemyId)
     if (!enemy) return null
 
-    const stats = RunCache.getPlayerStats()
+    const stats = PlayerCache.getStats()
     const luck = stats?.luck ?? 0
     const wave = GameSessionManager.getCurrentWave()
 
@@ -194,11 +194,11 @@ export class GameServiceImpl implements IGameService {
     }
 
     const gold = rollKillGold(enemy.kind, wave, luck)
-    RunCache.addRunGold(gold)
+    RunGold.add(gold)
 
     // หีบบอสมากับ event OPEN_BOSS_CHEST ของ WaveService แทน จะได้ไม่เปิดซ้ำสองทาง
     const chest = enemy.kind === 'boss' ? null : rollKillChest(enemy.kind, luck)
-    if (enemy.kind === 'boss') RunCache.waveLoop.bossDefeated = true
+    if (enemy.kind === 'boss') WaveLoop.state.bossDefeated = true
 
     const xpGain = this.progression.gainXp(enemy.xpReward)
 
@@ -221,14 +221,14 @@ export class GameServiceImpl implements IGameService {
     const wave = GameSessionManager.getCurrentWave()
     const wavesCleared = isWin ? wave : Math.max(0, wave - 1)
     const level = GameSessionManager.getPlayerLevel()
-    const goldEarned = RunCache.getRunGold()
+    const goldEarned = RunGold.getTotal()
 
     const bonusGold =
       LOOT_CONFIG.WAVE_CLEAR_GOLD * wavesCleared +
       (isWin ? Math.round(goldEarned * LOOT_CONFIG.WIN_GOLD_BONUS) : 0)
 
     // บันทึกเงินที่ค้าง + โบนัส ครั้งเดียว แล้วปิด session (ลบเซฟค้าง + ล้างแคช)
-    RunCache.flushGold(bonusGold)
+    RunGold.flush(bonusGold)
     this.save.changePhaseAndSave(isWin ? GamePhase.VICTORY : GamePhase.GAME_OVER)
 
     return {

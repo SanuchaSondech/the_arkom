@@ -10,7 +10,7 @@ import {
   type SkillCardDTO,
 } from '../helpers'
 import { SKILL_CONFIG } from '../config/gameConfig'
-import { PendingChoices, RunCache, SkillCooldowns } from '../runtime'
+import { LevelUpCounters, PendingChoices, PlayerCache, RunGold, SkillCooldowns } from '../runtime'
 import type {
   ChooseBranchResult,
   ChooseCardResult,
@@ -38,13 +38,13 @@ export class SkillServiceImpl implements ISkillService {
   }
 
   public getRerollsLeft(): number {
-    return Math.max(0, SKILL_CONFIG.FREE_REROLLS_PER_RUN - RunCache.getRerollsUsed())
+    return Math.max(0, SKILL_CONFIG.FREE_REROLLS_PER_RUN - LevelUpCounters.getRerollsUsed())
   }
 
   public rerollCards(): RerollResult | null {
     const pending = PendingChoices.getLevelUpCards()
     if (!pending || this.getRerollsLeft() <= 0) return null
-    RunCache.addReroll()
+    LevelUpCounters.addReroll()
 
     const owned = this.getOwnedSkills()
     const previous = new Set<number>()
@@ -64,7 +64,7 @@ export class SkillServiceImpl implements ISkillService {
   }
 
   public getSkipPenalty(): number {
-    return calcSkipPenalty(GameSessionManager.getPlayerLevel(), RunCache.getSkipsUsed() + 1)
+    return calcSkipPenalty(GameSessionManager.getPlayerLevel(), LevelUpCounters.getSkipsUsed() + 1)
   }
 
   public skipCards(): SkipResult | null {
@@ -78,13 +78,13 @@ export class SkillServiceImpl implements ISkillService {
     const xp = GameSessionManager.getPlayerXp()
     const fromBar = Math.min(xp, penalty)
     GameSessionManager.setPlayerXp(xp - fromBar)
-    RunCache.addXpDebt(penalty - fromBar)
-    RunCache.addSkip()
+    LevelUpCounters.addXpDebt(penalty - fromBar)
+    LevelUpCounters.addSkip()
 
     return {
       penalty,
-      skipsUsed: RunCache.getSkipsUsed(),
-      xpDebt: RunCache.getXpDebt(),
+      skipsUsed: LevelUpCounters.getSkipsUsed(),
+      xpDebt: LevelUpCounters.getXpDebt(),
       nextPenalty: this.getSkipPenalty(),
       progress: buildXpProgress(level, GameSessionManager.getPlayerXp()),
     }
@@ -98,7 +98,7 @@ export class SkillServiceImpl implements ISkillService {
   private buildCards(skillCards: readonly SkillCardDTO[]): LevelUpCardDTO[] {
     let cards: LevelUpCardDTO[] = [...skillCards]
     if (cards.length < SKILL_CONFIG.CARD_CHOICES) {
-      const maxHp = RunCache.getPlayerStats()?.maxHp ?? 0
+      const maxHp = PlayerCache.getStats()?.maxHp ?? 0
       cards = [...cards, ...buildFallbackCards(maxHp)]
     }
     PendingChoices.setLevelUpCards(cards)
@@ -111,7 +111,7 @@ export class SkillServiceImpl implements ISkillService {
     if (!card) return null
     PendingChoices.clearLevelUp()
 
-    const maxHp = RunCache.getPlayerStats()?.maxHp ?? 0
+    const maxHp = PlayerCache.getStats()?.maxHp ?? 0
     let hp = GameSessionManager.getPlayerHp()
     let amount = 0
 
@@ -122,10 +122,10 @@ export class SkillServiceImpl implements ISkillService {
       GameSessionManager.setPlayerHp(hp)
     } else if (card.kind === 'gold') {
       amount = card.amount
-      RunCache.addRunGold(amount)
+      RunGold.add(amount)
     }
 
-    return { kind, amount, hp, runGold: RunCache.getRunGold() }
+    return { kind, amount, hp, runGold: RunGold.getTotal() }
   }
 
   public chooseCard(skillId: number): ChooseCardResult | null {
@@ -193,7 +193,7 @@ export class SkillServiceImpl implements ISkillService {
    */
   private calcInterval(skillId: number): number {
     const level = GameSessionManager.getSkillLevel(skillId)
-    const stats = RunCache.getPlayerStats()
+    const stats = PlayerCache.getStats()
     if (level <= 0 || !stats) return 0
 
     return getSkillInterval({

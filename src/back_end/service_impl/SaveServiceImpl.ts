@@ -2,7 +2,7 @@ import { GamePhase, type ActiveRunSnapshot } from '../../types'
 import { GameSessionManager, SaveManager } from '../../data_base/database_services'
 import { AbilityRegistry } from '../domain/AbilityRegistry'
 import { clearWaveCache } from '../helpers/spawnHelper'
-import { RunCache, SkillCooldowns } from '../runtime'
+import { RunCache, RunGold, SkillCooldowns } from '../runtime'
 import type { ISaveService } from '../services/ISaveService'
 
 export class SaveServiceImpl implements ISaveService {
@@ -23,7 +23,7 @@ export class SaveServiceImpl implements ISaveService {
 
     const snapshot = GameSessionManager.getSnapshot()
     // snapshot ไม่มีช่องเก็บเงินระหว่างรอบ จึงบันทึกเงินที่ค้างลงเซฟถาวรไปพร้อมกัน
-    if (snapshot) RunCache.flushGold()
+    if (snapshot) RunGold.flush()
     return snapshot
   }
 
@@ -40,7 +40,7 @@ export class SaveServiceImpl implements ISaveService {
       // จบรอบแล้ว ไม่ว่าชนะหรือแพ้ — เซฟเล่นค้างไม่มีความหมายอีกต่อไป
       case GamePhase.GAME_OVER:
       case GamePhase.VICTORY:
-        RunCache.flushGold()
+        RunGold.flush()
         this.clearCheckpoint()
         AbilityRegistry.clearCache()
         clearWaveCache()

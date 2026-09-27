@@ -11,7 +11,7 @@ import {
   type WaveTransitionInput,
 } from '../formulas'
 import { buildSpawnPlan, findWaveBoss, findWaveElites, getWaveByNumber, resolveWaveDurationSec } from '../helpers'
-import { applyTagRewards, RunCache, runTags } from '../runtime'
+import { applyTagRewards, PlayerCache, runTags, WaveLoop } from '../runtime'
 import { SpecialTagTrigger } from '../special_tags'
 import type { IWaveService, SpawnPlanEntry, WaveEvent, WaveTickResult } from '../services/IWaveService'
 import { WaveEventType } from '../services/IWaveService'
@@ -77,12 +77,12 @@ export class WaveServiceImpl implements IWaveService {
 
   public tick(deltaSec: number, aliveMinions: number): WaveTickResult {
     const waveNumber = GameSessionManager.getCurrentWave()
-    const loop = RunCache.waveLoop
+    const loop = WaveLoop.state
 
     // wave ใหม่ หรือเพิ่งโหลดเซฟ → ตั้ง state loop จาก session
     // (back_end เขียนเฟสลง session ทุกครั้งที่เปลี่ยน ถ้าไม่ตรงกันแปลว่ามีคนโหลดเซฟทับ)
     if (loop.waveNumber !== waveNumber || toSubPhase(loop.phase) !== GameSessionManager.getWavePhase()) {
-      RunCache.resetWaveLoop(
+      WaveLoop.reset(
         waveNumber,
         fromSubPhase(GameSessionManager.getWavePhase()),
         this.getWaveDuration(waveNumber)
@@ -132,11 +132,11 @@ export class WaveServiceImpl implements IWaveService {
   }
 
   public notifyBossDefeated(): void {
-    RunCache.waveLoop.bossDefeated = true
+    WaveLoop.state.bossDefeated = true
   }
 
   public notifyChestResolved(): void {
-    RunCache.waveLoop.chestResolved = true
+    WaveLoop.state.chestResolved = true
   }
 
   public getCurrentWave(): number {
@@ -160,10 +160,10 @@ export class WaveServiceImpl implements IWaveService {
     GameSessionManager.setCurrentWave(next)
     GameSessionManager.setWaveElapsedSec(0)
     GameSessionManager.setWavePhase(WaveSubPhase.SPAWNING)
-    RunCache.resetWaveLoop(next, WavePhase.SPAWNING, this.getWaveDuration(next))
+    WaveLoop.reset(next, WavePhase.SPAWNING, this.getWaveDuration(next))
 
     // tag ตอนเริ่ม wave ใหม่ (เช่น ได้เลือด / เงินทุก wave)
-    const stats = RunCache.getPlayerStats()
+    const stats = PlayerCache.getStats()
     if (stats) applyTagRewards(runTags(SpecialTagTrigger.ON_WAVE_START, { damage: 0, playerStats: stats }), stats.maxHp)
 
     return next

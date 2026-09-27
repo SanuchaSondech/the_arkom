@@ -47,7 +47,7 @@ export interface WaveTickResult {
 /**
  * IWaveService — บริการควบคุม loop ของ wave
  *
- * เลข wave, เวลาที่ผ่านไป และเฟส back_end เก็บเอง (session + RunCache)
+ * เลข wave, เวลาที่ผ่านไป และเฟส back_end เก็บเอง (session + runtime/WaveLoop)
  * front_end เรียก tick() ทุกเฟรม แล้วทำตาม events ที่ได้กลับมา
  */
 export interface IWaveService {

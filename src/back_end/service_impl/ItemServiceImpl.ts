@@ -2,7 +2,7 @@ import type { DetailedItemDTO } from '../../data_base/database_services'
 import { GameSessionManager, MasterDataManager } from '../../data_base/database_services'
 import type { ChestType } from '../config/gameConfig'
 import { openChest } from '../helpers'
-import { PendingChoices, RunCache } from '../runtime'
+import { PendingChoices, PlayerCache } from '../runtime'
 import type { IItemService, TakeItemResult } from '../services/IItemService'
 
 export class ItemServiceImpl implements IItemService {
@@ -11,7 +11,7 @@ export class ItemServiceImpl implements IItemService {
     const pending = PendingChoices.getChest(chestType)
     if (pending) return [...pending]
 
-    const luck = RunCache.getPlayerStats()?.luck ?? 0
+    const luck = PlayerCache.getStats()?.luck ?? 0
     const items = openChest({ chestType, luck })
     if (items.length > 0) PendingChoices.setChest(chestType, items)
     return [...items]
@@ -26,8 +26,8 @@ export class ItemServiceImpl implements IItemService {
     GameSessionManager.setInventoryItemIds(itemIds)
 
     // ไอเทมเปลี่ยน = สเตตัสและ special tag ที่จำไว้ใช้ไม่ได้แล้ว
-    RunCache.invalidatePlayer()
-    const stats = RunCache.getPlayerStats()
+    PlayerCache.invalidate()
+    const stats = PlayerCache.getStats()
 
     if (stats && GameSessionManager.getPlayerHp() > stats.maxHp) {
       GameSessionManager.setPlayerHp(stats.maxHp)

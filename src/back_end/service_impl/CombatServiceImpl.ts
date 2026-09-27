@@ -2,7 +2,7 @@ import { GameSessionManager, MasterDataManager } from '../../data_base/database_
 import { PLAYER_CONFIG } from '../config/gameConfig'
 import { calcLifestealCapPerSec } from '../formulas'
 import { resolveEnemyHit, resolvePlayerHit, resolveSkillEffect } from '../helpers'
-import { applyTagRewards, RunCache, runTags } from '../runtime'
+import { applyTagRewards, EnemyCache, PlayerCache, RunClock, RunGold, runTags } from '../runtime'
 import { SpecialTagTrigger } from '../special_tags'
 import type {
   EnemyHitResult,
@@ -22,7 +22,7 @@ export class CombatServiceImpl implements ICombatService {
     if (level <= 0) return null
 
     const skill = MasterDataManager.skills.get(skillId, level)
-    const stats = RunCache.getPlayerStats()
+    const stats = PlayerCache.getStats()
     if (!skill || !stats) return null
 
     // 1) tag ตอนตีโดนทำงานก่อน เพื่อให้โบนัสของมันเข้าไปอยู่ในสูตรดาเมจ (ผ่านคริและเกราะ)
@@ -33,7 +33,7 @@ export class CombatServiceImpl implements ICombatService {
     })
 
     // 2) คำนวณดาเมจครั้งเดียวตามสูตรในเอกสาร
-    const enemy = RunCache.getEnemyStats(enemyId)
+    const enemy = EnemyCache.getStats(enemyId)
     const damage = resolvePlayerHit({
       skill,
       characterId: GameSessionManager.getSelectedCharacterId(),
@@ -54,7 +54,7 @@ export class CombatServiceImpl implements ICombatService {
 
     // 4) ดูดเลือด: หักเพดานต่อวินาทีแล้วฮีลเข้า session เลย
     if (effect && effect.lifesteal > 0) {
-      effect.lifesteal = RunCache.takeLifesteal(effect.lifesteal, calcLifestealCapPerSec(stats.maxHp))
+      effect.lifesteal = RunClock.takeLifesteal(effect.lifesteal, calcLifestealCapPerSec(stats.maxHp))
       const hp = GameSessionManager.getPlayerHp()
       if (hp > 0) GameSessionManager.setPlayerHp(Math.min(stats.maxHp, hp + effect.lifesteal))
     }
@@ -64,12 +64,12 @@ export class CombatServiceImpl implements ICombatService {
   }
 
   public processEnemyHit(enemyId: number): EnemyHitResult | null {
-    const enemy = RunCache.getEnemyStats(enemyId)
-    const stats = RunCache.getPlayerStats()
+    const enemy = EnemyCache.getStats(enemyId)
+    const stats = PlayerCache.getStats()
     if (!enemy || !stats) return null
 
     // ช่วงอมตะหลังโดนตี กันผีหลายตัวรุมตายในเฟรมเดียว
-    if (RunCache.consumeHitIframe(PLAYER_CONFIG.HIT_IFRAME_MS)) {
+    if (RunClock.consumeHitIframe(PLAYER_CONFIG.HIT_IFRAME_MS)) {
       const hp = GameSessionManager.getPlayerHp()
       return { damage: 0, blocked: true, preventedDeath: false, hp, isDead: hp <= 0 }
     }
@@ -106,7 +106,7 @@ export class CombatServiceImpl implements ICombatService {
           hp = Math.min(stats.maxHp, Math.max(1, lethal.heal))
           preventedDeath = true
         }
-        if (lethal.bonusGold > 0) RunCache.addRunGold(lethal.bonusGold)
+        if (lethal.bonusGold > 0) RunGold.add(lethal.bonusGold)
       }
     }
 
@@ -115,6 +115,6 @@ export class CombatServiceImpl implements ICombatService {
   }
 
   public getEnemyStats(enemyId: number): EnemyRuntimeStats | null {
-    return RunCache.getEnemyStats(enemyId)
+    return EnemyCache.getStats(enemyId)
   }
 }
