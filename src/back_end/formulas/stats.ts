@@ -17,11 +17,10 @@ export type ModifierMode = 'flat' | 'percent'
 /**
  * ตัวปรับสเตตัส 1 รายการ ใช้ได้ทั้งกับไอเทมและความสามารถเฉพาะตัวของตัวละคร
  *
- * REQUEST (data_base): `item_effect` ใน database.dbml มีแค่ `value`
- * ยังไม่มีฟิลด์บอกว่าค่านั้นเป็นหน่วยหรือเปอร์เซ็นต์
- * requirement.md ระบุว่า "ไอเทมส่วนใหญ่ให้เป็นหน่วย แต่มีไม่กี่ชิ้นที่ให้เป็น %"
- * → ขอเพิ่มฟิลด์ `is_percent boolean` (หรือ `mode varchar`) ในตาราง item_effect
- *   ระหว่างที่ยังไม่มี helper จะ map ให้เป็น 'flat' ทั้งหมดไปก่อน
+ * REQUEST (data_base) — ✅ ทำแล้ว: requirement.md ระบุว่า "ไอเทมส่วนใหญ่ให้เป็นหน่วย แต่มีไม่กี่ชิ้นที่ให้เป็น %"
+ * เคยขอฟิลด์บอกว่า `item_effect.value` เป็นหน่วยหรือเปอร์เซ็นต์
+ * → data_base เพิ่ม `is_percent boolean` ในตาราง item_effect ให้แล้ว
+ *   statsHelper.toItemModifiers แปลง is_percent = true เป็น 'percent' และ false เป็น 'flat'
  */
 export interface StatModifier {
   stat: StatKey
