@@ -32,24 +32,67 @@ export interface SkillCardDTO {
   triggersBranch: boolean
 }
 
+/** ความสัมพันธ์สกิลแม่ ↔ สกิลสายย่อย จากตาราง skill_branch */
+export interface BranchIndex {
+  /** สกิลทุกตัวที่เป็น "สายย่อย" ของสกิลอื่น */
+  branchIds: ReadonlySet<number>
+  /** สกิลสายย่อย → สกิลแม่ */
+  parentOf: ReadonlyMap<number, number>
+}
+
 /**
  * Input: ไม่มี
- * Process: รวบรวมสกิลทั้งหมดพร้อม category (skill_type) เพื่อใช้ถ่วงน้ำหนักการสุ่ม
+ * Process: ไล่ดึงสายย่อยของสกิลทุกตัวจาก master data มาทำเป็นดัชนี (เรียกตอนเปิดการ์ดเท่านั้น ไม่ใช่ทุกเฟรม)
+ * Output: BranchIndex
+ */
+export function buildBranchIndex(): BranchIndex {
+  const branchIds = new Set<number>()
+  const parentOf = new Map<number, number>()
+  for (const skill of MasterDataManager.skills.getAllRaw()) {
+    for (const b of MasterDataManager.skills.getBranches(skill.id)) {
+      branchIds.add(b.branch_skill_id)
+      parentOf.set(b.branch_skill_id, b.parent_skill_id)
+    }
+  }
+  return { branchIds, parentOf }
+}
+
+/**
+ * Input: owned - สกิลที่ผู้เล่นถืออยู่
+ * Process: รวบรวมสกิลที่มีสิทธิ์โผล่เป็นการ์ด พร้อม category (skill_type) สำหรับถ่วงน้ำหนัก
+ *          ตัดออก 2 แบบ: (1) สกิลสายย่อยที่ยังไม่ได้ถือ — ได้มาจากการแตกสายเท่านั้น
+ *          (2) สกิลแม่ที่ผู้เล่นแตกสายไปแล้ว — กลายร่างไปแล้ว ไม่ควรกลับมาเป็นการ์ดใหม่
  * Output: SkillCandidate[]
  */
-export function buildSkillCandidates(): SkillCandidate[] {
-  return MasterDataManager.skills.getAllRaw().map((skill) => {
-    const categoryIds = (skill.skill_types && skill.skill_types.length > 0)
-      ? skill.skill_types
-          .map((name) => MasterDataManager.lookups.skillTypeByName(name)?.id)
-          .filter((id): id is number => id !== undefined)
-      : MasterDataManager.skills.getTypeMappings(skill.id)
-          .map((m) => m.skill_type_id)
-    return {
-      skillId: skill.id,
-      categoryIds,
-    }
-  })
+export function buildSkillCandidates(owned: readonly OwnedSkill[] = []): SkillCandidate[] {
+  const ownedIds = new Set(owned.map((o) => o.skillId))
+  const { branchIds, parentOf } = buildBranchIndex()
+
+  const branchedParents = new Set<number>()
+  for (const id of ownedIds) {
+    const parent = parentOf.get(id)
+    if (parent !== undefined) branchedParents.add(parent)
+  }
+
+  return MasterDataManager.skills
+    .getAllRaw()
+    .filter((skill) => {
+      if (branchIds.has(skill.id) && !ownedIds.has(skill.id)) return false
+      if (branchedParents.has(skill.id)) return false
+      return true
+    })
+    .map((skill) => {
+      const categoryIds = (skill.skill_types && skill.skill_types.length > 0)
+        ? skill.skill_types
+            .map((name) => MasterDataManager.lookups.skillTypeByName(name)?.id)
+            .filter((id): id is number => id !== undefined)
+        : MasterDataManager.skills.getTypeMappings(skill.id)
+            .map((m) => m.skill_type_id)
+      return {
+        skillId: skill.id,
+        categoryIds,
+      }
+    })
 }
 
 /**
@@ -67,7 +110,7 @@ export function drawLevelUpCards(params: {
 
   const levelBySkillId = new Map(owned.map((o) => [o.skillId, o.level]))
   const drawnIds = drawSkillCards({
-    candidates: buildSkillCandidates(),
+    candidates: buildSkillCandidates(owned),
     owned,
     count,
     rng,

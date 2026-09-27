@@ -13,6 +13,15 @@ export interface ChooseCardResult {
   branchOptions: SkillBranchMasterData[] | null
 }
 
+/** ผลลัพธ์จากการเลือกสายย่อย */
+export interface ChooseBranchResult {
+  owned: OwnedSkill[]
+  /** สกิลใหม่ที่ถืออยู่แทนสกิลแม่ */
+  skillId: number
+  /** เลเวลของสกิลสายย่อย (เท่ากับเลเวลของสกิลแม่ตอนแตกสาย) */
+  level: number
+}
+
 /** ผลลัพธ์จากการเลือกการ์ดสำรอง */
 export interface ChooseFallbackResult {
   kind: FallbackCardKind
@@ -67,6 +76,15 @@ export interface ISkillService {
    * Output: ChooseCardResult
    */
   chooseCard(skillId: number): ChooseCardResult
+
+  /**
+   * Input: parentSkillId - สกิลที่เพิ่งถึงเลเวลแตกสาย, branchSkillId - สายย่อยที่ผู้เล่นเลือก (จาก branchOptions)
+   * Process: สกิลแม่ "กลายร่าง" เป็นสกิลสายย่อยที่เลเวลเดิม แล้วอัปต่อได้ถึงเลเวลสูงสุดตามปกติ
+   *          เช่น มีดหมอ Lv.5 → มีดหมอเพลิง Lv.5 → เลเวลอัปครั้งต่อไป Lv.6
+   *          หลังแตกสาย สกิลแม่และสายย่อยอื่นจะไม่โผล่เป็นการ์ดอีก
+   * Output: ChooseBranchResult | null (null = สกิลแม่ยังไม่ถึงเลเวลแตกสาย หรือสายนี้ไม่ใช่ของสกิลแม่)
+   */
+  chooseBranch(parentSkillId: number, branchSkillId: number): ChooseBranchResult | null
 
   /**
    * Input: skillId - สกิลที่ถืออยู่

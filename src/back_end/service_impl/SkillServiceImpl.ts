@@ -5,6 +5,7 @@ import { buildFallbackCards, drawLevelUpCards, getSkillInterval, type LevelUpCar
 import { SKILL_CONFIG } from '../config/gameConfig'
 import { RunCache } from '../runtime'
 import type {
+  ChooseBranchResult,
   ChooseCardResult,
   ChooseFallbackResult,
   FallbackCardKind,
@@ -64,6 +65,22 @@ export class SkillServiceImpl implements ISkillService {
       level,
       branchOptions: branches.length > 0 ? branches : null,
     }
+  }
+
+  public chooseBranch(parentSkillId: number, branchSkillId: number): ChooseBranchResult | null {
+    const level = GameSessionManager.getSkillLevel(parentSkillId)
+    if (level < SKILL_CONFIG.BRANCH_LEVEL) return null
+
+    const isValid = this.getBranchOptions(parentSkillId).some((b) => b.branch_skill_id === branchSkillId)
+    if (!isValid) return null
+
+    // แทนที่สกิลแม่ด้วยสายย่อยในตำแหน่งเดิม เลเวลเดิม
+    const owned = this.getOwnedSkills().map((o) =>
+      o.skillId === parentSkillId ? { skillId: branchSkillId, level } : o
+    )
+    this.saveOwnedSkills(owned)
+
+    return { owned: this.getOwnedSkills(), skillId: branchSkillId, level }
   }
 
   public getInterval(skillId: number): number {
