@@ -94,6 +94,21 @@ export interface ISkillService {
   getInterval(skillId: number): number
 
   /**
+   * Input: deltaSec - เวลาตั้งแต่เฟรมก่อน (วินาที) — เรียกทุกเฟรมตอนเกมกำลังเล่น (ไม่ต้องเรียกตอนหยุดเกม)
+   * Process: นับคูลดาวน์ของทุกสกิลที่ถืออยู่ สกิลที่หมดคูลดาวน์แล้วถูกคืนมาให้ยิง และเริ่มนับรอบใหม่ทันที
+   *          สกิลที่เพิ่งได้มาพร้อมยิงทันที เวลาที่เหลือถูกบันทึกไปกับ checkpoint
+   * Output: readonly number[] — skillId ที่ต้องยิงในเฟรมนี้ (array ใช้ซ้ำทุกเฟรม อ่านให้เสร็จในเฟรมนั้น)
+   */
+  tickCooldowns(deltaSec: number): readonly number[]
+
+  /**
+   * Input: skillId - สกิลที่ถืออยู่
+   * Process: เวลาที่เหลือก่อนสกิลนี้ยิงครั้งถัดไป สำหรับวาดวงคูลดาวน์บน HUD
+   * Output: วินาที (0 = พร้อมยิง หรือยังไม่เคยนับ)
+   */
+  getCooldownRemaining(skillId: number): number
+
+  /**
    * Input: skillId - สกิล, level - เลเวล (ไม่ส่ง = เลเวลที่ถืออยู่ใน session)
    * Process: ดึงข้อมูลสกิลฉบับเต็มสำหรับวาด HUD หรือสร้างกระสุน
    * Output: DetailedSkillDTO | null

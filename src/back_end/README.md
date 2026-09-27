@@ -128,8 +128,11 @@ update(_time: number, deltaMs: number) {
 ## 6. สกิลยิง / ตีโดนผี
 
 ```ts
-// คูลดาวน์ (วินาที) — ถามใหม่หลังเลือกการ์ดหรือเก็บไอเทม ไม่ต้องถามทุกเฟรม
-const intervalSec = SkillService.getInterval(skillId)
+// ทุกเฟรมตอนเกมกำลังเล่น: Back-End นับคูลดาวน์ให้ แล้วบอกว่าสกิลไหนต้องยิงเฟรมนี้
+for (const skillId of SkillService.tickCooldowns(deltaMs / 1000)) {
+  this.fireSkill(skillId)                     // สร้างกระสุน / เอฟเฟกต์ของสกิลนั้น
+}
+const leftSec = SkillService.getCooldownRemaining(skillId)   // วาดวงคูลดาวน์บน HUD
 
 onBulletHit(skillId: number, enemy: EnemyObject) {
   // ตัวที่ 3 ไม่บังคับ: debuff ที่ผีตัวนี้ติดอยู่ (Front-End ถือไว้ในออบเจกต์ผีเอง)

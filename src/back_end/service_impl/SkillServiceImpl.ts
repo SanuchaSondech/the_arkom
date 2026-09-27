@@ -3,7 +3,7 @@ import { GameSessionManager, MasterDataManager } from '../../data_base/database_
 import { canUpgrade, needsBranchChoice, type OwnedSkill } from '../formulas'
 import { buildFallbackCards, drawLevelUpCards, getSkillInterval, type LevelUpCardDTO } from '../helpers'
 import { SKILL_CONFIG } from '../config/gameConfig'
-import { RunCache } from '../runtime'
+import { RunCache, SkillCooldowns } from '../runtime'
 import type {
   ChooseBranchResult,
   ChooseCardResult,
@@ -60,6 +60,8 @@ export class SkillServiceImpl implements ISkillService {
       ? this.getBranchOptions(skillId)
       : []
 
+    if (level !== current) SkillCooldowns.invalidateIntervals()
+
     return {
       owned: this.getOwnedSkills(),
       level,
@@ -79,11 +81,33 @@ export class SkillServiceImpl implements ISkillService {
       o.skillId === parentSkillId ? { skillId: branchSkillId, level } : o
     )
     this.saveOwnedSkills(owned)
+    SkillCooldowns.transfer(parentSkillId, branchSkillId)
 
     return { owned: this.getOwnedSkills(), skillId: branchSkillId, level }
   }
 
+  /** คำนวณความยาวคูลดาวน์ใหม่ (ถูกเรียกเมื่อ SkillCooldowns ยังไม่ได้จำค่าไว้) — ผูกกับ this ไว้แล้ว */
+  private readonly computeInterval = (skillId: number): number => this.calcInterval(skillId)
+
+  public tickCooldowns(deltaSec: number): readonly number[] {
+    SkillCooldowns.ensureLoaded(GameSessionManager.getSkillCooldowns())
+    return SkillCooldowns.tick(deltaSec, GameSessionManager.getEquippedSkills(), this.computeInterval)
+  }
+
+  public getCooldownRemaining(skillId: number): number {
+    return SkillCooldowns.remainingOf(skillId)
+  }
+
   public getInterval(skillId: number): number {
+    return SkillCooldowns.intervalOf(skillId, this.computeInterval)
+  }
+
+  /**
+   * Input: skillId - สกิลที่ถืออยู่
+   * Process: คำนวณคูลดาวน์จริงจากเลเวลสกิลและสเตตัสใน session รวมโบนัสจากความสามารถเฉพาะตัว
+   * Output: วินาที (0 เมื่อยังไม่มีสกิลนี้)
+   */
+  private calcInterval(skillId: number): number {
     const level = GameSessionManager.getSkillLevel(skillId)
     const stats = RunCache.getPlayerStats()
     if (level <= 0 || !stats) return 0

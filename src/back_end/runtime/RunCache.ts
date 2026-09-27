@@ -3,6 +3,7 @@ import { GameSessionManager, MasterDataManager, SaveManager } from '../../data_b
 import { WavePhase } from '../formulas'
 import { buildEnemyStats, buildPlayerStats, getWaveByNumber, type EnemyRuntimeStats } from '../helpers'
 import { getSpecialTagHandler } from '../special_tags'
+import { SkillCooldowns } from './SkillCooldowns'
 
 /** tag ที่เตือนไปแล้ว — เตือนครั้งเดียวต่อชื่อ ไม่รก console */
 const warnedUnknownTags = new Set<string>()
@@ -70,6 +71,7 @@ function validatePlayerStamp(): void {
   if (inventory !== stampInventory || characterId !== stampCharacterId) {
     playerStats = null
     activeTags = null
+    SkillCooldowns.invalidateIntervals()
     stampInventory = inventory
     stampCharacterId = characterId
   }
@@ -142,6 +144,7 @@ export const RunCache = {
     playerStats = null
     activeTags = null
     stampInventory = null
+    SkillCooldowns.invalidateIntervals()
   },
 
   /**
@@ -281,6 +284,7 @@ export const RunCache = {
    * Output: void
    */
   clear(): void {
+    SkillCooldowns.clear()
     playerStats = null
     activeTags = null
     stampInventory = null

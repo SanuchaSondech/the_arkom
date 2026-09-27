@@ -2,11 +2,16 @@ import { GamePhase } from '../../types'
 import { GameSessionManager, SaveManager } from '../../data_base/database_services'
 import { AbilityRegistry } from '../domain/AbilityRegistry'
 import { clearWaveCache } from '../helpers/spawnHelper'
-import { RunCache } from '../runtime'
+import { RunCache, SkillCooldowns } from '../runtime'
 import type { ISaveService } from '../services/ISaveService'
 
 export class SaveServiceImpl implements ISaveService {
   public saveCheckpoint(): boolean {
+    // เวลาคูลดาวน์นับอยู่ฝั่ง back_end เขียนลง session ก่อนถ่าย snapshot เพื่อให้เล่นต่อได้ตรงจุดเดิม
+    if (GameSessionManager.isSessionActive() && SkillCooldowns.isLoaded()) {
+      GameSessionManager.setSkillCooldowns(SkillCooldowns.exportSnapshot(GameSessionManager.getEquippedSkills()))
+    }
+
     const snapshot = GameSessionManager.getSnapshot()
     if (!snapshot) return false
 
