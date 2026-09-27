@@ -201,19 +201,22 @@ onReroll() {
 }
 
 onSkip() {
-  const r = SkillService.skipCards()     // { penalty, skipsUsed, xpDebt, nextPenalty, progress }
+  const r = SkillService.skipCards()     // { penalty, skipsUsed, xpDebt, nextPenalty, progress } | null (กดซ้ำ = null)
   // ปิดหน้าการ์ด (หรือเปิดชุดถัดไปถ้าเลเวลอัปหลายครั้ง)
 }
 
 onPickCard(card: LevelUpCardDTO) {
   if (card.kind === 'skill') {
-    const r = SkillService.chooseCard(card.skill.id)   // { owned, level, branchOptions }
+    const r = SkillService.chooseCard(card.skill.id)   // { owned, level, branchOptions } | null
+    if (!r) return                                     // กดซ้ำ / ไม่ใช่การ์ดในชุดนี้ → ไม่ทำอะไร
     if (r.branchOptions) { /* สกิลถึงเลเวล 5 ให้แสดงหน้าเลือกสายย่อย */ }
   } else {
-    const r = SkillService.chooseFallback(card.kind)   // { kind, amount, hp, runGold }
+    const r = SkillService.chooseFallback(card.kind)   // { kind, amount, hp, runGold } | null
   }
   // ถ้า times > 1 ให้เปิดการ์ดชุดใหม่อีกรอบ
 }
+// back_end จำการ์ดชุดที่ยื่นให้ไว้จนกว่าจะเลือก/ข้าม: เรียก drawCards() ซ้ำได้ชุดเดิม,
+// เลือกการ์ดที่ไม่อยู่ในชุด หรือกดซ้ำหลังเลือกแล้ว จะได้ null (กันดับเบิลคลิกอัป 2 เลเวล)
 ```
 
 ## 9. หีบ + ไอเทม
@@ -225,7 +228,8 @@ openChest(type: ChestType) {
 }
 
 onPickItem(itemId: number, type: ChestType) {
-  const { stats } = ItemService.takeItem(itemId)   // สเตตัสใหม่ทันที อัปเดต UI ได้เลย
+  const r = ItemService.takeItem(itemId)   // { itemIds, stats } | null — สเตตัสใหม่ทันที
+  if (!r) return                           // กดซ้ำ / ไอเทมไม่อยู่ในหีบนี้ → ไม่ทำอะไร
   if (type === ChestType.BOSS) WaveService.notifyChestResolved()
 }
 ```

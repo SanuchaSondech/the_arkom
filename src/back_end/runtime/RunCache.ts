@@ -3,6 +3,7 @@ import { GameSessionManager, MasterDataManager, SaveManager } from '../../data_b
 import { WavePhase } from '../formulas'
 import { buildEnemyStats, buildPlayerStats, getWaveByNumber, type EnemyRuntimeStats } from '../helpers'
 import { getSpecialTagHandler } from '../special_tags'
+import { PendingChoices } from './PendingChoices'
 import { SkillCooldowns } from './SkillCooldowns'
 
 /** tag ที่เตือนไปแล้ว — เตือนครั้งเดียวต่อชื่อ ไม่รก console */
@@ -63,8 +64,6 @@ let rerollsUsed = 0
 let skipsUsed = 0
 /** EXP ที่ติดหนี้จากการข้าม (session บีบ XP ต่ำสุด 0 จึงเก็บส่วนที่ติดลบไว้ที่นี่) */
 let xpDebt = 0
-/** skillId ของการ์ดชุดล่าสุดที่ยื่นให้ผู้เล่น (สุ่มใหม่แล้วไม่ให้ซ้ำชุดเดิม) */
-const lastDrawnSkillIds = new Set<number>()
 
 /** เงินที่เก็บได้ในรอบนี้ แต่ยังไม่ได้บันทึกลงเซฟถาวร */
 let pendingGold = 0
@@ -326,25 +325,6 @@ export const RunCache = {
     xpDebt = Math.max(0, xpDebt + amount)
   },
 
-  /**
-   * Input: skillIds - skillId ของการ์ดสกิลที่เพิ่งยื่นให้ผู้เล่น
-   * Process: จำชุดล่าสุดไว้ สำหรับสุ่มใหม่ให้ไม่ซ้ำชุดเดิม
-   * Output: void
-   */
-  rememberDrawnSkills(skillIds: readonly number[]): void {
-    lastDrawnSkillIds.clear()
-    for (const id of skillIds) lastDrawnSkillIds.add(id)
-  },
-
-  /**
-   * Input: ไม่มี
-   * Process: อ่าน skillId ของการ์ดชุดล่าสุดที่ยื่นให้ผู้เล่น (ใช้กันซ้ำตอนสุ่มใหม่)
-   * Output: ReadonlySet<number>
-   */
-  getLastDrawnSkills(): ReadonlySet<number> {
-    return lastDrawnSkillIds
-  },
-
   /** สถานะ loop ของ wave ปัจจุบัน (WaveService เป็นคนเดียวที่แก้ค่าในนี้) */
   waveLoop,
 
@@ -369,6 +349,7 @@ export const RunCache = {
    */
   clear(): void {
     SkillCooldowns.clear()
+    PendingChoices.clear()
     playerStats = null
     activeTags = null
     stampInventory = null
@@ -384,7 +365,6 @@ export const RunCache = {
     rerollsUsed = 0
     skipsUsed = 0
     xpDebt = 0
-    lastDrawnSkillIds.clear()
     enemyCacheWave = 0
     enemyStatsById.clear()
     waveLoop.waveNumber = 0

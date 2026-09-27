@@ -78,6 +78,7 @@ export interface ISkillService {
    * Process: สุ่มการ์ดสกิลจากสกิลที่ถืออยู่ใน session ตามกติกาถ่วงน้ำหนัก พร้อมข้อมูลเลเวลหลังอัป
    *          ถ้าได้การ์ดสกิลไม่ครบ 5 ใบ (เช่น ทุกสกิลเต็มแล้ว) เติมการ์ดสำรอง "ฮีล" และ "เงิน" ต่อท้าย
    *          จึงไม่มีทางได้หน้าจอการ์ดว่าง
+   *          ชุดนี้ถูกจำไว้จนกว่าผู้เล่นจะเลือก/ข้าม — เรียกซ้ำระหว่างนั้นได้ชุดเดิม (ไม่นับเป็นการสุ่มใหม่)
    * Output: LevelUpCardDTO[] — เช็ก card.kind: 'skill' → chooseCard(), 'heal' / 'gold' → chooseFallback()
    */
   drawCards(): LevelUpCardDTO[]
@@ -93,7 +94,7 @@ export interface ISkillService {
    * Input: ไม่มี
    * Process: ใช้สิทธิ์สุ่มใหม่ 1 ครั้ง แล้วสุ่มการ์ดชุดใหม่ที่ไม่ซ้ำชุดก่อน
    *          (ถ้าสกิลที่เหลือไม่พอ จะเติมจากชุดเดิม แล้วค่อยเติมการ์ดสำรอง)
-   * Output: RerollResult | null (null = สิทธิ์สุ่มใหม่หมดแล้ว ชุดการ์ดเดิมยังใช้ได้)
+   * Output: RerollResult | null (null = สิทธิ์สุ่มใหม่หมดแล้ว หรือไม่มีหน้าการ์ดค้างอยู่ — ชุดการ์ดเดิมยังใช้ได้)
    */
   rerollCards(): RerollResult | null
 
@@ -109,24 +110,26 @@ export interface ISkillService {
    * Process: ไม่รับสกิลรอบนี้ — ครั้งที่ n หัก EXP need(L) × 20% × n (สูงสุด 100%)
    *          หักจากหลอดปัจจุบันก่อน ถ้าไม่พอ ส่วนที่เหลือกลายเป็นหนี้ที่ต้องเก็บคืนก่อน EXP ใหม่จะเข้าหลอด
    *          ไม่มีการลดเลเวล
-   * Output: SkipResult
+   * Output: SkipResult | null (null = ไม่มีหน้าการ์ดค้างอยู่ เช่น กดซ้ำ)
    */
-  skipCards(): SkipResult
+  skipCards(): SkipResult | null
 
   /**
    * Input: kind - การ์ดสำรองที่เลือก ('heal' | 'gold')
    * Process: heal → ฮีลเลือดให้เลย (ไม่เกินเลือดสูงสุด), gold → บวกเงินระหว่างรอบ
-   * Output: ChooseFallbackResult
+   *          ใช้ได้เฉพาะการ์ดสำรองที่อยู่ในชุดที่ยื่นให้ เลือกแล้วชุดนั้นปิดทันที
+   * Output: ChooseFallbackResult | null (null = ไม่ได้ยื่นการ์ดนี้ให้ หรือเลือกไปแล้ว)
    */
-  chooseFallback(kind: FallbackCardKind): ChooseFallbackResult
+  chooseFallback(kind: FallbackCardKind): ChooseFallbackResult | null
 
   /**
    * Input: skillId - สกิลที่ผู้เล่นเลือกจากการ์ด
    * Process: อัปเลเวลหรือเพิ่มสกิลใหม่ (ไม่เกินเลเวลสูงสุด) แล้วเขียนกลับเข้า session
    *          ถ้าเลเวลใหม่ถึงจุดแตกสายและสกิลมีสายย่อย จะคืนตัวเลือกสายมาด้วย
-   * Output: ChooseCardResult
+   *          ใช้ได้เฉพาะสกิลที่อยู่ในชุดการ์ดที่ยื่นให้ เลือกแล้วชุดนั้นปิดทันที
+   * Output: ChooseCardResult | null (null = ไม่ได้ยื่นการ์ดนี้ให้ หรือเลือกไปแล้ว เช่น ดับเบิลคลิก)
    */
-  chooseCard(skillId: number): ChooseCardResult
+  chooseCard(skillId: number): ChooseCardResult | null
 
   /**
    * Input: parentSkillId - สกิลที่เพิ่งถึงเลเวลแตกสาย, branchSkillId - สายย่อยที่ผู้เล่นเลือก (จาก branchOptions)

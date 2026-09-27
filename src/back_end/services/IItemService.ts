@@ -21,6 +21,7 @@ export interface IItemService {
    * Input: chestType - ประเภทหีบ
    * Process: สุ่มตัวเลือกไอเทมตามช่วงความหายากของหีบ โดยใช้ luck ของผู้เล่นใน session
    *          (หีบธรรมดา 5 ใบ F-C, หีบหัวหน้า 5 ใบ D-A, หีบบอส 3 ใบ S)
+   *          หีบถูกจำไว้จนกว่าผู้เล่นจะเลือก — เปิดหีบประเภทเดิมซ้ำระหว่างนั้นได้ชุดเดิม
    * Output: DetailedItemDTO[] — ผู้เล่นเลือก 1 ชิ้นจากรายการนี้
    */
   openChest(chestType: ChestType): DetailedItemDTO[]
@@ -29,9 +30,10 @@ export interface IItemService {
    * Input: itemId - ไอเทมที่ผู้เล่นเลือก
    * Process: เพิ่มเข้ากระเป๋าใน session → คำนวณสเตตัสใหม่ทันที
    *          → ถ้าเลือดสูงสุดลดลงต่ำกว่าเลือดปัจจุบัน จะบีบเลือดลงตาม
-   * Output: TakeItemResult
+   *          ใช้ได้เฉพาะไอเทมในหีบที่เปิดให้ เลือกแล้วหีบนั้นปิดทันที
+   * Output: TakeItemResult | null (null = ไอเทมนี้ไม่อยู่ในหีบ หรือเลือกไปแล้ว เช่น ดับเบิลคลิก)
    */
-  takeItem(itemId: number): TakeItemResult
+  takeItem(itemId: number): TakeItemResult | null
 
   /**
    * Input: ไม่มี

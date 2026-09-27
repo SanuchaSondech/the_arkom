@@ -10,7 +10,7 @@ import {
   type SkillCardDTO,
 } from '../helpers'
 import { SKILL_CONFIG } from '../config/gameConfig'
-import { RunCache, SkillCooldowns } from '../runtime'
+import { PendingChoices, RunCache, SkillCooldowns } from '../runtime'
 import type {
   ChooseBranchResult,
   ChooseCardResult,
@@ -31,6 +31,9 @@ export class SkillServiceImpl implements ISkillService {
   }
 
   public drawCards(): LevelUpCardDTO[] {
+    // หน้าการ์ดยังค้างอยู่ (เช่น front_end เปิดหน้าซ้ำ) → คืนชุดเดิม ไม่ให้กลายเป็นสุ่มใหม่ฟรี
+    const pending = PendingChoices.getLevelUpCards()
+    if (pending) return [...pending]
     return this.buildCards(drawLevelUpCards({ owned: this.getOwnedSkills() }))
   }
 
@@ -39,11 +42,14 @@ export class SkillServiceImpl implements ISkillService {
   }
 
   public rerollCards(): RerollResult | null {
-    if (this.getRerollsLeft() <= 0) return null
+    const pending = PendingChoices.getLevelUpCards()
+    if (!pending || this.getRerollsLeft() <= 0) return null
     RunCache.addReroll()
 
     const owned = this.getOwnedSkills()
-    const skillCards = drawLevelUpCards({ owned, exclude: RunCache.getLastDrawnSkills() })
+    const previous = new Set<number>()
+    for (const card of pending) if (card.kind === 'skill') previous.add(card.skill.id)
+    const skillCards = drawLevelUpCards({ owned, exclude: previous })
 
     // สกิลที่ไม่ซ้ำชุดเดิมมีไม่พอ → เติมจากสกิลที่เหลือ (รวมชุดเดิม) ให้ได้จำนวนเท่าที่เป็นไปได้
     if (skillCards.length < SKILL_CONFIG.CARD_CHOICES) {
@@ -61,7 +67,10 @@ export class SkillServiceImpl implements ISkillService {
     return calcSkipPenalty(GameSessionManager.getPlayerLevel(), RunCache.getSkipsUsed() + 1)
   }
 
-  public skipCards(): SkipResult {
+  public skipCards(): SkipResult | null {
+    if (!PendingChoices.getLevelUpCards()) return null
+    PendingChoices.clearLevelUp()
+
     const level = GameSessionManager.getPlayerLevel()
     const penalty = this.getSkipPenalty()
 
@@ -83,30 +92,35 @@ export class SkillServiceImpl implements ISkillService {
 
   /**
    * Input: skillCards - การ์ดสกิลที่สุ่มได้
-   * Process: จำชุดนี้ไว้สำหรับสุ่มใหม่ แล้วเติมการ์ดสำรองถ้าการ์ดสกิลไม่ครบ
-   * Output: LevelUpCardDTO[]
+   * Process: เติมการ์ดสำรองถ้าการ์ดสกิลไม่ครบ แล้วจำชุดนี้ไว้เป็นชุดที่รอผู้เล่นเลือก
+   * Output: LevelUpCardDTO[] (สำเนา — front_end แก้ได้โดยไม่กระทบชุดที่จำไว้)
    */
   private buildCards(skillCards: readonly SkillCardDTO[]): LevelUpCardDTO[] {
-    RunCache.rememberDrawnSkills(skillCards.map((c) => c.skill.id))
-    const cards: LevelUpCardDTO[] = [...skillCards]
-    if (cards.length >= SKILL_CONFIG.CARD_CHOICES) return cards
-
-    const maxHp = RunCache.getPlayerStats()?.maxHp ?? 0
-    return [...cards, ...buildFallbackCards(maxHp)]
+    let cards: LevelUpCardDTO[] = [...skillCards]
+    if (cards.length < SKILL_CONFIG.CARD_CHOICES) {
+      const maxHp = RunCache.getPlayerStats()?.maxHp ?? 0
+      cards = [...cards, ...buildFallbackCards(maxHp)]
+    }
+    PendingChoices.setLevelUpCards(cards)
+    return [...cards]
   }
 
-  public chooseFallback(kind: FallbackCardKind): ChooseFallbackResult {
+  public chooseFallback(kind: FallbackCardKind): ChooseFallbackResult | null {
+    // ต้องเป็นการ์ดที่ยื่นให้จริง ใช้จำนวนตามที่ผู้เล่นเห็นบนการ์ด
+    const card = PendingChoices.findFallback(kind)
+    if (!card) return null
+    PendingChoices.clearLevelUp()
+
     const maxHp = RunCache.getPlayerStats()?.maxHp ?? 0
-    const card = buildFallbackCards(maxHp).find((c) => c.kind === kind)
     let hp = GameSessionManager.getPlayerHp()
     let amount = 0
 
-    if (card?.kind === 'heal' && hp > 0) {
+    if (card.kind === 'heal' && hp > 0) {
       const healed = Math.min(maxHp, hp + card.amount)
       amount = healed - hp
       hp = healed
       GameSessionManager.setPlayerHp(hp)
-    } else if (card?.kind === 'gold') {
+    } else if (card.kind === 'gold') {
       amount = card.amount
       RunCache.addRunGold(amount)
     }
@@ -114,7 +128,11 @@ export class SkillServiceImpl implements ISkillService {
     return { kind, amount, hp, runGold: RunCache.getRunGold() }
   }
 
-  public chooseCard(skillId: number): ChooseCardResult {
+  public chooseCard(skillId: number): ChooseCardResult | null {
+    // ต้องเป็นการ์ดในชุดที่ยื่นให้ และยังไม่ได้เลือก (กันดับเบิลคลิกแล้วอัป 2 เลเวล)
+    if (!PendingChoices.hasSkillCard(skillId)) return null
+    PendingChoices.clearLevelUp()
+
     const current = GameSessionManager.getSkillLevel(skillId)
 
     // session ไม่กันเลเวลเกินเพดาน back_end จึงต้องตรวจเองก่อนอัป
