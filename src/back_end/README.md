@@ -1,12 +1,50 @@
 # Back-End — คู่มือสำหรับ Front-End
 
-Front-End เรียก Back-End ผ่าน `back_end/services` **ที่เดียว** ไม่ต้อง import `data_base` เลย
-ข้อมูลของรอบที่กำลังเล่น (ตัวละคร, เลเวลสกิล, สเตตัส, เลือด, EXP, wave) Back-End อ่านจาก session เอง
-Front-End จึงส่งมาแค่ "เกิดอะไรขึ้น" เช่น สกิลไหนโดนผีตัวไหน
+## อ่านแค่นี้ก่อน
+
+1. **import จาก `back_end/services` ที่เดียว** — ไม่ต้องเรียก `data_base` เอง
+2. **ไม่ต้องส่งข้อมูลผู้เล่นมา** — Back-End รู้เองว่าเล่นตัวไหน สกิลเลเวลเท่าไหร่ เลือดเหลือเท่าไหร่
+   Front-End บอกแค่ "เกิดอะไรขึ้น" เช่น สกิล 3 โดนผี 12
+3. **ทุกเฟรมเรียก 4 อย่างนี้:**
+
+   ```ts
+   const wave = WaveService.tick(dt, จำนวนลูกน้องบนจอ)          // event ของ wave
+   for (const id of SkillService.tickCooldowns(dt)) ยิงสกิล(id)  // สกิลที่ถึงเวลายิง
+   GameService.tickPlayer(dt)                                    // ฟื้นเลือด + นาฬิกา
+   hud.render(GameService.getHudState())                         // ค่าที่ HUD ต้องวาด
+   ```
+
+4. **เจออะไร เรียกอะไร:**
+
+   | เกิดอะไรขึ้น | เรียก |
+   | --- | --- |
+   | เปิดเกม | `GameService.boot(this)` |
+   | เลือกตัวละคร + แมพแล้วกดเริ่ม | `CharacterService.startSession(charId, mapId)` |
+   | เข้าฉากเกม | `GameService.getSceneSetup()` |
+   | สร้างผี | `CombatService.getEnemyStats(enemyId)` |
+   | กระสุนโดนผี | `CombatService.processPlayerHit(skillId, enemyId)` |
+   | ผีโดนตัวผู้เล่น | `CombatService.processEnemyHit(enemyId)` |
+   | ผีตาย | `GameService.onEnemyKilled(enemyId)` |
+   | เลเวลอัป | `SkillService.drawCards()` → `chooseCard()` / `chooseFallback()` / `skipCards()` / `rerollCards()` |
+   | เปิดหีบ | `ItemService.openChest(type)` → `takeItem(itemId)` |
+   | จบ wave | `GameService.isFinalWave()` ? `endRun(true)` : `WaveService.advanceWave()` |
+   | ตาย | `GameService.endRun(false)` |
+
+5. **ข้อควรระวัง**
+   - หาข้อมูลไม่เจอ หรือกดซ้ำ จะได้ `null` / `[]` ไม่ throw — เช็กก่อนใช้
+   - `tick()` กับ `getHudState()` คืน object ตัวเดิมทุกเฟรม ใช้ให้เสร็จในเฟรมนั้น
+   - ตัวเลขเลือดที่ได้เป็นจำนวนเต็มเสมอ เอาไปแสดงได้เลย — ตัดสินว่าตายจาก `isDead`
+
+รายละเอียดทีละฉากพร้อมโค้ดตัวอย่างอยู่ข้างล่าง
+
+---
+
+# รายละเอียด
 
 ```ts
 import {
-  GameService, WaveService, CombatService, SkillService, ItemService, SaveService,
+  GameService, CharacterService, MapService, WaveService, CombatService,
+  SkillService, ItemService, SaveService, ProgressionService,
   WaveEventType, ChestType, type LevelUpCardDTO,
 } from '../../../back_end/services'
 import { GamePhase } from '../../../types'
@@ -153,7 +191,7 @@ onBulletHit(skillId: number, enemy: EnemyObject) {
   if (fx?.effectType === 'debuff') enemy.vulnerabilityPct = fx.value           // หมดเวลาแล้วตั้งกลับเป็น 0
   if (fx?.effectType === 'dot')    enemy.startDot(fx.dotTickDamage, fx.dotTickMs, fx.remainingMs)  // ไม่คิดเกราะ
   if (fx?.effectType === 'slow')   enemy.speedMultiplier = fx.slowMultiplier  // คิดค่าต้านของผีแล้ว
-  // lifesteal: Back-End ฮีลผู้เล่นให้แล้ว fx.lifesteal คือเลือดที่ได้จริง (ไว้โชว์ตัวเลข)
+  // lifesteal: Back-End ฮีลผู้เล่นให้แล้ว fx.lifesteal คือตัวเลข "+N" ที่โชว์ได้เลย (จำนวนเต็ม อาจเป็น 0)
   // ทุกเอฟเฟกต์: หมดเวลาใน fx.remainingMs ms, ติดซ้ำ = ตั้งเวลาใหม่ ไม่ทบซ้อน
 
   if (enemy.hp <= 0) this.onEnemyDied(enemy)
