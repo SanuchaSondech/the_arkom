@@ -45,8 +45,8 @@ export interface ICharacterService {
 
   /**
    * Input: characterId - ตัวละคร, mapId - แผนที่
-   * Process: ตรวจสิทธิ์ → คำนวณสเตตัสเริ่มต้น → สั่ง GameSessionManager เปิด session ใหม่
-   * Output: boolean (false = เริ่มไม่ได้ เช่น ยังไม่ปลดล็อกหรือหาข้อมูลไม่เจอ)
+   * Process: ตรวจว่าปลดล็อกทั้งตัวละครและแผนที่แล้ว → คำนวณสเตตัสเริ่มต้น → สั่ง GameSessionManager เปิด session ใหม่
+   * Output: boolean (false = เริ่มไม่ได้ เช่น ยังไม่ปลดล็อกตัวละคร/แผนที่ หรือหาข้อมูลไม่เจอ)
    */
   startSession(characterId: number, mapId: number): boolean
 }

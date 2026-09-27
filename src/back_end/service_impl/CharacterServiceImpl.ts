@@ -8,8 +8,6 @@ import type { CharacterSelectableDTO, ICharacterService } from '../services/ICha
 
 export class CharacterServiceImpl implements ICharacterService {
   public getSelectableCharacters(): CharacterSelectableDTO[] {
-    const save = SaveManager.load()
-
     return MasterDataManager.characters.getAllRaw().map((char) => {
       const classData = MasterDataManager.characters.getClass(char.class_id)
       const ability = AbilityRegistry.create(char.id)
@@ -19,7 +17,7 @@ export class CharacterServiceImpl implements ICharacterService {
         ...char,
         description: char.description ?? raw.background ?? '',
         className: classData?.name ?? 'ไม่ทราบคลาส',
-        isUnlocked: save.unlockedCharacters.includes(char.id),
+        isUnlocked: SaveManager.isCharacterUnlocked(char.id),
         hasAbility: AbilityRegistry.has(char.id),
         abilityName: AbilityRegistry.has(char.id) ? ability.name : '',
       }
@@ -35,12 +33,17 @@ export class CharacterServiceImpl implements ICharacterService {
   }
 
   public isUnlocked(characterId: number): boolean {
-    return SaveManager.load().unlockedCharacters.includes(characterId)
+    return SaveManager.isCharacterUnlocked(characterId)
   }
 
   public startSession(characterId: number, mapId: number): boolean {
     if (!this.isUnlocked(characterId)) {
       console.warn(` [CharacterService] ตัวละคร ${characterId} ยังไม่ปลดล็อก`)
+      return false
+    }
+
+    if (!SaveManager.isMapUnlocked(mapId)) {
+      console.warn(` [CharacterService] แผนที่ ${mapId} ยังไม่ปลดล็อก`)
       return false
     }
 

@@ -4,16 +4,14 @@ import type { IMapService, MapSelectableDTO } from '../services/IMapService'
 
 export class MapServiceImpl implements IMapService {
   public getSelectableMaps(): MapSelectableDTO[] {
-    const save = SaveManager.load()
-
     return MasterDataManager.maps.getAll().map((map) => {
-      const isUnlocked = save.unlockedMaps.includes(map.id)
+      const isUnlocked = SaveManager.isMapUnlocked(map.id)
       return { ...map, isUnlocked, canEnter: isUnlocked }
     })
   }
 
   public canEnterMap(mapId: number): boolean {
-    return SaveManager.load().unlockedMaps.includes(mapId)
+    return SaveManager.isMapUnlocked(mapId)
   }
 
   public getMapBounds(mapId: number = GameSessionManager.getSelectedMapId()): { width: number; height: number } {
