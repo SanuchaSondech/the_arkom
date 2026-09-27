@@ -38,6 +38,8 @@ export function active_special_tags(
   const summary: TagSummary = {
     finalDamage: context.damage,
     bonusDamagePct: 0,
+    heal: 0,
+    bonusGold: 0,
     statusEffects: [],
     triggeredTags: [],
     preventDeath: false,

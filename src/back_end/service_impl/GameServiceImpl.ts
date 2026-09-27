@@ -1,10 +1,11 @@
 import { GamePhase, type SettingsData } from '../../types'
 import type { DetailedItemDTO } from '../../data_base/database_services'
 import { GameSessionManager, MasterDataManager, SaveManager } from '../../data_base/database_services'
-import { LOOT_CONFIG, WAVE_CONFIG } from '../config/gameConfig'
+import { LOOT_CONFIG, SPECIAL_TAG_CONFIG, WAVE_CONFIG } from '../config/gameConfig'
 import { applyRecovery, buildXpProgress, rollKillChest, rollKillGold, xpNeededForNextLevel } from '../formulas'
 import { getWaveCount, resolveWaveDurationSec } from '../helpers'
-import { RunCache } from '../runtime'
+import { applyTagRewards, RunCache, runTags } from '../runtime'
+import { SpecialTagTrigger } from '../special_tags'
 import type {
   BootTarget,
   EnemyKilledResult,
@@ -100,9 +101,17 @@ export class GameServiceImpl implements IGameService {
   public tickPlayer(deltaSec: number): number {
     RunCache.advanceClock(deltaSec * 1000)
 
-    const hp = GameSessionManager.getPlayerHp()
     const stats = RunCache.getPlayerStats()
-    if (!stats || hp <= 0 || hp >= stats.maxHp) return hp
+    if (!stats) return GameSessionManager.getPlayerHp()
+
+    // tag ที่ทำงานเป็นจังหวะ (เช่น ฮีลทุกวินาที)
+    const rounds = RunCache.takeTagIntervals(deltaSec, SPECIAL_TAG_CONFIG.INTERVAL_SEC)
+    for (let i = 0; i < rounds && GameSessionManager.getPlayerHp() > 0; i++) {
+      applyTagRewards(runTags(SpecialTagTrigger.ON_INTERVAL, { damage: 0, playerStats: stats }), stats.maxHp)
+    }
+
+    const hp = GameSessionManager.getPlayerHp()
+    if (hp <= 0 || hp >= stats.maxHp) return hp
 
     const next = applyRecovery(hp, stats.maxHp, stats.recovery, deltaSec)
     GameSessionManager.setPlayerHp(next)
@@ -159,8 +168,17 @@ export class GameServiceImpl implements IGameService {
     const enemy = RunCache.getEnemyStats(enemyId)
     if (!enemy) return null
 
-    const luck = RunCache.getPlayerStats()?.luck ?? 0
+    const stats = RunCache.getPlayerStats()
+    const luck = stats?.luck ?? 0
     const wave = GameSessionManager.getCurrentWave()
+
+    // tag ตอนฆ่าผี (เช่น ฆ่าแล้วได้เลือด / เงินเพิ่ม)
+    let tagGold = 0
+    if (stats) {
+      const onKill = runTags(SpecialTagTrigger.ON_KILL, { damage: 0, playerStats: stats, target: { id: enemyId } })
+      tagGold = onKill.bonusGold
+      applyTagRewards(onKill, stats.maxHp)
+    }
 
     const gold = rollKillGold(enemy.kind, wave, luck)
     RunCache.addRunGold(gold)
@@ -173,7 +191,7 @@ export class GameServiceImpl implements IGameService {
 
     return {
       xp: enemy.xpReward,
-      gold,
+      gold: gold + tagGold,
       chest,
       levelUps: xpGain.levelUps,
       progress: xpGain.progress,

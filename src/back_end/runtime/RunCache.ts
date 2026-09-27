@@ -51,6 +51,8 @@ let clockRunning = false
 let lastHitAtMs = Number.NEGATIVE_INFINITY
 let lifestealWindowStartMs = 0
 let lifestealHealedInWindow = 0
+/** เวลาสะสมที่ยังไม่ครบรอบของ tag ON_INTERVAL (วินาที) */
+let tagIntervalAccSec = 0
 
 /** เงินที่เก็บได้ในรอบนี้ แต่ยังไม่ได้บันทึกลงเซฟถาวร */
 let pendingGold = 0
@@ -243,6 +245,19 @@ export const RunCache = {
     return granted
   },
 
+  /**
+   * Input: deltaSec - เวลาที่ผ่านไป, intervalSec - รอบของ tag ON_INTERVAL
+   * Process: สะสมเวลา แล้วบอกว่าครบกี่รอบในเฟรมนี้ (ปกติ 0 หรือ 1, เฟรมกระตุกนานอาจมากกว่า)
+   * Output: number (จำนวนรอบที่ต้องเรียก ON_INTERVAL)
+   */
+  takeTagIntervals(deltaSec: number, intervalSec: number): number {
+    if (intervalSec <= 0) return 0
+    tagIntervalAccSec += Math.max(0, deltaSec)
+    const rounds = Math.floor(tagIntervalAccSec / intervalSec)
+    tagIntervalAccSec -= rounds * intervalSec
+    return rounds
+  },
+
   /** สถานะ loop ของ wave ปัจจุบัน (WaveService เป็นคนเดียวที่แก้ค่าในนี้) */
   waveLoop,
 
@@ -277,6 +292,7 @@ export const RunCache = {
     lastHitAtMs = Number.NEGATIVE_INFINITY
     lifestealWindowStartMs = 0
     lifestealHealedInWindow = 0
+    tagIntervalAccSec = 0
     enemyCacheWave = 0
     enemyStatsById.clear()
     waveLoop.waveNumber = 0

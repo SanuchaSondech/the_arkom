@@ -146,7 +146,8 @@ export interface IGameService {
   /**
    * Input: deltaSec - เวลาตั้งแต่เฟรมก่อน (วินาที)
    * Process: เรียกทุกเฟรม — ฟื้นเลือดตาม recovery (recovery / 10 ต่อวินาที)
-   *          และเดินนาฬิกาที่ใช้กับช่วงอมตะหลังโดนตีและเพดานดูดเลือด
+   *          เดินนาฬิกาที่ใช้กับช่วงอมตะหลังโดนตีและเพดานดูดเลือด
+   *          และเรียก special tag ON_INTERVAL ทุก 1 วินาที
    * Output: เลือดปัจจุบันหลังฟื้นฟู
    */
   tickPlayer(deltaSec: number): number
@@ -174,7 +175,8 @@ export interface IGameService {
 
   /**
    * Input: enemyId - ศัตรูที่เพิ่งตาย
-   * Process: ให้ EXP (เลเวลอัปกี่ครั้งก็ได้) → ทอยเงิน → ทอยหีบ ตามโชคของผู้เล่น
+   * Process: special tag ON_KILL → ให้ EXP (เลเวลอัปกี่ครั้งก็ได้) → ทอยเงิน → ทอยหีบ ตามโชคของผู้เล่น
+   *          (gold ที่คืนรวมเงินจาก tag แล้ว)
    *          ถ้าเป็นบอส จะแจ้ง WaveService ให้เองอัตโนมัติ (ไม่ต้องเรียก notifyBossDefeated)
    * Output: EnemyKilledResult | null (null = หาศัตรูไม่เจอ หรือไม่มี session)
    */

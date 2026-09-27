@@ -32,6 +32,8 @@ export interface EnemyHitResult {
   damage: number
   /** true = อยู่ในช่วงอมตะหลังโดนตีครั้งก่อน ไม่เสียเลือด (ต้องเรียก GameService.tickPlayer ทุกเฟรม) */
   blocked: boolean
+  /** true = ดาเมจครั้งนี้ควรทำให้ตาย แต่ไอเทม (ON_HURT / ON_LETHAL) ช่วยให้รอด — ไว้เล่นเอฟเฟกต์ */
+  preventedDeath: boolean
   /** เลือดผู้เล่นหลังโดนตี (เขียนกลับเข้า session แล้ว) */
   hp: number
   isDead: boolean
@@ -57,7 +59,7 @@ export interface ICombatService {
   /**
    * Input: enemyId - ศัตรูที่ตีโดนผู้เล่น
    * Process: ตรวจช่วงอมตะ → ใช้พลังโจมตีของศัตรูใน wave นี้ → หัก defense ผู้เล่น → ความสามารถเฉพาะตัว
-   *          → special tag ON_HURT → หักเลือดแล้วเขียนกลับเข้า session
+   *          → special tag ON_HURT → หักเลือด → ถ้าจะตาย ให้ tag ON_LETHAL ช่วยอีกชั้น → เขียนกลับเข้า session
    * Output: EnemyHitResult | null (null เมื่อหาศัตรูไม่เจอ หรือยังไม่มี session)
    */
   processEnemyHit(enemyId: number): EnemyHitResult | null

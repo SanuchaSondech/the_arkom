@@ -103,6 +103,7 @@ export interface IWaveService {
   /**
    * Input: ไม่มี
    * Process: เลื่อนไป wave ถัดไป รีเซ็ตเวลาและเฟส แล้วเขียนกลับเข้า GameSessionManager
+   *          และเรียก special tag ON_WAVE_START
    * Output: หมายเลข wave ใหม่
    */
   advanceWave(): number

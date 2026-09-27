@@ -11,7 +11,8 @@ import {
   type WaveTransitionInput,
 } from '../formulas'
 import { buildSpawnPlan, findWaveBoss, findWaveElites, getWaveByNumber, resolveWaveDurationSec } from '../helpers'
-import { RunCache } from '../runtime'
+import { applyTagRewards, RunCache, runTags } from '../runtime'
+import { SpecialTagTrigger } from '../special_tags'
 import type { IWaveService, SpawnPlanEntry, WaveEvent, WaveTickResult } from '../services/IWaveService'
 import { WaveEventType } from '../services/IWaveService'
 
@@ -156,6 +157,11 @@ export class WaveServiceImpl implements IWaveService {
     GameSessionManager.setWaveElapsedSec(0)
     GameSessionManager.setWavePhase(WaveSubPhase.SPAWNING)
     RunCache.resetWaveLoop(next, WavePhase.SPAWNING, this.getWaveDuration(next))
+
+    // tag ตอนเริ่ม wave ใหม่ (เช่น ได้เลือด / เงินทุก wave)
+    const stats = RunCache.getPlayerStats()
+    if (stats) applyTagRewards(runTags(SpecialTagTrigger.ON_WAVE_START, { damage: 0, playerStats: stats }), stats.maxHp)
+
     return next
   }
 
