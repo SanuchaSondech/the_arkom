@@ -1,14 +1,22 @@
+import { MasterDataManager } from '../../../data_base/database_services'
 import type { StatModifier } from '../../formulas'
 import { BaseAbility } from '../BaseAbility'
 
 /**
- * skill_type_id ของสกิล "มือเปล่า" ใน master data (public/data/lookup/skill_type.json)
+ * ชื่อประเภทสกิล "มือเปล่า" ใน public/data/lookup/skill_types.json
  *
- * REQUEST (data_base): ตอนนี้ต้องฮาร์ดโค้ด id ตรงนี้เพราะ IMasterDataManager
- * ค้นหา skill_type ด้วย id ได้อย่างเดียว ยังไม่มี method ค้นด้วยชื่อ
- * → ขอ `getSkillTypeByName(name: string)` เพื่อให้เลิกผูกกับเลข id
+ * ค้นด้วยชื่อแทนเลข id เพื่อไม่ให้พังเมื่อ id ในข้อมูลเปลี่ยน
+ * (เดิมผูกกับ id 6 ซึ่งตอนนี้คือ "defense" ทำให้ยอดได้โบนัสผิดประเภท)
+ *
+ * REQUEST (data_base): skill_types.json ยังไม่มีประเภท "barehand"
+ * → ขอเพิ่ม { "name": "barehand", "description": "หมัด เท้า ศอก เข่า ไม่ใช้อาวุธ" }
+ *   และใส่ "barehand" ใน skill_types ของสกิลมวยของยอด
+ *   ระหว่างที่ยังไม่มี ยอดจะไม่ได้โบนัสคูลดาวน์ (ปลอดภัยกว่าให้โบนัสผิดประเภท)
  */
-const BAREHAND_SKILL_TYPE_ID = 6
+const BAREHAND_SKILL_TYPE_NAME = 'barehand'
+
+/** คูลดาวน์ที่ยอดได้เพิ่มเมื่อใช้สกิลมือเปล่า (หน่วยเดียวกับสเตตัส cooldown) */
+const BAREHAND_COOLDOWN_BONUS = 50
 
 /**
  * YodAbility — ความสามารถเฉพาะตัวของ "ยอด" (character.id = 1, คลาสนักมวย)
@@ -23,6 +31,9 @@ export class YodAbility extends BaseAbility {
   readonly description =
     'ร่างกายคืออาวุธ — พลังกายภาพและอาคมสูงขึ้น ไร้บาปติดตัว และปล่อยหมัดเท้าได้ถี่เป็นสองเท่า'
 
+  /** id ของประเภท "มือเปล่า" ที่ค้นเจอแล้ว (undefined = ยังไม่เจอ จะค้นใหม่ครั้งถัดไป) */
+  private barehandTypeId: number | undefined
+
   public override getStatModifiers(): StatModifier[] {
     return [
       { stat: 'physical_attack', value: 30, mode: 'percent' },
@@ -31,7 +42,16 @@ export class YodAbility extends BaseAbility {
     ]
   }
 
+  /**
+   * Input: skillTypeIds - ประเภทของสกิลที่กำลังจะยิง
+   * Process: ถ้าสกิลเป็นประเภทมือเปล่า ให้โบนัสคูลดาวน์ (ค้น id ด้วยชื่อครั้งแรกแล้วจำไว้)
+   * Output: number (BAREHAND_COOLDOWN_BONUS หรือ 0)
+   */
   public override getCooldownBonus(skillTypeIds: readonly number[]): number {
-    return skillTypeIds.includes(BAREHAND_SKILL_TYPE_ID) ? 50 : 0
+    if (this.barehandTypeId === undefined) {
+      this.barehandTypeId = MasterDataManager.lookups.skillTypeByName(BAREHAND_SKILL_TYPE_NAME)?.id
+    }
+    if (this.barehandTypeId === undefined) return 0
+    return skillTypeIds.includes(this.barehandTypeId) ? BAREHAND_COOLDOWN_BONUS : 0
   }
 }
