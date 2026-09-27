@@ -43,10 +43,11 @@ export function calcSlowMultiplier(slowPct: number, resistPct: number = 0): numb
 /**
  * Input: damageDealt - ความเสียหายที่ทำได้, lifestealPct - เปอร์เซ็นต์การดูดเลือด
  * Process: คำนวณเลือดที่ผู้เล่นได้คืนจากการโจมตีครั้งนี้ (ยังไม่หักเพดานต่อวินาที)
- * Output: number (ค่าฮีล)
+ *          ไม่ปัดเศษ — ดาเมจน้อยๆ ก็ได้เลือดคืน (10 × 5% = 0.5) เลือดใน session เป็นทศนิยมได้อยู่แล้ว (เหมือน recovery)
+ * Output: number (ค่าฮีล ทศนิยมได้)
  */
 export function calcLifesteal(damageDealt: number, lifestealPct: number): number {
-  return Math.max(0, Math.floor(damageDealt * (Math.max(0, lifestealPct) / 100)))
+  return Math.max(0, damageDealt * (Math.max(0, lifestealPct) / 100))
 }
 
 /**
