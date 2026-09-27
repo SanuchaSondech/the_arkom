@@ -41,8 +41,9 @@ export function resolveStatValue(stats: CharacterStats, statName: string): numbe
 
 /**
  * Input: base - สเตตัสฐาน, modifiers - รายการตัวปรับ
- * Process: บวกค่าแบบ flat ให้ครบก่อน แล้วค่อยคูณ percent ทับ
- *          (ลำดับนี้ทำให้ % คิดจากค่าที่รวมไอเทมแล้ว ไม่ใช่ค่าดิบของคลาส)
+ * Process: stat = (ฐาน + Σ flat) × (1 + Σ percent / 100)
+ *          % ของทุกแหล่งบวกกันก่อนแล้วคูณครั้งเดียว (+30% กับ +20% = ×1.50 ไม่ใช่ ×1.56)
+ *          flat บวกก่อน เพื่อให้ % คิดจากค่าที่รวมไอเทมแล้ว ไม่ใช่ค่าดิบของคลาส
  * Output: CharacterStats ชุดใหม่ (ไม่แก้ของเดิม)
  */
 export function applyModifiers(
@@ -50,17 +51,19 @@ export function applyModifiers(
   modifiers: readonly StatModifier[]
 ): CharacterStats {
   const result: CharacterStats = { ...base }
+  const percentByStat = new Map<StatKey, number>()
 
   for (const mod of modifiers) {
-    if (mod.mode !== 'flat') continue
     if (!(mod.stat in result)) continue
-    result[mod.stat] += mod.value
+    if (mod.mode === 'flat') {
+      result[mod.stat] += mod.value
+    } else {
+      percentByStat.set(mod.stat, (percentByStat.get(mod.stat) ?? 0) + mod.value)
+    }
   }
 
-  for (const mod of modifiers) {
-    if (mod.mode !== 'percent') continue
-    if (!(mod.stat in result)) continue
-    result[mod.stat] += (result[mod.stat] * mod.value) / 100
+  for (const [stat, percent] of percentByStat) {
+    result[stat] *= 1 + percent / 100
   }
 
   return result
@@ -68,14 +71,15 @@ export function applyModifiers(
 
 /**
  * Input: stats - สเตตัสที่คำนวณเสร็จแล้ว
- * Process: บีบทุกค่าให้อยู่ในขอบเขตที่เกมรับได้ กันค่าติดลบหรือทะลุเพดาน
+ * Process: บีบทุกค่าให้อยู่ในขอบเขตที่เกมรับได้ กันค่าติดลบหรือทะลุเพดาน (ยกเว้น defense ที่ติดลบได้)
  * Output: CharacterStats 
  */
 export function clampStats(stats: CharacterStats): CharacterStats {
   return {
     ...stats,
     maxHp:           Math.max(1, Math.floor(stats.maxHp)),
-    defense:         Math.max(0, stats.defense),
+    // defense ติดลบได้ (สูตรดาเมจรับมือเอง และแรงขึ้นไม่เกิน 2 เท่า)
+    defense:         stats.defense,
     recovery:        Math.max(0, stats.recovery),
     physical_attack: Math.max(0, stats.physical_attack),
     arkom_attack:    Math.max(0, stats.arkom_attack),

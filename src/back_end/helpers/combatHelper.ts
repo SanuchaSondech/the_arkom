@@ -41,8 +41,10 @@ export function toDamageScales(
 
 /**
  * Input: skill - สกิลฉบับเต็ม ณ เลเวลที่ถืออยู่, characterId - ตัวละครที่เล่น,
- *        attackerStats - สเตตัสผู้เล่น, targetDefense - พลังป้องกันของเป้าหมาย, rng - ตัวสุ่ม
- * Process: แปลงสเกลของสกิลเป็นตัวเลข → ใส่ตัวคูณจากความสามารถเฉพาะตัว → คำนวณดาเมจ
+ *        attackerStats - สเตตัสผู้เล่น, targetDefense - defense ของเป้าหมาย (ติดลบได้),
+ *        extraBonusPct - "เราตีแรงขึ้น" จากแหล่งอื่น เช่น special tag (%),
+ *        vulnerabilityPct - "เป้าหมายรับดาเมจเพิ่ม" จาก debuff (%), rng - ตัวสุ่ม
+ * Process: แปลงสเกลของสกิลเป็นตัวเลข → รวมโบนัสความสามารถเฉพาะตัวกับโบนัสอื่นเป็น % เดียว → คำนวณดาเมจ
  *          ผู้เรียกดึงสกิลมาครั้งเดียวแล้วส่งเข้ามา เพื่อไม่ต้องค้นซ้ำทุกฟังก์ชันในการตีครั้งเดียว
  * Output: DamageOutcome
  */
@@ -51,12 +53,22 @@ export function resolvePlayerHit(params: {
   characterId: number
   attackerStats: CharacterStats
   targetDefense: number
+  extraBonusPct?: number
+  vulnerabilityPct?: number
   rng?: RandomFn
 }): DamageOutcome {
-  const { skill, characterId, attackerStats, targetDefense, rng = defaultRng } = params
+  const {
+    skill,
+    characterId,
+    attackerStats,
+    targetDefense,
+    extraBonusPct = 0,
+    vulnerabilityPct = 0,
+    rng = defaultRng,
+  } = params
 
-  const ability = AbilityRegistry.create(characterId)
-  const bonusMultiplier = ability.getDamageMultiplier({
+  // ความสามารถเฉพาะตัวคืนเป็นตัวคูณ (1.0 = ไม่มีผล) แปลงเป็น % แล้วบวกรวมกับโบนัสอื่น
+  const abilityMultiplier = AbilityRegistry.create(characterId).getDamageMultiplier({
     skillId: skill.id,
     skillTypeIds: skill.typeIds,
     stats: attackerStats,
@@ -68,7 +80,8 @@ export function resolvePlayerHit(params: {
       criticalChance: attackerStats.critical_chance,
       criticalDamage: attackerStats.critical_damage,
       targetDefense,
-      bonusMultiplier,
+      bonusPct: (abilityMultiplier - 1) * 100 + extraBonusPct,
+      vulnerabilityPct,
     },
     rng
   )
@@ -77,7 +90,8 @@ export function resolvePlayerHit(params: {
 /**
  * Input: enemyAttack - พลังโจมตีของศัตรูที่สเกลตาม wave แล้ว,
  *        characterId - ตัวละครที่เล่นอยู่, playerStats - สเตตัสผู้เล่น
- * Process: หักด้วย defense ของผู้เล่น แล้วเปิดโอกาสให้ความสามารถเฉพาะตัวลดความเสียหายอีกชั้น
+ * Process: คูณตัวคูณจาก defense ของผู้เล่น (สูตรเดียวกับฝั่งผี ไม่มีคริ)
+ *          แล้วเปิดโอกาสให้ความสามารถเฉพาะตัวลดความเสียหายอีกชั้น
  * Output: number (ความเสียหายที่เข้าตัวผู้เล่นจริง)
  */
 export function resolveEnemyHit(params: {

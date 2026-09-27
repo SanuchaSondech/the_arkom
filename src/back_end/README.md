@@ -122,15 +122,30 @@ update(_time: number, deltaMs: number) {
 const intervalSec = SkillService.getInterval(skillId)
 
 onBulletHit(skillId: number, enemy: EnemyObject) {
-  const hit = CombatService.processPlayerHit(skillId, enemy.enemyId)
+  // ตัวที่ 3 ไม่บังคับ: debuff ที่ผีตัวนี้ติดอยู่ (Front-End ถือไว้ในออบเจกต์ผีเอง)
+  const hit = CombatService.processPlayerHit(skillId, enemy.enemyId, {
+    vulnerabilityPct: enemy.vulnerabilityPct,   // เช่น 20 = รับดาเมจเพิ่ม 20%
+    defenseDelta: enemy.defenseDelta,           // เช่น -30 = โดนลดเกราะ 30
+  })
   if (!hit) return
 
   enemy.hp -= hit.damage.finalDamage
   this.showDamageText(hit.damage.finalDamage, hit.damage.isCritical)
-  if (hit.effect) { /* hit.effect.effectType: 'dot' | 'slow' | ... */ }
+
+  if (hit.effect?.effectType === 'debuff') {
+    enemy.vulnerabilityPct = hit.effect.value            // หมดเวลาใน hit.effect.remainingMs แล้วตั้งกลับเป็น 0
+  }
 
   if (enemy.hp <= 0) this.onEnemyDied(enemy)
 }
+```
+
+ลำดับการคิดดาเมจ (อยู่ใน `formulas/damage.ts` และหัวข้อ "ดาเมจ" ของเอกสารสูตร):
+
+```
+ดาเมจ = max(1, ⌊ ดิบ × (1 + โบนัสเรา%) × (1 + ผีรับเพิ่ม%) × คริ × M(เกราะ) ⌋)
+M(เกราะ) = 30 / (30 + เกราะ)          ถ้าเกราะ ≥ 0  (ไม่มีเพดาน)
+         = 2 − 30 / (30 − เกราะ)      ถ้าเกราะ < 0  (แรงขึ้นไม่เกิน 2 เท่า)
 ```
 
 ## 7. ผีตาย → EXP, เงิน, หีบ, เลเวลอัป

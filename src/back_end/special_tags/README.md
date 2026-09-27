@@ -25,3 +25,8 @@
 2. Implement สัญญา `ISpecialTagHandler`
 3. ลงทะเบียนและ Export ผ่าน `index.ts` ใน `SPECIAL_TAG_REGISTRY`
 4. ระบุชื่อ Tag นั้นลงในฟิลด์ `special_tags: ["resurrect"]` ของไฟล์ `public/data/item/items.json`
+
+## เพิ่มดาเมจด้วย tag (ON_HIT)
+- tag ตอนตีโดนให้เพิ่มดาเมจผ่าน `currentSummary.bonusDamagePct` (เช่น `+= 20` = ตีแรงขึ้น 20%)
+- ห้ามแก้ `finalDamage` ตรงๆ ใน ON_HIT — ดาเมจคิดหลัง tag ทำงาน จึงผ่านคริและเกราะเหมือนดาเมจปกติ
+- ON_HURT ยังแก้ `finalDamage` (ดาเมจที่กำลังเข้าตัวผู้เล่น) ได้ตามเดิม เช่น `ghost_repel` ลด 20%

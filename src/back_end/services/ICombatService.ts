@@ -1,17 +1,29 @@
 import type { SpecialTagExecutionSummary } from '../../types'
+import type { TagSummary } from '../special_tags'
 import type { DamageOutcome } from '../formulas'
 import type { SkillEffectOutcome } from '../helpers'
 import type { EnemyRuntimeStats } from '../helpers'
 
-export type { DamageOutcome, SkillEffectOutcome, EnemyRuntimeStats, SpecialTagExecutionSummary }
+export type { DamageOutcome, SkillEffectOutcome, EnemyRuntimeStats, SpecialTagExecutionSummary, TagSummary }
 
 /** ผลลัพธ์ครบชุดของการที่สกิลผู้เล่นชนศัตรู 1 ครั้ง */
 export interface PlayerHitResult {
   damage: DamageOutcome
   /** เอฟเฟกต์พิเศษที่ติดไปด้วย (null = ไม่ติด หรือสกิลนี้ไม่มีเอฟเฟกต์) */
   effect: SkillEffectOutcome | null
-  /** ผลลัพธ์สรุปจาก Special Tags (ON_HIT) เช่น ติดไฟ, ผลักศัตรู */
-  tagResult: SpecialTagExecutionSummary
+  /** ผลลัพธ์สรุปจาก Special Tags (ON_HIT) เช่น ติดไฟ — finalDamage เท่ากับ damage.finalDamage */
+  tagResult: TagSummary
+}
+
+/**
+ * สถานะชั่วคราวของผีตัวที่โดนตี ซึ่ง front_end ถือไว้ในออบเจกต์ผีตัวนั้น
+ * (เช่น ได้มาจาก hit.effect ของสกิลประเภท debuff) ไม่มีก็ไม่ต้องส่ง
+ */
+export interface HitTargetModifiers {
+  /** % ดาเมจที่ผีตัวนี้รับเพิ่มจาก debuff (20 = รับเพิ่ม 20%) */
+  vulnerabilityPct?: number
+  /** เกราะที่ผีตัวนี้ถูกเพิ่ม/ลดชั่วคราว (-30 = ลดเกราะ 30 แต้ม ติดลบได้) */
+  defenseDelta?: number
 }
 
 /** ผลลัพธ์เมื่อศัตรูตีโดนผู้เล่น 1 ครั้ง */
@@ -31,12 +43,13 @@ export interface EnemyHitResult {
  */
 export interface ICombatService {
   /**
-   * Input: skillId - สกิลที่ยิงโดน, enemyId - ศัตรูที่โดน
-   * Process: หาเลเวลสกิลและสเตตัสผู้เล่นจาก session → คำนวณดาเมจกับ defense ของศัตรูใน wave นี้
-   *          → ทอยเอฟเฟกต์พิเศษ → ผ่าน special tag ON_HIT ของไอเทมที่ถืออยู่
+   * Input: skillId - สกิลที่ยิงโดน, enemyId - ศัตรูที่โดน,
+   *        target - debuff ที่ผีตัวนี้ติดอยู่ (ไม่ส่ง = ไม่มี)
+   * Process: หาเลเวลสกิลและสเตตัสผู้เล่นจาก session → special tag ON_HIT ให้โบนัส %
+   *          → คำนวณดาเมจ (ดิบ × โบนัส × รับเพิ่ม × คริ × เกราะ) → ทอยเอฟเฟกต์พิเศษ
    * Output: PlayerHitResult | null (null เมื่อผู้เล่นไม่มีสกิลนี้ หรือยังไม่มี session)
    */
-  processPlayerHit(skillId: number, enemyId: number): PlayerHitResult | null
+  processPlayerHit(skillId: number, enemyId: number, target?: HitTargetModifiers): PlayerHitResult | null
 
   /**
    * Input: enemyId - ศัตรูที่ตีโดนผู้เล่น

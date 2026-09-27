@@ -2,7 +2,7 @@ import type {
   ISpecialTagHandler,
   SpecialTagTrigger,
   SpecialTagContext,
-  SpecialTagExecutionSummary,
+  TagSummary,
 } from './ISpecialTag'
 
 import { fireBurnTag } from './fire_burn'
@@ -28,15 +28,16 @@ export function getSpecialTagHandler(tag: string): ISpecialTagHandler | undefine
 /**
  * Input: activeTags - รายการ tags ของไอเทมที่ถืออยู่, trigger - เหตุการณ์ขณะนั้น, context - บริบทของเกม
  * Process: ทอยผ่านทุก Special Tag ที่ตรงเงื่อนไขเพื่อดัดแปลงผลลัพธ์สุดท้าย (Pipeline)
- * Output: SpecialTagExecutionSummary - ผลลัพธ์สรุปครบถ้วนที่ Backend หยิบไปใช้ได้ทันที
+ * Output: TagSummary - ผลลัพธ์สรุป (finalDamage, bonusDamagePct, statusEffects, triggeredTags, preventDeath)
  */
 export function active_special_tags(
   activeTags: readonly string[],
   trigger: SpecialTagTrigger,
   context: SpecialTagContext
-): SpecialTagExecutionSummary {
-  const summary: SpecialTagExecutionSummary = {
+): TagSummary {
+  const summary: TagSummary = {
     finalDamage: context.damage,
+    bonusDamagePct: 0,
     statusEffects: [],
     triggeredTags: [],
     preventDeath: false,
