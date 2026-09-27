@@ -6,6 +6,7 @@ import {
   applyRecovery,
   buildXpProgress,
   calcDefenseMitigation,
+  toDisplayHp,
   rollKillChest,
   rollKillGold,
   xpNeededForNextLevel,
@@ -98,7 +99,7 @@ export class GameServiceImpl implements IGameService {
       mapHeight,
       spawnX: hasSaved ? saved.x : mapWidth / 2,
       spawnY: hasSaved ? saved.y : mapHeight / 2,
-      hp: GameSessionManager.getPlayerHp(),
+      hp: toDisplayHp(GameSessionManager.getPlayerHp()),
       maxHp: stats.maxHp,
       wave: GameSessionManager.getCurrentWave(),
       stats,
@@ -110,7 +111,7 @@ export class GameServiceImpl implements IGameService {
     RunClock.advance(deltaSec * 1000)
 
     const stats = PlayerCache.getStats()
-    if (!stats) return GameSessionManager.getPlayerHp()
+    if (!stats) return toDisplayHp(GameSessionManager.getPlayerHp())
 
     // tag ที่ทำงานเป็นจังหวะ (เช่น ฮีลทุกวินาที)
     const rounds = RunClock.takeTagIntervals(deltaSec, SPECIAL_TAG_CONFIG.INTERVAL_SEC)
@@ -119,11 +120,11 @@ export class GameServiceImpl implements IGameService {
     }
 
     const hp = GameSessionManager.getPlayerHp()
-    if (hp <= 0 || hp >= stats.maxHp) return hp
+    if (hp <= 0 || hp >= stats.maxHp) return toDisplayHp(hp)
 
     const next = applyRecovery(hp, stats.maxHp, stats.recovery, deltaSec)
     GameSessionManager.setPlayerHp(next)
-    return next
+    return toDisplayHp(next)
   }
 
   public savePlayerPosition(x: number, y: number): void {
@@ -140,7 +141,7 @@ export class GameServiceImpl implements IGameService {
     const loop = WaveLoop.state
     const durationSec = loop.waveNumber === wave ? loop.durationSec : resolveWaveDurationSec(wave)
 
-    h.hp = GameSessionManager.getPlayerHp()
+    h.hp = toDisplayHp(GameSessionManager.getPlayerHp())
     h.maxHp = PlayerCache.getStats()?.maxHp ?? 0
     h.level = level
     h.xp = xp

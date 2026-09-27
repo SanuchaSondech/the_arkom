@@ -1,6 +1,6 @@
 import { GameSessionManager, MasterDataManager } from '../../data_base/database_services'
 import { PLAYER_CONFIG } from '../config/gameConfig'
-import { calcLifestealCapPerSec } from '../formulas'
+import { calcLifestealCapPerSec, toDisplayHeal, toDisplayHp } from '../formulas'
 import { resolveEnemyHit, resolvePlayerHit, resolveSkillEffect } from '../helpers'
 import { applyTagRewards, EnemyCache, PlayerCache, RunClock, RunGold, runTags } from '../runtime'
 import { SpecialTagTrigger } from '../special_tags'
@@ -53,10 +53,13 @@ export class CombatServiceImpl implements ICombatService {
     })
 
     // 4) ดูดเลือด: หักเพดานต่อวินาทีแล้วฮีลเข้า session เลย
+    // เลือดจริงเก็บทศนิยม แต่ effect.lifesteal เป็นตัวเลขที่ขึ้นบนจอ (ส่วนต่างของเลือดที่แสดง)
     if (effect && effect.lifesteal > 0) {
-      effect.lifesteal = RunClock.takeLifesteal(effect.lifesteal, calcLifestealCapPerSec(stats.maxHp))
+      const heal = RunClock.takeLifesteal(effect.lifesteal, calcLifestealCapPerSec(stats.maxHp))
       const hp = GameSessionManager.getPlayerHp()
-      if (hp > 0) GameSessionManager.setPlayerHp(Math.min(stats.maxHp, hp + effect.lifesteal))
+      const next = hp > 0 ? Math.min(stats.maxHp, hp + heal) : hp
+      if (next !== hp) GameSessionManager.setPlayerHp(next)
+      effect.lifesteal = toDisplayHeal(hp, next)
     }
 
     applyTagRewards(tagResult, stats.maxHp)
@@ -71,7 +74,7 @@ export class CombatServiceImpl implements ICombatService {
     // ช่วงอมตะหลังโดนตี กันผีหลายตัวรุมตายในเฟรมเดียว
     if (RunClock.consumeHitIframe(PLAYER_CONFIG.HIT_IFRAME_MS)) {
       const hp = GameSessionManager.getPlayerHp()
-      return { damage: 0, blocked: true, preventedDeath: false, hp, isDead: hp <= 0 }
+      return { damage: 0, blocked: true, preventedDeath: false, hp: toDisplayHp(hp), isDead: hp <= 0 }
     }
 
     const raw = resolveEnemyHit({
@@ -111,7 +114,7 @@ export class CombatServiceImpl implements ICombatService {
     }
 
     GameSessionManager.setPlayerHp(hp)
-    return { damage, blocked: false, preventedDeath, hp, isDead: hp <= 0 }
+    return { damage, blocked: false, preventedDeath, hp: toDisplayHp(hp), isDead: hp <= 0 }
   }
 
   public getEnemyStats(enemyId: number): EnemyRuntimeStats | null {

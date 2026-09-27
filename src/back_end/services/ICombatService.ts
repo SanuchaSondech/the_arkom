@@ -37,7 +37,7 @@ export interface EnemyHitResult {
   blocked: boolean
   /** true = ดาเมจครั้งนี้ควรทำให้ตาย แต่ไอเทม (ON_HURT / ON_LETHAL) ช่วยให้รอด — ไว้เล่นเอฟเฟกต์ */
   preventedDeath: boolean
-  /** เลือดผู้เล่นหลังโดนตี (เขียนกลับเข้า session แล้ว) */
+  /** เลือดผู้เล่นหลังโดนตี สำหรับแสดงผล (จำนวนเต็ม — ใช้ isDead ตัดสินว่าตาย ไม่ใช่ hp) */
   hp: number
   isDead: boolean
 }

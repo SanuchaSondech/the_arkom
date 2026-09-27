@@ -121,3 +121,24 @@ export function applyRecovery(
   const perSec = Math.max(0, recovery) / PLAYER_CONFIG.RECOVERY_DIVISOR
   return Math.min(maxHp, currentHp + perSec * Math.max(0, deltaSec))
 }
+
+/**
+ * Input: hp - เลือดจริงใน session (ทศนิยมได้)
+ * Process: แปลงเป็นจำนวนเต็มสำหรับแสดงบนจอ โดยปัดขึ้น — ยังไม่ตาย (hp > 0) จะเห็นอย่างน้อย 1 เสมอ
+ *          และเลือดเต็ม (hp = maxHp ซึ่งเป็นจำนวนเต็มอยู่แล้ว) ยังแสดงเท่า maxHp
+ *          เลือดจริงยังเก็บทศนิยมไว้ใน session ฟื้นเลือด/ดูดเลือดทีละนิดจึงไม่หาย
+ * Output: number (จำนวนเต็ม ≥ 0)
+ */
+export function toDisplayHp(hp: number): number {
+  return hp > 0 ? Math.ceil(hp) : 0
+}
+
+/**
+ * Input: before, after - เลือดจริงก่อนและหลังฮีล
+ * Process: จำนวนที่ควรโชว์เป็นตัวเลขลอย "+N" = ส่วนต่างของเลือดที่แสดงบนจอ
+ *          (ตรงกับหลอดเลือดเสมอ ฮีลเศษเล็กๆ ที่ยังไม่ทำให้ตัวเลขบนจอขยับจะได้ 0)
+ * Output: number (จำนวนเต็ม ≥ 0)
+ */
+export function toDisplayHeal(before: number, after: number): number {
+  return Math.max(0, toDisplayHp(after) - toDisplayHp(before))
+}

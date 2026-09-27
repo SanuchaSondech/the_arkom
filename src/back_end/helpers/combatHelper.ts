@@ -128,7 +128,10 @@ export interface SkillEffectOutcome {
   dotTickMs: number
   /** slow / self_slow: ตัวคูณความเร็วของเป้าหมาย (1.0 = ไม่ชะลอ) */
   slowMultiplier: number
-  /** lifesteal: เลือดที่ผู้เล่นได้คืนจริงจากการตีครั้งนี้ (ทศนิยมได้ หักเพดานต่อวินาทีแล้ว และบวกเข้า session แล้ว) */
+  /**
+   * lifesteal: เลือดที่ได้คืนจากการตีครั้งนี้ (หักเพดานต่อวินาทีแล้ว และบวกเข้า session แล้ว)
+   * ค่าที่ CombatService คืนให้ front_end เป็นจำนวนเต็มสำหรับโชว์ "+N" (ดาเมจน้อยอาจได้ 0 แต่เลือดจริงยังสะสมเศษไว้)
+   */
   lifesteal: number
   remainingMs: number
   stacks: number

@@ -1,6 +1,6 @@
 import type { DetailedSkillDTO, SkillBranchMasterData } from '../../data_base/database_services'
 import { GameSessionManager, MasterDataManager } from '../../data_base/database_services'
-import { buildXpProgress, calcSkipPenalty, canUpgrade, needsBranchChoice, type OwnedSkill } from '../formulas'
+import { buildXpProgress, calcSkipPenalty, canUpgrade, needsBranchChoice, toDisplayHeal, toDisplayHp, type OwnedSkill } from '../formulas'
 import {
   buildFallbackCards,
   drawLevelUpCards,
@@ -119,7 +119,7 @@ export class SkillServiceImpl implements ISkillService {
 
     if (card.kind === 'heal' && hp > 0) {
       const healed = Math.min(maxHp, hp + card.amount)
-      amount = healed - hp
+      amount = toDisplayHeal(hp, healed)
       hp = healed
       GameSessionManager.setPlayerHp(hp)
     } else if (card.kind === 'gold') {
@@ -127,7 +127,7 @@ export class SkillServiceImpl implements ISkillService {
       RunGold.add(amount)
     }
 
-    return { kind, amount, hp, runGold: RunGold.getTotal() }
+    return { kind, amount, hp: toDisplayHp(hp), runGold: RunGold.getTotal() }
   }
 
   public chooseCard(skillId: number): ChooseCardResult | null {

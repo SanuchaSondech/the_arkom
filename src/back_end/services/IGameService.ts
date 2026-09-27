@@ -29,6 +29,7 @@ export interface SceneSetup {
   /** จุดเกิดผู้เล่น (ตำแหน่งที่เซฟไว้ หรือกลางแมพถ้าเพิ่งเริ่ม) */
   spawnX: number
   spawnY: number
+  /** เลือดตอนเข้าฉาก (จำนวนเต็มสำหรับแสดงผล) */
   hp: number
   maxHp: number
   wave: number
@@ -41,6 +42,7 @@ export interface SceneSetup {
  * ออบเจกต์นี้ถูกใช้ซ้ำทุกครั้งที่เรียก getHudState() — อ่านให้เสร็จในเฟรมนั้น ห้ามเก็บไว้
  */
 export interface HudState {
+  /** เลือดสำหรับแสดงผล — จำนวนเต็มเสมอ ปัดขึ้น (ยังไม่ตายเห็นอย่างน้อย 1) เลือดจริงเก็บทศนิยมใน session */
   hp: number
   maxHp: number
   level: number
@@ -152,7 +154,7 @@ export interface IGameService {
    * Process: เรียกทุกเฟรม — ฟื้นเลือดตาม recovery (recovery / 10 ต่อวินาที)
    *          เดินนาฬิกาที่ใช้กับช่วงอมตะหลังโดนตีและเพดานดูดเลือด
    *          และเรียก special tag ON_INTERVAL ทุก 1 วินาที
-   * Output: เลือดปัจจุบันหลังฟื้นฟู
+   * Output: เลือดปัจจุบันหลังฟื้นฟู (จำนวนเต็มสำหรับแสดงผล)
    */
   tickPlayer(deltaSec: number): number
 
