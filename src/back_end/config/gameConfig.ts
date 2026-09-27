@@ -105,6 +105,11 @@ export const SKILL_CONFIG = {
   SAME_CATEGORY_MULTIPLIER: 1.4,
   /** จำกัดจำนวนครั้งที่โบนัส category ทบกันได้ */
   MAX_CATEGORY_STACK: 3,
+
+  /** การ์ดสำรอง (โผล่เมื่อสกิลที่สุ่มได้ไม่ครบ CARD_CHOICES เช่น ทุกสกิลเต็มแล้ว): ฮีลกี่ % ของเลือดสูงสุด */
+  FALLBACK_HEAL_PCT: 30,
+  /** การ์ดสำรอง: ได้เงินเท่าไหร่ (นับเป็นเงินระหว่างรอบ บันทึกลงเซฟตอน checkpoint / จบรอบ) */
+  FALLBACK_GOLD: 20,
 } as const
 
 // ==========================================
@@ -134,6 +139,10 @@ export interface ChestRule {
   maxRarity: RarityName
 }
 
+/**
+ * กติกาหีบสำรอง — ใช้เมื่อตาราง chest_types ใน master data ไม่มีหีบประเภทนั้น
+ * (ปกติ back_end อ่านจาก chest_types ก่อน ดู lootHelper.resolveChestRule)
+ */
 export const CHEST_CONFIG: Record<ChestType, ChestRule> = {
   [ChestType.NORMAL]: { optionCount: 5, minRarity: 'F', maxRarity: 'C' },
   [ChestType.ELITE]: { optionCount: 5, minRarity: 'D', maxRarity: 'A' },

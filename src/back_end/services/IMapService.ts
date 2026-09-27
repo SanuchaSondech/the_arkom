@@ -1,6 +1,13 @@
 import type { MapMasterData } from '../../data_base/database_services'
 
-/** แผนที่พร้อมสถานะสิทธิ์เข้าเล่น */
+/**
+ * แผนที่พร้อมสถานะสิทธิ์เข้าเล่น
+ *
+ * REQUEST (data_base): quest.md ต้องการข้อมูลพรีวิวด่านในหน้าเลือกแมพ (จำนวน wave, บอส, ผีที่จะเจอ)
+ * แต่ตาราง wave ยังไม่มีช่องบอกว่าเป็นของแมพไหน ทุกแมพจึงใช้ wave ชุดเดียวกัน
+ * → ขอเพิ่ม `map_id int [ref: > map.id]` ในตาราง wave (และใน waves.json)
+ *   แล้ว back_end จะเพิ่ม preview ลงใน MapSelectableDTO ได้โดยไม่ต้องเปลี่ยนชื่อเมธอด
+ */
 export interface MapSelectableDTO extends MapMasterData {
   isUnlocked: boolean
   canEnter: boolean

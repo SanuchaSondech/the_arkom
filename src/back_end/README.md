@@ -7,7 +7,7 @@ Front-End จึงส่งมาแค่ "เกิดอะไรขึ้�
 ```ts
 import {
   GameService, WaveService, CombatService, SkillService, ItemService, SaveService,
-  WaveEventType, ChestType,
+  WaveEventType, ChestType, type LevelUpCardDTO,
 } from '../../../back_end/services'
 import { GamePhase } from '../../../types'
 ```
@@ -182,13 +182,21 @@ onEnemyDied(enemy: EnemyObject) {
 ```ts
 openLevelUp(times: number) {
   SaveService.changePhaseAndSave(GamePhase.PAUSED_LEVEL_UP)   // หยุดเกม + เซฟกันแอปปิด
-  const cards = SkillService.drawCards()   // [{ skill, nextLevel, isNew, triggersBranch }]
-  // ...แสดงการ์ด
+  const cards = SkillService.drawCards()
+  for (const card of cards) {
+    if (card.kind === 'skill') { /* card.skill, card.nextLevel, card.isNew, card.triggersBranch */ }
+    else { /* การ์ดสำรอง: card.kind = 'heal' | 'gold', card.amount */ }
+  }
+  // สกิลไม่พอ 5 ใบ (เช่น เต็มหมดแล้ว) จะมีการ์ดฮีลและเงินต่อท้ายให้เอง ไม่มีทางได้หน้าว่าง
 }
 
-onPickCard(skillId: number) {
-  const r = SkillService.chooseCard(skillId)   // { owned, level, branchOptions }
-  if (r.branchOptions) { /* สกิลถึงเลเวล 5 ให้แสดงหน้าเลือกสายย่อย */ }
+onPickCard(card: LevelUpCardDTO) {
+  if (card.kind === 'skill') {
+    const r = SkillService.chooseCard(card.skill.id)   // { owned, level, branchOptions }
+    if (r.branchOptions) { /* สกิลถึงเลเวล 5 ให้แสดงหน้าเลือกสายย่อย */ }
+  } else {
+    const r = SkillService.chooseFallback(card.kind)   // { kind, amount, hp, runGold }
+  }
   // ถ้า times > 1 ให้เปิดการ์ดชุดใหม่อีกรอบ
 }
 ```

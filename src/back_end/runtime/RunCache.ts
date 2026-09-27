@@ -2,6 +2,10 @@ import type { CharacterStats } from '../../types'
 import { GameSessionManager, MasterDataManager, SaveManager } from '../../data_base/database_services'
 import { WavePhase } from '../formulas'
 import { buildEnemyStats, buildPlayerStats, getWaveByNumber, type EnemyRuntimeStats } from '../helpers'
+import { getSpecialTagHandler } from '../special_tags'
+
+/** tag ที่เตือนไปแล้ว — เตือนครั้งเดียวต่อชื่อ ไม่รก console */
+const warnedUnknownTags = new Set<string>()
 
 /**
  * RunCache — ค่าที่ back_end คำนวณแล้วจำไว้ระหว่างรอบการเล่น
@@ -110,7 +114,17 @@ export const RunCache = {
       for (const itemId of GameSessionManager.getInventoryItemIds()) {
         const tags = MasterDataManager.items.get(itemId)?.special_tags
         if (!tags) continue
-        for (const tag of tags) unique.add(tag)
+        for (const tag of tags) {
+          // ชื่อ tag ต้องตรงกับที่ลงทะเบียนใน special_tags/index.ts เท่านั้น (เช่น fire_burn ไม่ใช่ fire)
+          if (!getSpecialTagHandler(tag)) {
+            if (!warnedUnknownTags.has(tag)) {
+              warnedUnknownTags.add(tag)
+              console.warn(`[back_end] ไอเทม ${itemId} มี special tag "${tag}" ที่ไม่รู้จัก — ดูชื่อที่ใช้ได้ใน back_end/special_tags/README.md`)
+            }
+            continue
+          }
+          unique.add(tag)
+        }
       }
       activeTags = [...unique]
     }

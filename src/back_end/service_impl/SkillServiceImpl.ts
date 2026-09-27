@@ -1,9 +1,15 @@
 import type { DetailedSkillDTO, SkillBranchMasterData } from '../../data_base/database_services'
 import { GameSessionManager, MasterDataManager } from '../../data_base/database_services'
 import { canUpgrade, needsBranchChoice, type OwnedSkill } from '../formulas'
-import { drawLevelUpCards, getSkillInterval } from '../helpers'
+import { buildFallbackCards, drawLevelUpCards, getSkillInterval, type LevelUpCardDTO } from '../helpers'
+import { SKILL_CONFIG } from '../config/gameConfig'
 import { RunCache } from '../runtime'
-import type { ChooseCardResult, ISkillService, SkillCardDTO } from '../services/ISkillService'
+import type {
+  ChooseCardResult,
+  ChooseFallbackResult,
+  FallbackCardKind,
+  ISkillService,
+} from '../services/ISkillService'
 
 export class SkillServiceImpl implements ISkillService {
   public getOwnedSkills(): OwnedSkill[] {
@@ -14,8 +20,31 @@ export class SkillServiceImpl implements ISkillService {
     GameSessionManager.setEquippedSkills([...owned])
   }
 
-  public drawCards(): SkillCardDTO[] {
-    return drawLevelUpCards({ owned: this.getOwnedSkills() })
+  public drawCards(): LevelUpCardDTO[] {
+    const cards: LevelUpCardDTO[] = drawLevelUpCards({ owned: this.getOwnedSkills() })
+    if (cards.length >= SKILL_CONFIG.CARD_CHOICES) return cards
+
+    const maxHp = RunCache.getPlayerStats()?.maxHp ?? 0
+    return [...cards, ...buildFallbackCards(maxHp)]
+  }
+
+  public chooseFallback(kind: FallbackCardKind): ChooseFallbackResult {
+    const maxHp = RunCache.getPlayerStats()?.maxHp ?? 0
+    const card = buildFallbackCards(maxHp).find((c) => c.kind === kind)
+    let hp = GameSessionManager.getPlayerHp()
+    let amount = 0
+
+    if (card?.kind === 'heal' && hp > 0) {
+      const healed = Math.min(maxHp, hp + card.amount)
+      amount = healed - hp
+      hp = healed
+      GameSessionManager.setPlayerHp(hp)
+    } else if (card?.kind === 'gold') {
+      amount = card.amount
+      RunCache.addRunGold(amount)
+    }
+
+    return { kind, amount, hp, runGold: RunCache.getRunGold() }
   }
 
   public chooseCard(skillId: number): ChooseCardResult {

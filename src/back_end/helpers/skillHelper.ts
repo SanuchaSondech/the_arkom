@@ -21,6 +21,7 @@ import {
 
 /** การ์ดสกิล 1 ใบที่พร้อมส่งให้ UI วาด */
 export interface SkillCardDTO {
+  kind: 'skill'
   /** ข้อมูลสกิลที่เลเวล "หลังอัป" เพื่อให้ผู้เล่นเห็นค่าที่จะได้จริง */
   skill: DetailedSkillDTO
   /** เลเวลที่สกิลจะกลายเป็นถ้าเลือกใบนี้ */
@@ -82,6 +83,7 @@ export function drawLevelUpCards(params: {
     if (!skill) continue
 
     cards.push({
+      kind: 'skill',
       skill,
       nextLevel,
       isNew: currentLevel === undefined,
@@ -90,6 +92,32 @@ export function drawLevelUpCards(params: {
   }
 
   return cards
+}
+
+/** ประเภทการ์ดสำรอง */
+export type FallbackCardKind = 'heal' | 'gold'
+
+/** การ์ดสำรองที่โผล่เมื่อสกิลไม่พอให้เลือก */
+export interface FallbackCardDTO {
+  kind: FallbackCardKind
+  /** heal = เลือดที่จะได้คืน, gold = เงินที่จะได้ */
+  amount: number
+}
+
+/** การ์ด 1 ใบในหน้าจอเลือกการ์ดตอนเลเวลอัป — เช็ก kind ก่อนใช้ */
+export type LevelUpCardDTO = SkillCardDTO | FallbackCardDTO
+
+/**
+ * Input: maxHp - เลือดสูงสุดของผู้เล่น
+ * Process: สร้างการ์ดสำรอง 2 ใบ: ฮีล FALLBACK_HEAL_PCT% ของเลือดสูงสุด และเงิน FALLBACK_GOLD
+ *          (แบบเดียวกับ Vampire Survivors ที่ให้ไก่/เงินเมื่อไม่มีอะไรให้อัปแล้ว)
+ * Output: FallbackCardDTO[]
+ */
+export function buildFallbackCards(maxHp: number): FallbackCardDTO[] {
+  return [
+    { kind: 'heal', amount: Math.max(1, Math.round((maxHp * SKILL_CONFIG.FALLBACK_HEAL_PCT) / 100)) },
+    { kind: 'gold', amount: SKILL_CONFIG.FALLBACK_GOLD },
+  ]
 }
 
 /**

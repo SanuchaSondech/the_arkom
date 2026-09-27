@@ -1,4 +1,12 @@
-import { ChestType, CHEST_CONFIG, DROP_CONFIG, LOOT_CONFIG, RARITY_ORDER, type RarityName } from '../config/gameConfig'
+import {
+  ChestType,
+  CHEST_CONFIG,
+  DROP_CONFIG,
+  LOOT_CONFIG,
+  RARITY_ORDER,
+  type ChestRule,
+  type RarityName,
+} from '../config/gameConfig'
 import { pickWeightedDistinct, rollChance, type RandomFn, type Weighted, defaultRng } from './rng'
 
 /**
@@ -43,15 +51,14 @@ export function rarityRank(rarityName: string): number {
 }
 
 /**
- * Input: rarities - list ความหายากทั้งหมด, chestType - ประเภทหีบ
- * Process: กรองเหลือเฉพาะความหายากที่หีบประเภทนั้นสุ่มได้ (เช่น หีบธรรมดา = F ถึง C)
+ * Input: rarities - list ความหายากทั้งหมด, rule - กติกาของหีบ (ช่วงความหายาก)
+ * Process: กรองเหลือเฉพาะความหายากที่หีบนั้นสุ่มได้ (เช่น หีบธรรมดา = F ถึง C)
  * Output: RarityEntry[]
  */
 export function filterRaritiesForChest(
   rarities: readonly RarityEntry[],
-  chestType: ChestType
+  rule: ChestRule
 ): RarityEntry[] {
-  const rule = CHEST_CONFIG[chestType]
   const min = rarityRank(rule.minRarity)
   const max = rarityRank(rule.maxRarity)
 
@@ -78,7 +85,8 @@ export function buildRarityPool(
 
 /**
  * Input: items - ไอเทมทั้งหมดที่ดรอปได้, rarities - ความหายากทั้งหมด,
- *        chestType - ประเภทหีบ, luck - ค่าโชค, rng - ตัวสุ่ม
+ *        chestType - ประเภทหีบ, rule - กติกาของหีบจาก chest_types (ไม่ส่ง = ใช้ CHEST_CONFIG),
+ *        luck - ค่าโชค, rng - ตัวสุ่ม
  * Process: กรองความหายากตามประเภทหีบ → สุ่มความหายากตามน้ำหนัก → สุ่มไอเทมในความหายากนั้น
  *          ทำซ้ำจนครบจำนวนตัวเลือกของหีบ โดยไม่ให้ได้ไอเทมซ้ำกันเอง
  * Output: DroppableItem[] (อาจได้น้อยกว่าที่กำหนดถ้าไอเทมในระบบมีไม่พอ)
@@ -87,13 +95,14 @@ export function rollChestOptions(params: {
   items: readonly DroppableItem[]
   rarities: readonly RarityEntry[]
   chestType: ChestType
+  rule?: ChestRule
   luck: number
   rng?: RandomFn
 }): DroppableItem[] {
   const { items, rarities, chestType, luck, rng = defaultRng } = params
-  const rule = CHEST_CONFIG[chestType]
+  const rule = params.rule ?? CHEST_CONFIG[chestType]
 
-  const allowedRarities = filterRaritiesForChest(rarities, chestType)
+  const allowedRarities = filterRaritiesForChest(rarities, rule)
   if (allowedRarities.length === 0 || items.length === 0) return []
 
   const allowedRarityIds = new Set(allowedRarities.map((r) => r.id))

@@ -1,8 +1,8 @@
 import type { DetailedSkillDTO, SkillBranchMasterData } from '../../data_base/database_services'
 import type { OwnedSkill } from '../formulas'
-import type { SkillCardDTO } from '../helpers'
+import type { FallbackCardDTO, FallbackCardKind, LevelUpCardDTO, SkillCardDTO } from '../helpers'
 
-export type { OwnedSkill, SkillCardDTO }
+export type { OwnedSkill, SkillCardDTO, FallbackCardDTO, FallbackCardKind, LevelUpCardDTO }
 
 /** ผลลัพธ์จากการเลือกการ์ดสกิล พร้อมตัวเลือกสายแยก (ถ้ามี) */
 export interface ChooseCardResult {
@@ -11,6 +11,17 @@ export interface ChooseCardResult {
   level: number
   /** ถ้าไม่ null = สกิลนี้ถึงจุดแตกสาย ให้ front_end แสดงหน้าเลือกสาย */
   branchOptions: SkillBranchMasterData[] | null
+}
+
+/** ผลลัพธ์จากการเลือกการ์ดสำรอง */
+export interface ChooseFallbackResult {
+  kind: FallbackCardKind
+  /** เลือดหรือเงินที่ได้จริง (ฮีลไม่เกินเลือดสูงสุด) */
+  amount: number
+  /** เลือดปัจจุบันหลังเลือก */
+  hp: number
+  /** เงินที่เก็บได้ในรอบนี้หลังเลือก */
+  runGold: number
 }
 
 /**
@@ -35,10 +46,19 @@ export interface ISkillService {
 
   /**
    * Input: ไม่มี
-   * Process: สุ่มการ์ดจากสกิลที่ถืออยู่ใน session ตามกติกาถ่วงน้ำหนัก พร้อมข้อมูลเลเวลหลังอัป
-   * Output: SkillCardDTO[]
+   * Process: สุ่มการ์ดสกิลจากสกิลที่ถืออยู่ใน session ตามกติกาถ่วงน้ำหนัก พร้อมข้อมูลเลเวลหลังอัป
+   *          ถ้าได้การ์ดสกิลไม่ครบ 5 ใบ (เช่น ทุกสกิลเต็มแล้ว) เติมการ์ดสำรอง "ฮีล" และ "เงิน" ต่อท้าย
+   *          จึงไม่มีทางได้หน้าจอการ์ดว่าง
+   * Output: LevelUpCardDTO[] — เช็ก card.kind: 'skill' → chooseCard(), 'heal' / 'gold' → chooseFallback()
    */
-  drawCards(): SkillCardDTO[]
+  drawCards(): LevelUpCardDTO[]
+
+  /**
+   * Input: kind - การ์ดสำรองที่เลือก ('heal' | 'gold')
+   * Process: heal → ฮีลเลือดให้เลย (ไม่เกินเลือดสูงสุด), gold → บวกเงินระหว่างรอบ
+   * Output: ChooseFallbackResult
+   */
+  chooseFallback(kind: FallbackCardKind): ChooseFallbackResult
 
   /**
    * Input: skillId - สกิลที่ผู้เล่นเลือกจากการ์ด
