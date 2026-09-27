@@ -190,7 +190,7 @@ openLevelUp(times: number) {
     if (card.kind === 'skill') { /* card.skill, card.nextLevel, card.isNew, card.triggersBranch */ }
     else { /* การ์ดสำรอง: card.kind = 'heal' | 'gold', card.amount */ }
   }
-  // สกิลไม่พอ 5 ใบ (เช่น เต็มหมดแล้ว) จะมีการ์ดฮีลและเงินต่อท้ายให้เอง ไม่มีทางได้หน้าว่าง
+  // สกิลไม่พอ 5 ใบ (เช่น เต็มหมดแล้ว) จะเติมการ์ดฮีล แล้วการ์ดเงินในช่องที่เหลือ ไม่เกิน 5 ใบ ไม่มีทางได้หน้าว่าง
   // ปุ่ม "สุ่มใหม่":   SkillService.getRerollsLeft() ครั้ง (ฟรี 2 ครั้งต่อรอบ)
   // ปุ่ม "ไม่รับสกิล": หัก SkillService.getSkipPenalty() EXP
 }

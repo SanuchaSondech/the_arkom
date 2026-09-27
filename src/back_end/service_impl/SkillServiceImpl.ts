@@ -92,14 +92,16 @@ export class SkillServiceImpl implements ISkillService {
 
   /**
    * Input: skillCards - การ์ดสกิลที่สุ่มได้
-   * Process: เติมการ์ดสำรองถ้าการ์ดสกิลไม่ครบ แล้วจำชุดนี้ไว้เป็นชุดที่รอผู้เล่นเลือก
+   * Process: เติมการ์ดสำรองในช่องที่เหลือ (ไม่เกิน CARD_CHOICES ใบ ฮีลก่อนแล้วค่อยเงิน)
+   *          แล้วจำชุดนี้ไว้เป็นชุดที่รอผู้เล่นเลือก
    * Output: LevelUpCardDTO[] (สำเนา — front_end แก้ได้โดยไม่กระทบชุดที่จำไว้)
    */
   private buildCards(skillCards: readonly SkillCardDTO[]): LevelUpCardDTO[] {
     let cards: LevelUpCardDTO[] = [...skillCards]
-    if (cards.length < SKILL_CONFIG.CARD_CHOICES) {
+    const freeSlots = SKILL_CONFIG.CARD_CHOICES - cards.length
+    if (freeSlots > 0) {
       const maxHp = PlayerCache.getStats()?.maxHp ?? 0
-      cards = [...cards, ...buildFallbackCards(maxHp)]
+      cards = [...cards, ...buildFallbackCards(maxHp).slice(0, freeSlots)]
     }
     PendingChoices.setLevelUpCards(cards)
     return [...cards]
