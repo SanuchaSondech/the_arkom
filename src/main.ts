@@ -1,15 +1,12 @@
-import Phaser from 'phaser'
-import { BootScene } from './front_end/scenes/boot/BootScene'
-import { MainMenuScene } from './front_end/scenes/menu/MainMenuScene'
-import { CharSelectScene } from './front_end/scenes/menu/CharSelectScene'
-import { MapSelectScene } from './front_end/scenes/menu/MapSelectScene'
-import { GameScene } from './front_end/scenes/game/GameScene'
+﻿import Phaser from 'phaser'
+import { BootScene } from './front_end/screens/boot/BootScene'
 
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
-  width: 800,
-  height: 600,
+  width: 1920,
+  height: 1080,
   parent: 'game-container',
+  backgroundColor: '#0a0a0c',
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
@@ -21,13 +18,8 @@ const config: Phaser.Types.Core.GameConfig = {
       debug: false,
     },
   },
-  scene: [
-    BootScene,
-    MainMenuScene,
-    CharSelectScene,
-    MapSelectScene,
-    GameScene,
-  ],
+  scene: [BootScene],
 }
 
 new Phaser.Game(config)
+
