@@ -1,4 +1,4 @@
-import type { GamePhase } from '../../types'
+import type { ActiveRunSnapshot, GamePhase } from '../../types'
 
 /**
  * ISaveService — บริการจัดการ Checkpoint ระหว่างเล่นและการเปลี่ยนเฟสเกม
@@ -6,10 +6,18 @@ import type { GamePhase } from '../../types'
 export interface ISaveService {
   /**
    * Input: ไม่มี
-   * Process: ถ่าย Snapshot จาก GameSessionManager แล้วบันทึกลง LocalStorage
+   * Process: เตรียม snapshot (prepareSnapshot) แล้วบันทึกลง LocalStorage
    * Output: boolean (false = ไม่มี session รันอยู่)
    */
   saveCheckpoint(): boolean
+
+  /**
+   * Input: ไม่มี
+   * Process: เตรียมข้อมูลก่อนเซฟทุกครั้ง — เขียนเวลาคูลดาวน์ลง session และบันทึกเงินที่ค้างลงเซฟถาวร
+   *          แล้วถ่าย snapshot ของ session (ใช้ทั้งตอนเซฟ checkpoint และตอน auto-save เมื่อปิดแท็บ/พับแอป)
+   * Output: ActiveRunSnapshot | null (null = ไม่มี session รันอยู่)
+   */
+  prepareSnapshot(): ActiveRunSnapshot | null
 
   /**
    * Input: newPhase - เฟสใหม่ของเกม

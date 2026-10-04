@@ -1,10 +1,11 @@
+import { COMBAT_CONFIG } from '../config/gameConfig'
 import type { CharacterStats } from '../../types'
-import { MasterDataManager } from '../../data_base/database_services'
 import type { DetailedSkillDTO } from '../../data_base/database_services'
 import { AbilityRegistry } from '../domain'
 import {
   applyDefense,
-  calcDotDamage,
+  calcDotTickDamage,
+  calcEffectValue,
   calcLifesteal,
   calcSlowMultiplier,
   defaultRng,
@@ -41,27 +42,36 @@ export function toDamageScales(
 }
 
 /**
- * Input: characterId, skillId, level - สกิลที่ยิง, attackerStats - สเตตัสผู้เล่น,
- *        targetDefense - พลังป้องกันของเป้าหมาย, rng - ตัวสุ่ม
- * Process: ดึงสกิลฉบับเต็ม → แปลงสเกลเป็นตัวเลข → ใส่ตัวคูณจากความสามารถเฉพาะตัว → คำนวณดาเมจ
- * Output: DamageOutcome | null (null เมื่อหาสกิลไม่เจอ)
+ * Input: skill - สกิลฉบับเต็ม ณ เลเวลที่ถืออยู่, characterId - ตัวละครที่เล่น,
+ *        attackerStats - สเตตัสผู้เล่น, targetDefense - defense ของเป้าหมาย (ติดลบได้),
+ *        extraBonusPct - "เราตีแรงขึ้น" จากแหล่งอื่น เช่น special tag (%),
+ *        vulnerabilityPct - "เป้าหมายรับดาเมจเพิ่ม" จาก debuff (%), rng - ตัวสุ่ม
+ * Process: แปลงสเกลของสกิลเป็นตัวเลข → รวมโบนัสความสามารถเฉพาะตัวกับโบนัสอื่นเป็น % เดียว → คำนวณดาเมจ
+ *          ผู้เรียกดึงสกิลมาครั้งเดียวแล้วส่งเข้ามา เพื่อไม่ต้องค้นซ้ำทุกฟังก์ชันในการตีครั้งเดียว
+ * Output: DamageOutcome
  */
 export function resolvePlayerHit(params: {
+  skill: DetailedSkillDTO
   characterId: number
-  skillId: number
-  level: number
   attackerStats: CharacterStats
   targetDefense: number
+  extraBonusPct?: number
+  vulnerabilityPct?: number
   rng?: RandomFn
-}): DamageOutcome | null {
-  const { characterId, skillId, level, attackerStats, targetDefense, rng = defaultRng } = params
+}): DamageOutcome {
+  const {
+    skill,
+    characterId,
+    attackerStats,
+    targetDefense,
+    extraBonusPct = 0,
+    vulnerabilityPct = 0,
+    rng = defaultRng,
+  } = params
 
-  const skill = MasterDataManager.skills.get(skillId, level)
-  if (!skill) return null
-
-  const ability = AbilityRegistry.create(characterId)
-  const bonusMultiplier = ability.getDamageMultiplier({
-    skillId,
+  // ความสามารถเฉพาะตัวคืนเป็นตัวคูณ (1.0 = ไม่มีผล) แปลงเป็น % แล้วบวกรวมกับโบนัสอื่น
+  const abilityMultiplier = AbilityRegistry.create(characterId).getDamageMultiplier({
+    skillId: skill.id,
     skillTypeIds: skill.typeIds,
     stats: attackerStats,
   })
@@ -72,7 +82,8 @@ export function resolvePlayerHit(params: {
       criticalChance: attackerStats.critical_chance,
       criticalDamage: attackerStats.critical_damage,
       targetDefense,
-      bonusMultiplier,
+      bonusPct: (abilityMultiplier - 1) * 100 + extraBonusPct,
+      vulnerabilityPct,
     },
     rng
   )
@@ -81,7 +92,8 @@ export function resolvePlayerHit(params: {
 /**
  * Input: enemyAttack - พลังโจมตีของศัตรูที่สเกลตาม wave แล้ว,
  *        characterId - ตัวละครที่เล่นอยู่, playerStats - สเตตัสผู้เล่น
- * Process: หักด้วย defense ของผู้เล่น แล้วเปิดโอกาสให้ความสามารถเฉพาะตัวลดความเสียหายอีกชั้น
+ * Process: คูณตัวคูณจาก defense ของผู้เล่น (สูตรเดียวกับฝั่งผี ไม่มีคริ)
+ *          แล้วเปิดโอกาสให้ความสามารถเฉพาะตัวลดความเสียหายอีกชั้น
  * Output: number (ความเสียหายที่เข้าตัวผู้เล่นจริง)
  */
 export function resolveEnemyHit(params: {
@@ -100,51 +112,71 @@ export function resolveEnemyHit(params: {
 /** ผลลัพธ์เมื่อสกิลติดเอฟเฟกต์พิเศษใส่เป้าหมาย */
 export interface SkillEffectOutcome {
   effectId: number
+  /** dot | slow | lifesteal | debuff | self_slow */
   effectType: string
+  /** enemy หรือ self */
   target: string
-  /** ค่าที่คำนวณแล้วพร้อมใช้ ความหมายขึ้นกับ effect_type */
+  /**
+   * ค่าที่คำนวณแล้ว (base_value + โบนัสจากสเตตัส)
+   * dot = ดาเมจต่อวินาที, slow / self_slow = % ชะลอ, lifesteal = % ดูดเลือด,
+   * debuff = % ที่เป้าหมายรับดาเมจเพิ่ม (ส่งกลับมาเป็น vulnerabilityPct ตอนตีครั้งถัดไป)
+   */
   value: number
-  /** ตัวคูณความเร็วสำหรับเอฟเฟกต์ประเภทชะลอ (1.0 = ไม่ชะลอ) */
+  /** dot: ดาเมจต่อ 1 ติ๊ก (0 เมื่อไม่ใช่ dot) */
+  dotTickDamage: number
+  /** dot: ติ๊กทุกกี่ ms */
+  dotTickMs: number
+  /** slow / self_slow: ตัวคูณความเร็วของเป้าหมาย (1.0 = ไม่ชะลอ) */
   slowMultiplier: number
-  /** เลือดที่ผู้เล่นดูดกลับได้จากการโจมตีครั้งนี้ */
+  /**
+   * lifesteal: เลือดที่ได้คืนจากการตีครั้งนี้ (หักเพดานต่อวินาทีแล้ว และบวกเข้า session แล้ว)
+   * ค่าที่ CombatService คืนให้ front_end เป็นจำนวนเต็มสำหรับโชว์ "+N" (ดาเมจน้อยอาจได้ 0 แต่เลือดจริงยังสะสมเศษไว้)
+   */
   lifesteal: number
   remainingMs: number
   stacks: number
 }
 
 /**
- * Input: skillId, level - สกิลที่ยิง, attackerStats - สเตตัสผู้เล่น,
- *        damageDealt - ความเสียหายที่เพิ่งทำได้, rng - ตัวสุ่ม
- * Process: ทอยว่าสกิลนี้ติดเอฟเฟกต์พิเศษหรือไม่ ถ้าติดให้คำนวณค่าทุกแบบเตรียมไว้
- *          (dot / slow / lifesteal คำนวณพร้อมกันเพราะราคาถูกและทำให้ผู้เรียกไม่ต้องแยกเคส)
+ * Input: skill - สกิลฉบับเต็ม ณ เลเวลที่ถืออยู่, attackerStats - สเตตัสผู้เล่น,
+ *        damageDealt - ความเสียหายที่เพิ่งทำได้, targetResist - ค่าต้านของเป้าหมาย (knockback_resist 0-100),
+ *        rng - ตัวสุ่ม
+ * Process: ทอยว่าติดเอฟเฟกต์หรือไม่ → คิดค่าเอฟเฟกต์จาก base_value + สเกลตามสเตตัส
+ *          → แปลงตามประเภท (ดาเมจต่อติ๊ก / ตัวคูณความเร็ว / เลือดที่ดูดได้ก่อนหักเพดาน)
  * Output: SkillEffectOutcome | null (null = ไม่ติดเอฟเฟกต์ หรือสกิลนี้ไม่มีเอฟเฟกต์)
  */
 export function resolveSkillEffect(params: {
-  skillId: number
-  level: number
+  skill: DetailedSkillDTO
   attackerStats: CharacterStats
   damageDealt: number
+  targetResist?: number
   rng?: RandomFn
 }): SkillEffectOutcome | null {
-  const { skillId, level, attackerStats, damageDealt, rng = defaultRng } = params
-
-  const skill = MasterDataManager.skills.get(skillId, level)
-  if (!skill || !skill.effect) return null
-  if (!rollEffectTrigger(skill.effect.chance, rng)) return null
+  const { skill, attackerStats, damageDealt, targetResist = 0, rng = defaultRng } = params
 
   const effect = skill.effect
+  if (!effect) return null
+  if (!rollEffectTrigger(effect.chance, rng)) return null
+
   const scales: DamageScaleInput[] = skill.effectScales.map((scale) => ({
     statValue: resolveStatValue(attackerStats, scale.statName),
     percentage: scale.percentage,
   }))
+  const value = calcEffectValue(effect.base_value, scales)
+  const type = effect.effect_type
 
   return {
     effectId: effect.id,
-    effectType: effect.effect_type,
+    effectType: type,
     target: effect.target,
-    value: calcDotDamage(effect.base_value, scales),
-    slowMultiplier: calcSlowMultiplier(effect.base_value),
-    lifesteal: calcLifesteal(damageDealt, effect.base_value),
+    value,
+    dotTickDamage: type === 'dot' ? calcDotTickDamage(value) : 0,
+    dotTickMs: COMBAT_CONFIG.DOT_TICK_MS,
+    slowMultiplier:
+      type === 'slow' ? calcSlowMultiplier(value, targetResist)
+        : type === 'self_slow' ? calcSlowMultiplier(value)
+          : 1,
+    lifesteal: type === 'lifesteal' ? calcLifesteal(damageDealt, value) : 0,
     remainingMs: toRemainingMs(effect.duration),
     stacks: 1,
   }

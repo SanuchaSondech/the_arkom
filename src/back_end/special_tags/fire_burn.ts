@@ -2,11 +2,13 @@ import {
   SpecialTagTrigger,
   type ISpecialTagHandler,
   type SpecialTagContext,
-  type SpecialTagExecutionSummary,
+  type TagSummary,
 } from './ISpecialTag'
+import { SPECIAL_TAG_CONFIG } from '../config/gameConfig'
 
 /**
- * fire_burn — เผาไหม้เป้าหมายเมื่อโจมตีโดน (ON_HIT)
+ * fire_burn — ไฟอาคมเผาไหม้เมื่อโจมตีโดน (ON_HIT)
+ * เพิ่มดาเมจเป็น % จึงผ่านคริและ defense ของเป้าหมายเหมือนดาเมจปกติ
  */
 export const fireBurnTag: ISpecialTagHandler = {
   tag: 'fire_burn',
@@ -15,15 +17,12 @@ export const fireBurnTag: ISpecialTagHandler = {
 
   execute(
     trigger: SpecialTagTrigger,
-    context: SpecialTagContext,
-    currentSummary: SpecialTagExecutionSummary
+    _context: SpecialTagContext,
+    currentSummary: TagSummary
   ): void {
     if (trigger !== SpecialTagTrigger.ON_HIT) return
 
-    // คิดโบนัสดาเมจไฟเผาตาม arkom_attack ของผู้เล่น 25%
-    const burnDamage = Math.max(1, Math.round(context.playerStats.arkom_attack * 0.25))
-
-    currentSummary.finalDamage += burnDamage
+    currentSummary.bonusDamagePct += SPECIAL_TAG_CONFIG.FIRE_BURN_BONUS_PCT
     currentSummary.statusEffects.push('burn')
     currentSummary.triggeredTags.push('fire_burn')
   },

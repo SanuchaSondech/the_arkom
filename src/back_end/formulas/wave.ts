@@ -25,19 +25,71 @@ export enum WavePhase {
 
 /**
  * Input: waveNumber - หมายเลข wave (เริ่มที่ 1)
- * Process: คำนวณความยาวของ wave โดยไต่เชิงเส้นจาก 1 นาทีไปถึง 4 นาที
- *          ตาม requirement "ยิ่ง wave สูงยิ่งใช้เวลานาน" และคงที่หลังไต่สุด
+ * Process: ความยาว wave = min(MAX, FIRST + STEP × (wave - 1))
+ *          ตาม requirement "ยิ่ง wave สูงยิ่งใช้เวลานาน" → 60, 80, 100 … 200 วินาทีที่ wave 8
  * Output: วินาที (number)
  */
 export function calcWaveDuration(waveNumber: number): number {
-  const { FIRST_WAVE_DURATION_SEC, MAX_WAVE_DURATION_SEC, DURATION_RAMP_WAVES } = WAVE_CONFIG
+  const { FIRST_WAVE_DURATION_SEC, DURATION_STEP_SEC, MAX_WAVE_DURATION_SEC } = WAVE_CONFIG
+  const w = Math.max(1, waveNumber)
+  return Math.min(MAX_WAVE_DURATION_SEC, FIRST_WAVE_DURATION_SEC + DURATION_STEP_SEC * (w - 1))
+}
 
-  if (waveNumber <= 1) return FIRST_WAVE_DURATION_SEC
-  if (waveNumber >= DURATION_RAMP_WAVES) return MAX_WAVE_DURATION_SEC
+/**
+ * Input: waveNumber - หมายเลข wave, linear, quad - ค่าคงที่ของเส้นโค้ง
+ * Process: 1 + linear × (w - 1) + quad × (w - 1)² — wave 1 = 1.0 เสมอ
+ * Output: number (ตัวคูณ)
+ */
+function waveCurve(waveNumber: number, linear: number, quad: number): number {
+  const n = Math.max(1, waveNumber) - 1
+  return 1 + linear * n + quad * n * n
+}
 
-  const progress = (waveNumber - 1) / (DURATION_RAMP_WAVES - 1)
-  const span = MAX_WAVE_DURATION_SEC - FIRST_WAVE_DURATION_SEC
-  return Math.round(FIRST_WAVE_DURATION_SEC + span * progress)
+/**
+ * Input: waveNumber - หมายเลข wave
+ * Process: ตัวคูณเลือดศัตรูแบบเร่งช่วงท้าย (wave 8 = ×5.6)
+ * Output: number
+ */
+export function calcWaveHpMultiplier(waveNumber: number): number {
+  return waveCurve(waveNumber, WAVE_CONFIG.HP_LINEAR, WAVE_CONFIG.HP_QUAD)
+}
+
+/**
+ * Input: waveNumber - หมายเลข wave
+ * Process: ตัวคูณพลังโจมตีศัตรู โตช้ากว่าเลือด เพื่อไม่ให้ผู้เล่นตายทันทีช่วงท้าย (wave 8 = ×3.3)
+ * Output: number
+ */
+export function calcWaveAttackMultiplier(waveNumber: number): number {
+  return waveCurve(waveNumber, WAVE_CONFIG.ATK_LINEAR, WAVE_CONFIG.ATK_QUAD)
+}
+
+/**
+ * Input: waveNumber - หมายเลข wave
+ * Process: ตัวคูณอัตราการเกิดผี โตแบบเส้นตรง (wave 8 = ×3.1)
+ * Output: number
+ */
+export function calcWaveSpawnMultiplier(waveNumber: number): number {
+  return waveCurve(waveNumber, WAVE_CONFIG.SPAWN_LINEAR, 0)
+}
+
+/**
+ * Input: waveNumber - หมายเลข wave
+ * Process: ตัวคูณ EXP ต่อผี โตแบบเส้นตรง (wave 8 = ×1.7)
+ * Output: number
+ */
+export function calcWaveXpMultiplier(waveNumber: number): number {
+  return waveCurve(waveNumber, WAVE_CONFIG.XP_LINEAR, 0)
+}
+
+/**
+ * Input: elapsedSec - เวลาที่ผ่านไปใน wave, durationSec - ความยาว wave
+ * Process: ผีเกิดถี่ขึ้นเรื่อยๆ ระหว่าง wave: 1 + RAMP × (elapsed / duration) → ต้น wave ×1.0 ปลาย wave ×1.5
+ * Output: number (ตัวคูณอัตราการเกิด ณ เวลานั้น)
+ */
+export function calcSpawnRampMultiplier(elapsedSec: number, durationSec: number): number {
+  if (durationSec <= 0) return 1
+  const progress = Math.min(1, Math.max(0, elapsedSec / durationSec))
+  return 1 + WAVE_CONFIG.SPAWN_RAMP_IN_WAVE * progress
 }
 
 /**
@@ -59,7 +111,7 @@ export function calcEnemyAttack(baseAttack: number, attackMultiplier: number): n
 }
 
 /**
- * Input: spawnRate - อัตราการเกิด (ตัวต่อวินาที ตาม note ใน database.dbml)
+ * Input: spawnRate - อัตราการเกิด (ตัวต่อวินาที ตาม note ใน database.dbml ที่คูณตัวคูณ wave แล้ว)
  * Process: แปลงอัตราการเกิดเป็นระยะเวลาระหว่างการสปอนแต่ละตัว
  * Output: วินาที, Infinity เมื่อ spawnRate <= 0 = ไม่สปอนเลย (number)
  */
@@ -92,14 +144,6 @@ export function shouldSpawnElite(
   return rollChance(WAVE_CONFIG.ELITE_SPAWN_CHANCE_PER_SEC * deltaSec, rng)
 }
 
-/**
- * Input: rng - ตัวสุ่ม
- * Process: ทอยว่าหัวหน้าที่เพิ่งตายจะดรอปไอเทมหรือไม่
- * Output: มอน elit ดรอป/ไม่ดรอป item (boolean)
- */
-export function shouldEliteDropItem(rng: RandomFn = defaultRng): boolean {
-  return rollChance(WAVE_CONFIG.ELITE_DROP_CHANCE, rng)
-}
 
 /** สัญญาณที่ใช้ขับ state machine ของ wave จากฝั่งผู้เรียก */
 export interface WaveTransitionInput {

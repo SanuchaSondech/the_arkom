@@ -1,82 +1,123 @@
-import type { CharacterStats } from '../../types'
 import { GameSessionManager, MasterDataManager } from '../../data_base/database_services'
-import { buildEnemyStats, getWaveByNumber, resolveEnemyHit, resolvePlayerHit, resolveSkillEffect } from '../helpers'
-import { active_special_tags, SpecialTagTrigger } from '../special_tags'
-import type { EnemyRuntimeStats, ICombatService, PlayerHitResult } from '../services/ICombatService'
+import { PLAYER_CONFIG } from '../config/gameConfig'
+import { calcLifestealCapPerSec, toDisplayHeal, toDisplayHp } from '../formulas'
+import { resolveEnemyHit, resolvePlayerHit, resolveSkillEffect } from '../helpers'
+import { applyTagRewards, EnemyCache, PlayerCache, RunClock, RunGold, runTags } from '../runtime'
+import { SpecialTagTrigger } from '../special_tags'
+import type {
+  EnemyHitResult,
+  EnemyRuntimeStats,
+  HitTargetModifiers,
+  ICombatService,
+  PlayerHitResult,
+} from '../services/ICombatService'
 
 export class CombatServiceImpl implements ICombatService {
-  /**
-   * Input: ไม่มี
-   * Process: อ่าน itemIds จาก session inventory แล้วดึง special_tags ของทุกไอเทมมารวมกัน
-   * Output: string[]
-   */
-  private getActiveTags(): string[] {
-    const itemIds = GameSessionManager.getInventoryItemIds()
-    const tags: string[] = []
-    for (const id of itemIds) {
-      const item = MasterDataManager.items.get(id)
-      if (item?.special_tags) {
-        tags.push(...item.special_tags)
-      }
-    }
-    return tags
-  }
+  public processPlayerHit(
+    skillId: number,
+    enemyId: number,
+    target?: HitTargetModifiers
+  ): PlayerHitResult | null {
+    const level = GameSessionManager.getSkillLevel(skillId)
+    if (level <= 0) return null
 
-  public processPlayerHit(params: {
-    characterId: number
-    skillId: number
-    level: number
-    attackerStats: CharacterStats
-    targetDefense: number
-  }): PlayerHitResult | null {
-    const damage = resolvePlayerHit(params)
-    if (!damage) return null
+    const skill = MasterDataManager.skills.get(skillId, level)
+    const stats = PlayerCache.getStats()
+    if (!skill || !stats) return null
 
-    const effect = resolveSkillEffect({
-      skillId: params.skillId,
-      level: params.level,
-      attackerStats: params.attackerStats,
-      damageDealt: damage.finalDamage,
+    // 1) tag ตอนตีโดนทำงานก่อน เพื่อให้โบนัสของมันเข้าไปอยู่ในสูตรดาเมจ (ผ่านคริและเกราะ)
+    const tagResult = runTags(SpecialTagTrigger.ON_HIT, {
+      damage: 0,
+      playerStats: stats,
+      target: { id: enemyId },
     })
 
-    // เสียบ ON_HIT special tags จากไอเทมที่ถืออยู่
-    const tagResult = active_special_tags(
-      this.getActiveTags(),
-      SpecialTagTrigger.ON_HIT,
-      { damage: damage.finalDamage, playerStats: params.attackerStats }
-    )
+    // 2) คำนวณดาเมจครั้งเดียวตามสูตรในเอกสาร
+    const enemy = EnemyCache.getStats(enemyId)
+    const damage = resolvePlayerHit({
+      skill,
+      characterId: GameSessionManager.getSelectedCharacterId(),
+      attackerStats: stats,
+      targetDefense: (enemy?.defense ?? 0) + (target?.defenseDelta ?? 0),
+      extraBonusPct: tagResult.bonusDamagePct,
+      vulnerabilityPct: target?.vulnerabilityPct ?? 0,
+    })
+    tagResult.finalDamage = damage.finalDamage
 
-    return {
-      damage: { ...damage, finalDamage: tagResult.finalDamage },
-      effect,
-      tagResult,
+    // 3) เอฟเฟกต์พิเศษของสกิล (ติดไฟ, สโลว์, ดูดเลือด, debuff)
+    const effect = resolveSkillEffect({
+      skill,
+      attackerStats: stats,
+      damageDealt: damage.finalDamage,
+      targetResist: enemy?.knockbackResist ?? 0,
+    })
+
+    // 4) ดูดเลือด: หักเพดานต่อวินาทีแล้วฮีลเข้า session เลย
+    // เลือดจริงเก็บทศนิยม แต่ effect.lifesteal เป็นตัวเลขที่ขึ้นบนจอ (ส่วนต่างของเลือดที่แสดง)
+    if (effect && effect.lifesteal > 0) {
+      const heal = RunClock.takeLifesteal(effect.lifesteal, calcLifestealCapPerSec(stats.maxHp))
+      const hp = GameSessionManager.getPlayerHp()
+      const next = hp > 0 ? Math.min(stats.maxHp, hp + heal) : hp
+      if (next !== hp) GameSessionManager.setPlayerHp(next)
+      effect.lifesteal = toDisplayHeal(hp, next)
     }
+
+    applyTagRewards(tagResult, stats.maxHp)
+    return { damage, effect, tagResult }
   }
 
-  public processEnemyHit(params: {
-    enemyAttack: number
-    characterId: number
-    playerStats: CharacterStats
-  }): number {
-    const raw = resolveEnemyHit(params)
+  public processEnemyHit(enemyId: number): EnemyHitResult | null {
+    const enemy = EnemyCache.getStats(enemyId)
+    const stats = PlayerCache.getStats()
+    if (!enemy || !stats) return null
 
-    // เสียบ ON_HURT special tags จากไอเทมที่ถืออยู่
-    const tagResult = active_special_tags(
-      this.getActiveTags(),
-      SpecialTagTrigger.ON_HURT,
-      { damage: raw, playerStats: params.playerStats }
-    )
+    // ช่วงอมตะหลังโดนตี กันผีหลายตัวรุมตายในเฟรมเดียว
+    if (RunClock.consumeHitIframe(PLAYER_CONFIG.HIT_IFRAME_MS)) {
+      const hp = GameSessionManager.getPlayerHp()
+      return { damage: 0, blocked: true, preventedDeath: false, hp: toDisplayHp(hp), isDead: hp <= 0 }
+    }
 
-    return Math.max(0, Math.floor(tagResult.finalDamage))
-  }
+    const raw = resolveEnemyHit({
+      enemyAttack: enemy.attack,
+      characterId: GameSessionManager.getSelectedCharacterId(),
+      playerStats: stats,
+    })
 
-  public createEnemyStats(enemyId: number, waveNumber: number): EnemyRuntimeStats | null {
-    return buildEnemyStats(enemyId, getWaveByNumber(waveNumber))
-  }
+    const hurt = runTags(SpecialTagTrigger.ON_HURT, {
+      damage: raw,
+      playerStats: stats,
+      attacker: { id: enemyId },
+    })
+    applyTagRewards(hurt, stats.maxHp)
 
-  public applyDamageToPlayer(currentHp: number, damage: number): { hp: number; isDead: boolean } {
-    const hp = Math.max(0, currentHp - damage)
+    const damage = Math.max(0, Math.floor(hurt.finalDamage))
+    let hp = Math.max(0, GameSessionManager.getPlayerHp() - damage)
+    let preventedDeath = false
+
+    if (hp <= 0) {
+      // ON_HURT กันตายได้ (เหลือเลือด 1) ถ้าไม่ได้กัน ให้ tag ON_LETHAL มีโอกาสช่วยอีกชั้น
+      if (hurt.preventDeath) {
+        hp = 1
+        preventedDeath = true
+      } else {
+        const lethal = runTags(SpecialTagTrigger.ON_LETHAL, {
+          damage,
+          playerStats: stats,
+          attacker: { id: enemyId },
+        })
+        if (lethal.preventDeath) {
+          hp = Math.min(stats.maxHp, Math.max(1, lethal.heal))
+          preventedDeath = true
+        }
+        if (lethal.bonusGold > 0) RunGold.add(lethal.bonusGold)
+      }
+    }
+
     GameSessionManager.setPlayerHp(hp)
-    return { hp, isDead: hp <= 0 }
+    return { damage, blocked: false, preventedDeath, hp: toDisplayHp(hp), isDead: hp <= 0 }
+  }
+
+  public getEnemyStats(enemyId: number): EnemyRuntimeStats | null {
+    return EnemyCache.getStats(enemyId)
   }
 }

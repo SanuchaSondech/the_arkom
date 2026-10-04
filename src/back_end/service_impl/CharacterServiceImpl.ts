@@ -3,12 +3,11 @@ import type { CharacterMasterData } from '../../data_base/database_services'
 import { GameSessionManager, MasterDataManager, SaveManager } from '../../data_base/database_services'
 import { AbilityRegistry } from '../domain'
 import { buildPlayerStats } from '../helpers'
+import { PlayerCache, RunCache } from '../runtime'
 import type { CharacterSelectableDTO, ICharacterService } from '../services/ICharacterService'
 
 export class CharacterServiceImpl implements ICharacterService {
   public getSelectableCharacters(): CharacterSelectableDTO[] {
-    const save = SaveManager.load()
-
     return MasterDataManager.characters.getAllRaw().map((char) => {
       const classData = MasterDataManager.characters.getClass(char.class_id)
       const ability = AbilityRegistry.create(char.id)
@@ -18,19 +17,23 @@ export class CharacterServiceImpl implements ICharacterService {
         ...char,
         description: char.description ?? raw.background ?? '',
         className: classData?.name ?? 'ไม่ทราบคลาส',
-        isUnlocked: save.unlockedCharacters.includes(char.id),
+        isUnlocked: SaveManager.isCharacterUnlocked(char.id),
         hasAbility: AbilityRegistry.has(char.id),
         abilityName: AbilityRegistry.has(char.id) ? ability.name : '',
       }
     })
   }
 
-  public getStats(characterId: number, itemIds: readonly number[] = []): CharacterStats | null {
-    return buildPlayerStats({ characterId, itemIds })
+  public getPreviewStats(characterId: number): CharacterStats | null {
+    return buildPlayerStats({ characterId })
+  }
+
+  public getCurrentStats(): CharacterStats | null {
+    return PlayerCache.getStats()
   }
 
   public isUnlocked(characterId: number): boolean {
-    return SaveManager.load().unlockedCharacters.includes(characterId)
+    return SaveManager.isCharacterUnlocked(characterId)
   }
 
   public startSession(characterId: number, mapId: number): boolean {
@@ -39,7 +42,12 @@ export class CharacterServiceImpl implements ICharacterService {
       return false
     }
 
-    const stats = this.getStats(characterId)
+    if (!SaveManager.isMapUnlocked(mapId)) {
+      console.warn(` [CharacterService] แผนที่ ${mapId} ยังไม่ปลดล็อก`)
+      return false
+    }
+
+    const stats = this.getPreviewStats(characterId)
     if (!stats) {
       console.warn(` [CharacterService] หาข้อมูลตัวละคร ${characterId} หรือคลาสไม่เจอ`)
       return false
@@ -52,6 +60,9 @@ export class CharacterServiceImpl implements ICharacterService {
       mapId,
       initialHp: stats.maxHp,
     })
+
+    // รอบใหม่ = ล้างค่าที่จำไว้จากรอบก่อนทั้งหมด
+    RunCache.clear()
 
     return true
   }

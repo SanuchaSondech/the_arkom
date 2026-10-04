@@ -11,17 +11,16 @@ import { PLAYER_CONFIG } from '../config/gameConfig'
 /** ชื่อสเตตัสที่อ้างอิงได้ (ตรงกับคีย์ใน CharacterStats) */
 export type StatKey = keyof CharacterStats
 
-/** โหมดการบวกค่า: หน่วยตรงๆ หรือคิดเป็นเปอร์เซ็นต์ของค่าฐาน */
+/** โหมดการบวกค่า: flat = บวกเป็นหน่วยตรงๆ, percent = คูณจาก (ค่าฐาน + flat ทั้งหมด) ดู applyModifiers */
 export type ModifierMode = 'flat' | 'percent'
 
 /**
  * ตัวปรับสเตตัส 1 รายการ ใช้ได้ทั้งกับไอเทมและความสามารถเฉพาะตัวของตัวละคร
  *
- * REQUEST (data_base): `item_effect` ใน database.dbml มีแค่ `value`
- * ยังไม่มีฟิลด์บอกว่าค่านั้นเป็นหน่วยหรือเปอร์เซ็นต์
- * requirement.md ระบุว่า "ไอเทมส่วนใหญ่ให้เป็นหน่วย แต่มีไม่กี่ชิ้นที่ให้เป็น %"
- * → ขอเพิ่มฟิลด์ `is_percent boolean` (หรือ `mode varchar`) ในตาราง item_effect
- *   ระหว่างที่ยังไม่มี helper จะ map ให้เป็น 'flat' ทั้งหมดไปก่อน
+ * REQUEST (data_base) — ✅ ทำแล้ว: requirement.md ระบุว่า "ไอเทมส่วนใหญ่ให้เป็นหน่วย แต่มีไม่กี่ชิ้นที่ให้เป็น %"
+ * เคยขอฟิลด์บอกว่า `item_effect.value` เป็นหน่วยหรือเปอร์เซ็นต์
+ * → data_base เพิ่ม `is_percent boolean` ในตาราง item_effect ให้แล้ว
+ *   statsHelper.toItemModifiers แปลง is_percent = true เป็น 'percent' และ false เป็น 'flat'
  */
 export interface StatModifier {
   stat: StatKey
@@ -41,8 +40,9 @@ export function resolveStatValue(stats: CharacterStats, statName: string): numbe
 
 /**
  * Input: base - สเตตัสฐาน, modifiers - รายการตัวปรับ
- * Process: บวกค่าแบบ flat ให้ครบก่อน แล้วค่อยคูณ percent ทับ
- *          (ลำดับนี้ทำให้ % คิดจากค่าที่รวมไอเทมแล้ว ไม่ใช่ค่าดิบของคลาส)
+ * Process: stat = (ฐาน + Σ flat) × (1 + Σ percent / 100)
+ *          % ของทุกแหล่งบวกกันก่อนแล้วคูณครั้งเดียว (+30% กับ +20% = ×1.50 ไม่ใช่ ×1.56)
+ *          flat บวกก่อน เพื่อให้ % คิดจากค่าที่รวมไอเทมแล้ว ไม่ใช่ค่าดิบของคลาส
  * Output: CharacterStats ชุดใหม่ (ไม่แก้ของเดิม)
  */
 export function applyModifiers(
@@ -50,17 +50,19 @@ export function applyModifiers(
   modifiers: readonly StatModifier[]
 ): CharacterStats {
   const result: CharacterStats = { ...base }
+  const percentByStat = new Map<StatKey, number>()
 
   for (const mod of modifiers) {
-    if (mod.mode !== 'flat') continue
     if (!(mod.stat in result)) continue
-    result[mod.stat] += mod.value
+    if (mod.mode === 'flat') {
+      result[mod.stat] += mod.value
+    } else {
+      percentByStat.set(mod.stat, (percentByStat.get(mod.stat) ?? 0) + mod.value)
+    }
   }
 
-  for (const mod of modifiers) {
-    if (mod.mode !== 'percent') continue
-    if (!(mod.stat in result)) continue
-    result[mod.stat] += (result[mod.stat] * mod.value) / 100
+  for (const [stat, percent] of percentByStat) {
+    result[stat] *= 1 + percent / 100
   }
 
   return result
@@ -68,21 +70,22 @@ export function applyModifiers(
 
 /**
  * Input: stats - สเตตัสที่คำนวณเสร็จแล้ว
- * Process: บีบทุกค่าให้อยู่ในขอบเขตที่เกมรับได้ กันค่าติดลบหรือทะลุเพดาน
+ * Process: บีบทุกค่าให้อยู่ในขอบเขตที่เกมรับได้ กันค่าติดลบหรือทะลุเพดาน (ยกเว้น defense ที่ติดลบได้)
  * Output: CharacterStats 
  */
 export function clampStats(stats: CharacterStats): CharacterStats {
   return {
     ...stats,
     maxHp:           Math.max(1, Math.floor(stats.maxHp)),
-    defense:         Math.max(0, stats.defense),
+    // defense ติดลบได้ (สูตรดาเมจรับมือเอง และแรงขึ้นไม่เกิน 2 เท่า)
+    defense:         stats.defense,
     recovery:        Math.max(0, stats.recovery),
     physical_attack: Math.max(0, stats.physical_attack),
     arkom_attack:    Math.max(0, stats.arkom_attack),
     merit:           Math.max(0, stats.merit),
     demerit:         Math.max(0, stats.demerit),
     range:           Math.max(1, stats.range),
-    cooldown:        Math.min(PLAYER_CONFIG.MAX_COOLDOWN_REDUCTION, stats.cooldown),
+    cooldown:        Math.max(PLAYER_CONFIG.MIN_COOLDOWN_STAT, stats.cooldown),
     speed:           Math.max(0, stats.speed),
     critical_chance: Math.min(PLAYER_CONFIG.MAX_CRITICAL_CHANCE, Math.max(0, stats.critical_chance)),
     critical_damage: Math.max(1, stats.critical_damage),
@@ -93,19 +96,20 @@ export function clampStats(stats: CharacterStats): CharacterStats {
 
 /**
  * Input: baseIntervalSec - คูลดาวน์พื้นฐานของสกิล (วินาที), cooldownStat - สเตตัส cooldown ของผู้เล่น (%)
- * Process: ลดคูลดาวน์ตามสเตตัส แล้วกำหนดไม่ให้ลดคูลดาวน์ต่ำกว่าที่กำหนด
+ * Process: สูตรเร่งความถี่ (haste): ช่วงเวลา = คูลดาวน์ / (1 + cooldown / 100)
+ *          ทุก 10 แต้มยิงถี่ขึ้น 10% เท่ากันเสมอ จึงไม่ต้องมีเพดานบน (0 = ปกติ, 100 = ถี่ขึ้น 2 เท่า, -20 = ช้าลง)
+ *          ติดลบได้ถึง MIN_COOLDOWN_STAT และไม่ให้ถี่กว่า MIN_SKILL_INTERVAL_SEC
  * Output: วินาทีระหว่างการยิงแต่ละครั้ง (number)
  */
 export function calcActualInterval(baseIntervalSec: number, cooldownStat: number): number {
-  const reduction = Math.min(PLAYER_CONFIG.MAX_COOLDOWN_REDUCTION, Math.max(0, cooldownStat))
-  const interval = baseIntervalSec * (1 - reduction / 100)
-  return Math.max(PLAYER_CONFIG.MIN_SKILL_INTERVAL_SEC, interval)
+  const haste = 1 + Math.max(PLAYER_CONFIG.MIN_COOLDOWN_STAT, cooldownStat) / 100
+  return Math.max(PLAYER_CONFIG.MIN_SKILL_INTERVAL_SEC, baseIntervalSec / haste)
 }
 
 /**
- * Input: currentHp, maxHp - เลือดปัจจุบันและสูงสุด, recovery - สเตตัสฟื้นฟูต่อวินาที, deltaSec - เวลาที่ผ่านไป
- * Process: ฟื้นเลือดตามเวลา โดยไม่ให้เกิน maxHp
- * Output: HP ใหม่หลังฟื้นฟู (number)
+ * Input: currentHp, maxHp - เลือดปัจจุบันและสูงสุด, recovery - สเตตัสฟื้นฟู, deltaSec - เวลาที่ผ่านไป
+ * Process: ฟื้นเลือด recovery / RECOVERY_DIVISOR ต่อวินาที โดยไม่ให้เกิน maxHp (ตายแล้วไม่ฟื้น)
+ * Output: HP ใหม่หลังฟื้นฟู (number, อาจมีทศนิยม)
  */
 export function applyRecovery(
   currentHp: number,
@@ -114,5 +118,27 @@ export function applyRecovery(
   deltaSec: number
 ): number {
   if (currentHp <= 0) return 0
-  return Math.min(maxHp, currentHp + recovery * deltaSec)
+  const perSec = Math.max(0, recovery) / PLAYER_CONFIG.RECOVERY_DIVISOR
+  return Math.min(maxHp, currentHp + perSec * Math.max(0, deltaSec))
+}
+
+/**
+ * Input: hp - เลือดจริงใน session (ทศนิยมได้)
+ * Process: แปลงเป็นจำนวนเต็มสำหรับแสดงบนจอ โดยปัดขึ้น — ยังไม่ตาย (hp > 0) จะเห็นอย่างน้อย 1 เสมอ
+ *          และเลือดเต็ม (hp = maxHp ซึ่งเป็นจำนวนเต็มอยู่แล้ว) ยังแสดงเท่า maxHp
+ *          เลือดจริงยังเก็บทศนิยมไว้ใน session ฟื้นเลือด/ดูดเลือดทีละนิดจึงไม่หาย
+ * Output: number (จำนวนเต็ม ≥ 0)
+ */
+export function toDisplayHp(hp: number): number {
+  return hp > 0 ? Math.ceil(hp) : 0
+}
+
+/**
+ * Input: before, after - เลือดจริงก่อนและหลังฮีล
+ * Process: จำนวนที่ควรโชว์เป็นตัวเลขลอย "+N" = ส่วนต่างของเลือดที่แสดงบนจอ
+ *          (ตรงกับหลอดเลือดเสมอ ฮีลเศษเล็กๆ ที่ยังไม่ทำให้ตัวเลขบนจอขยับจะได้ 0)
+ * Output: number (จำนวนเต็ม ≥ 0)
+ */
+export function toDisplayHeal(before: number, after: number): number {
+  return Math.max(0, toDisplayHp(after) - toDisplayHp(before))
 }

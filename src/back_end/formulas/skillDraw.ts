@@ -37,11 +37,10 @@ export function canUpgrade(level: number): boolean {
  * Input: levelAfterUpgrade - เลเวลหลังอัป
  * Process: ตรวจว่าการอัปครั้งนี้พาสกิลมาถึงจุดแตกสายย่อยพอดีหรือไม่
  *
- * REQUEST (data_base): requirement.md ระบุว่าเลเวล 5 สกิลจะแตกเป็นสายย่อย 1-3 สาย
- * แต่ database.dbml ยังไม่มีตารางหรือฟิลด์ที่บอกว่าสกิลไหนแตกเป็นสายอะไรได้บ้าง
- * → ขอตารางใหม่ เช่น `skill_branch { id, parent_skill_id, branch_skill_id }`
- *   และ method `getSkillBranchesBySkillId(skillId)` ใน IMasterDataManager
- *   ตอนนี้ฟังก์ชันนี้ทำได้แค่บอกว่า "ถึงจุดที่ต้องให้เลือกสายแล้ว"
+ * REQUEST (data_base) — ✅ ทำแล้ว: requirement.md ระบุว่าเลเวล 5 สกิลจะแตกเป็นสายย่อย 1-3 สาย
+ * เคยขอตาราง `skill_branch { id, parent_skill_id, branch_skill_id }` และ method ดึงสายย่อย
+ * → data_base เพิ่มตาราง skill_branch และ `MasterDataManager.skills.getBranches(skillId)` ให้แล้ว
+ *   ฟังก์ชันนี้บอกว่า "ถึงจุดแตกสายแล้ว" ส่วนตัวเลือกสาย SkillService.chooseCard() คืนเป็น branchOptions
  *
  * Output: ถึงจุดที่ต้องให้เลือกสายแล้ว (boolean)
  */
@@ -138,24 +137,3 @@ export function drawSkillCards(params: {
   return pickWeightedDistinct(pool, count, rng)
 }
 
-/**
- * Input: owned - สกิลที่ถืออยู่, chosenSkillId - สกิลที่ผู้เล่นเลือกจากการ์ด
- * Process: ถ้ามีอยู่แล้วให้อัปเลเวล (ไม่เกินเพดาน limit) ถ้ายังไม่มีให้เพิ่มเข้าที่เลเวล 1
- * Output: บันทึกสกิลที่ผู้เล่นเลือก (OwnedSkill[] ชุดใหม่)
- */
-export function applySkillChoice(
-  owned: readonly OwnedSkill[],
-  chosenSkillId: number
-): OwnedSkill[] {
-  const existing = owned.find((o) => o.skillId === chosenSkillId)
-
-  if (!existing) {
-    return [...owned, { skillId: chosenSkillId, level: 1 }]
-  }
-
-  return owned.map((o) =>
-    o.skillId === chosenSkillId
-      ? { ...o, level: Math.min(SKILL_CONFIG.MAX_LEVEL, o.level + 1) }
-      : o
-  )
-}
