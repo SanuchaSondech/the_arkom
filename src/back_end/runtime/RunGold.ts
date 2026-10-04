@@ -57,4 +57,14 @@ export const RunGold = {
     pending = 0
     total = 0
   },
+
+  /**
+   * Input: amount - ยอดเงินสะสมในรอบ
+   * Process: คืนค่ายอดเงินรอบจาก Session / Snapshot
+   * Output: void
+   */
+  restore(amount: number): void {
+    pending = 0
+    total = Math.max(0, amount)
+  },
 }

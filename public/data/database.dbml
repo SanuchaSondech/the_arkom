@@ -31,7 +31,7 @@ Table enemy_type {
 
 Table skill_type {
   id int [pk, increment]
-  name varchar [not null, note: 'ระยะประชิด, ระยะไกล, กลุ่ม, ดอท, support']
+  name varchar [not null, note: 'melee, ranged, aoe, dot, support, defense, barehand']
   description varchar
 }
 
@@ -61,15 +61,15 @@ Table class {
   merit int [note: 'ค่าบุญ']
   demerit int [note: 'ค่าบาป']
   hp int
-  defense int [note: 'ลด damage เป็น % ด้วยสมการลอการิทึม (สูงสุด ~70%)']
+  defense int [note: 'ตัวคูณดาเมจ = 30 / (30 + def) ไม่มีเพดาน (def 30 = ลด 50%, def 100 = ลด 77%) ติดลบได้ (โดนแรงขึ้นไม่เกิน 2 เท่า)']
   recovery int [note: 'recovery/10 HP/วินาที']
   physical_attack int
   arkom_attack int
   range int
-  cooldown int [note: '% เริ่มที่ 100']
+  cooldown int [note: 'ลดคูลดาวน์ (%) เริ่มต้น 0 — ช่วงเวลายิง = คูลดาวน์ / (1 + cooldown/100) ไม่มีเพดาน ต่ำสุด -50']
   speed int
-  critical_chance float
-  critical_damage float
+  critical_chance int [note: 'โอกาสคริ (%) เช่น 5 = 5%']
+  critical_damage int [note: 'ตัวคูณความเสียหายคริ (%) เช่น 150 = 150% (1.5 เท่า)']
   luck int
   pickup_radius int
 }
@@ -86,14 +86,14 @@ Table skill {
   bullet_id int [ref: > bullet.id]
   skill_effect_id int [ref: > skill_effect.id, note: 'nullable']
   amount int
-  cooldown int
+  cooldown int [note: 'ช่วงเวลายิงฐาน เป็นมิลลิวินาที (ms) เช่น 800 = ยิงทุก 0.8 วินาที']
   range int
-  skill_types json [note: 'Array ของชื่อประเภทสกิล เช่น ["melee", "aoe"]']
+  skill_types json [note: 'Array ของชื่อประเภทสกิล เช่น ["melee", "aoe", "barehand"]']
 }
 
 Table skill_branch {
   id int [pk, increment]
-  parent_skill_id int [ref: > skill.id, not null, note: 'ID สกิลแม่ก่อนแตกสาย (ที่เลเวล 5)']
+  parent_skill_id int [ref: > skill.id, not null, note: 'ID สกิลแม่ก่อนแตกสาย (ตันที่เลเวล 5)']
   branch_skill_id int [ref: > skill.id, not null, note: 'ID สกิลสายย่อยใหม่ที่จะแตกออกไป']
   description varchar [note: 'คำอธิบายจุดเด่นของสายย่อย']
 }
@@ -103,7 +103,7 @@ Table damage_scale {
   skill_id int [ref: > skill.id]
   stat_type_id int [ref: > stat_type.id]
   percentage int [note: 'เปอร์เซ็นต์ stat ที่นำมาบวก']
-  skill_level int [note: '1-7']
+  skill_level int [note: '1-5 (ตันที่เลเวล 5)']
 }
 
 Table skill_effect {
@@ -121,15 +121,15 @@ Table skill_effect_scale {
   skill_effect_id int [ref: > skill_effect.id]
   stat_type_id int [ref: > stat_type.id]
   percentage int
-  skill_level int [note: '1-7']
+  skill_level int [note: '1-5 (ตันที่เลเวล 5)']
 }
 
 Table bullet {
   id int [pk, increment]
   name varchar [not null]
   image_path varchar
-  base_speed int [note: 'x cooldown% ของ class']
-  base_size float [note: '+ range ของ class']
+  base_speed int [note: 'ความเร็วกระสุนฐาน (px/วินาที)']
+  base_size float [note: 'ขนาด hitbox ฐาน (pixel) — ขนาดจริง = base_size * (1 + range/100)']
   pierce int [note: 'ฐาน เพิ่มได้ผ่าน item_effect']
   bounce int [note: 'ฐาน เพิ่มได้ผ่าน item_effect']
   lifetime float
@@ -147,7 +147,7 @@ Table item {
   image_path varchar
   rarity_id int [ref: > rarity.id]
   item_categories json [note: 'Array ของหมวดหมู่ เช่น ["amulet", "weapon"]']
-  special_tags json [note: 'Array ของ tag พิเศษ เช่น ["fire", "ghost", "transform"] หรือ []']
+  special_tags json [note: 'Array ของ tag พิเศษ เช่น ["fire_burn", "ghost_repel"] หรือ []']
 }
 
 Table item_effect {
@@ -191,11 +191,12 @@ Table enemy {
 
 Table wave {
   id int [pk, increment]
+  map_id int [ref: > map.id, not null, note: 'wave นี้เป็นของแผนที่/ด่านไหน']
   name varchar
   time_start int [note: 'วินาทีที่เริ่ม']
   time_end int [note: 'nullable - null = ไปจนจบเกม']
-  hp_multiplier float
-  attack_multiplier float
+  hp_multiplier float [default: 1.0, note: 'ตัวคูณ HP เสริมเฉพาะแมพ ค่าปกติ 1.0 (ความยากตาม wave Back-End คำนวณให้อยู่แล้ว)']
+  attack_multiplier float [default: 1.0, note: 'ตัวคูณโจมตีเสริมเฉพาะแมพ ค่าปกติ 1.0']
 }
 
 Table wave_enemy {

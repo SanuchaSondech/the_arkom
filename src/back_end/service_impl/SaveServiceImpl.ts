@@ -2,7 +2,7 @@ import { GamePhase, type ActiveRunSnapshot } from '../../types'
 import { GameSessionManager, SaveManager } from '../../data_base/database_services'
 import { AbilityRegistry } from '../domain'
 import { clearWaveCache } from '../helpers'
-import { RunCache, RunGold, SkillCooldowns } from '../runtime'
+import { LevelUpCounters, RunCache, RunGold, SkillCooldowns } from '../runtime'
 import type { ISaveService } from '../services/ISaveService'
 
 export class SaveServiceImpl implements ISaveService {
@@ -21,8 +21,12 @@ export class SaveServiceImpl implements ISaveService {
       GameSessionManager.setSkillCooldowns(SkillCooldowns.exportSnapshot(GameSessionManager.getEquippedSkills()))
     }
 
+    // บันทึกตัวนับเลเวลอัปและเงินระหว่างรอบลง session ก่อนถ่าย snapshot
+    GameSessionManager.setRerollsUsed(LevelUpCounters.getRerollsUsed())
+    GameSessionManager.setSkipsUsed(LevelUpCounters.getSkipsUsed())
+    GameSessionManager.setRunGold(RunGold.getTotal())
+
     const snapshot = GameSessionManager.getSnapshot()
-    // snapshot ไม่มีช่องเก็บเงินระหว่างรอบ จึงบันทึกเงินที่ค้างลงเซฟถาวรไปพร้อมกัน
     if (snapshot) RunGold.flush()
     return snapshot
   }
@@ -77,6 +81,8 @@ export class SaveServiceImpl implements ISaveService {
     GameSessionManager.restoreFromSnapshot(snapshot)
     // ค่าที่จำไว้เป็นของ session เก่า ให้สร้างใหม่จากเซฟที่เพิ่งโหลด
     RunCache.clear()
+    LevelUpCounters.restore(GameSessionManager.getRerollsUsed(), GameSessionManager.getSkipsUsed())
+    RunGold.restore(GameSessionManager.getRunGold())
     return true
   }
 }

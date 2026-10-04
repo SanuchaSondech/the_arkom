@@ -1,6 +1,6 @@
 ## env
 ```
- Phaser + TypeScript + Node + 128*128 (.webp / .png)
+ Phaser + TypeScript + Node + 2D Hand-Drawn HD (.webp)
 ```
 ## เป้าหมาย
 สร้างเกม Arkom ได้เสร็จสมบูรณ์พร้อมเล่นได้ทั้งในคอมพิวเตอร์และสามารถติดตั้งเป็น App ในโทรศัพท์ได้ 
@@ -15,25 +15,25 @@
 ## Game Art & Asset Pipeline
 
 > [!NOTE]
-> กฎเกณฑ์ สเปกขนาด อัตราส่วน และเฟรมแอนิเมชันทั้งหมด ยึดตามเอกสารหลัก: [DESIGN_RULES.md](file:///c:/MyGame/Arkom1/public/design_engine/DESIGN_RULES.md) (Single Source of Truth สำหรับงานกราฟิก)
+> กฎเกณฑ์ สเปกขนาด อัตราส่วน และเฟรมแอนิเมชันทั้งหมด ยึดตามเอกสารหลัก: [DESIGN_RULES.md](file:///c:/MyGame/Arkom1/public/assets/DESIGN_RULES.md) (Single Source of Truth สำหรับงานกราฟิก)
 
 ### 1. Art Style & Theme (สไตล์งานภาพ)
 * **Theme:** Dark Fantasy / Thai Horror Folk (หมอผี, เครื่องราง, ผีไทย, คาถาอาคม)
-* **Visual Style:** 2D Dark Fantasy ขนาดมาตรฐาน 128x128 px (ยกเว้นบอส 256x256 px) รายละเอียดคมชัด ธีมไสยศาสตร์ไทย
+* **Visual Style:** 2D Hand-Drawn / Digital Art สไตล์ Dark Fantasy ลายเส้นและลงสีคมชัดระดับ Full HD ธีมไสยศาสตร์ไทย (Master Asset 1080x1080 px ต่อเฟรม)
 * **Color Palette:** โทนสีมืด มืดมน ขมุกขมัว (ดำ, เทา, น้ำตาลป่าช้า) ตัดกับสีสว่างของแสงอาคม/VFX (เขียวพราย, แดงเลือด, ทองยันต์) เพื่อให้เห็นวัตถุชัดเจน
 
 ### 2. Technical Asset Pipeline (กระบวนการสร้างไฟล์)
-1. **Asset Generation & Creation:** วาดหรือสร้างภาพขนาด $128 \times 128$ px (และ $256 \times 256$ px สำหรับบอส) บนพื้นหลังโปร่งใส ตามข้อกำหนดใน [DESIGN_RULES.md](file:///c:/MyGame/Arkom1/public/design_engine/DESIGN_RULES.md)
-2. **Asset Export & Optimization:** บันทึกและปรับแต่งเป็นไฟล์ **.webp** (หรือ .png) คมชัด 100% โปร่งใส
-3. **Texture Atlas Packaging:** รวมไฟล์ภาพเข้าด้วยกันเป็น **Texture Atlas** เพื่อให้ Phaser ทำ Batch Rendering ลด Draw Calls
+1. **Asset Generation & Creation:** วาดงาน 2D คุณภาพสูงบน Canvas มาตรฐาน $1080 \times 1080$ px ต่อเฟรม บนพื้นหลังโปร่งใส Alpha 100% ตามข้อกำหนดใน [DESIGN_RULES.md](file:///c:/MyGame/Arkom1/public/assets/DESIGN_RULES.md)
+2. **Asset Export & Optimization:** บันทึกและปรับแต่งเป็นไฟล์ **.webp** (Lossless Alpha คมชัด 100% โปร่งใส ไร้รอยแตก)
+3. **Spritesheet & Texture Packaging:** รวมภาพเป็น Spritesheet Grid (เช่น $2 \times 2$ Grid) หรือ Texture Atlas เพื่อให้ Phaser ทำ Batch Rendering ลด Draw Calls
 
 ### 3. Image Dimensions & Specifications (ขนาดและสเปกของรูปภาพ)
-* **มาตรฐานหลัก (Standard Resolution):** ภาพประกอบทั้งหมดสร้างด้วยขนาดมาตรฐาน **$128 \times 128$ px** (รายละเอียดสเปกเฟรมและขนาดแต่ละประเภทให้อ้างอิงจาก [DESIGN_RULES.md](file:///c:/MyGame/Arkom1/public/design_engine/DESIGN_RULES.md))
-* **Characters & Enemies:** ขนาด $128 \times 128$ px (และ $256 \times 256$ px สำหรับบอส)
-* **Skills, VFX & Projectiles:** ขนาด $128 \times 128$ px (กระสุน, คลื่นอาคม, มีดหมอ, ตะกรุด, วงยันต์)
-* **Items & Relics:** ขนาด $128 \times 128$ px (พระเครื่อง, ผ้ายันต์, หีบสมบัติ)
-* **UI Elements & Upgrade Cards:** สเกล $128 \times 128$ px (กรอบเลือกสกิล, ไอคอนสเตตัส)
-* **Environment Floor:** ขนาด $128 \times 128$ px หรือ $256 \times 256$ px แบบ **Seamless Tileable Texture** (สำหรับทำ `tileSprite` ฉากกว้างไม่จำกัด)
+* **มาตรฐานหลัก (Master High-Resolution):** ภาพประกอบทั้งหมดวาดด้วยขนาดมาตรฐาน **$1080 \times 1080$ px ต่อเฟรม** (รายละเอียดสเปกเฟรมและขนาดแต่ละประเภทให้อ้างอิงจาก [DESIGN_RULES.md](file:///c:/MyGame/Arkom1/public/assets/DESIGN_RULES.md))
+* **Characters & Enemies:** งานวาด 2D Hand-Drawn คมชัดสูง (Hero 4 เฟรม, ลูกน้อง 4 เฟรม, หัวหน้า 9-10 เฟรม, บอส 12-14 เฟรม)
+* **Skills, VFX & Projectiles:** คาถาอาคม เอฟเฟกต์แสง และกระสุนเวทมนตร์ 2D Hand-Drawn คุณภาพสูง
+* **Items & Relics:** วัตถุมงคลและเครื่องราง 2D Hand-Drawn คมชัดสูง (พระเครื่อง, ผ้ายันต์, หีบสมบัติ)
+* **UI Elements & Upgrade Cards:** งานวาด 2D Vector / Digital Illustration คมชัดสูง
+* **Environment Floor:** ภาพวาด 2D Texture ไร้รอยต่อ (**Seamless Tileable Texture**) สำหรับทำ `tileSprite` ปูฉากกว้างไม่จำกัด
 
 ### 4. Required Asset Categories (รายการภาพที่ต้องใช้)
 * **Characters (หมอผี):** หมอผีสายเณรกรวด, เณรแอร์, หมอธรรม, จอมขมังเวทย์ ฯลฯ
@@ -54,10 +54,10 @@
     Loop: เริ่ม wave -> ครบเวลา -> มอนสเตอร์ทุกตัวหายไป -> บอสเกิด -> บอสตาย -> หีบ boss เกิด -> ผู้เล่นเลือก item จากหีบ -> Loop
     และในระหว่าง wave มีการสุ่มการเกิดของหัวหน้า เมื่อฆ่าได้มีโอกาสการดรอป item
 ### **ระบบ Skill**
-    ทักษะมีทั้งหมด 6 เลเวล เมื่อถึงเลเวล 5 จะมีการเปลี่ยนแปลงสกิลแตกออกเป็นสายย่อย 1-3 สาย 
+    ทักษะมีทั้งหมด 5 เลเวล เมื่อถึงเลเวล 5 จะมีการเปลี่ยนแปลงสกิลแตกออกเป็นสายย่อย 1-3 สาย (ตันที่เลเวล 5)
     โดยทักษะจะมีพลังโจมตีเป็น % เพื่อเอาไปคูณกับสเตตัสพื้นฐานของตัวละคร เช่น แรงตามกายภาพ อาคม บาป บุญ หรือบางทักษะอาจแรงตามโชค
     เมื่อผู้เล่นเก็บ exp จนเลเวลอัป จะให้เลือก 1 จาก 5 ทักษะ โดยหากเลือกซ้ำ จะเป็นการอัปเลเวลของทักษะ
-    โอกาสการปรากฏทักษะจะเริ่มต้นเท่ากัน แต่เมื่อเรามีทักษะในครอบครอง ทักษะที่เราครอบครองที่ยังไม่ถึงเลเวล 6 จะเพิ่มขึ้น และทักษะใน category เดียวกันจะปรากฏบ่อยขึ้น
+    โอกาสการปรากฏทักษะจะเริ่มต้นเท่ากัน แต่เมื่อเรามีทักษะในครอบครอง ทักษะที่เราครอบครองที่ยังไม่ถึงเลเวล 5 จะเพิ่มขึ้น และทักษะใน category เดียวกันจะปรากฏบ่อยขึ้น
 ### **ระบบ Item**
     item จะพบเจอได้จากหีบสมบัติ โดยมีหีบ 3 ประเภท 1.หีบธรรมดา เลือก 1 จาก 5 ระดับ F - C (โอกาสน้อย) 2.หีบหัวหน้า เลือก 1 จาก 5 ระดับ D - A 3.หีบ Boss เลือก 1 จาก 3 ระดับ S
     โดย item จะบวกและลดสเตตัสบางค่าแบบเป็นหน่วย แต่จะมีไม่กี่ชิ้นที่ให้เป็น %

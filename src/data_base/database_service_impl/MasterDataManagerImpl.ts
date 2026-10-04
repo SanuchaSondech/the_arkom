@@ -27,7 +27,7 @@ import { buildSkillDetail, buildAllSkillLevelDetails } from './helpers/skillHelp
 import { buildItemDetail, buildAllItemDetails, buildChestTypeDetail, buildAllChestTypeDetails } from './helpers/itemHelper'
 import { buildEnemyDetail, buildAllEnemyDetails } from './helpers/enemyHelper'
 import { buildMapDetail, buildAllMapDetails } from './helpers/mapHelper'
-import { buildWaveDetail, buildAllWaveDetails } from './helpers/waveHelper'
+import { buildWaveDetail, buildAllWaveDetails, buildWaveDetailsByMapId } from './helpers/waveHelper'
 import {
   getCharacterSpriteConfig,
   getEnemySpriteConfig,
@@ -104,6 +104,7 @@ export class MasterDataManagerImpl implements IMasterDataManager {
 
   private waveDetailCache = new Map<number, DetailedWaveDTO>()
   private allWaveDetailsCache: DetailedWaveDTO[] | null = null
+  private wavesByMapIdCache = new Map<number, DetailedWaveDTO[]>()
 
   private initialized = false
 
@@ -433,6 +434,14 @@ export class MasterDataManagerImpl implements IMasterDataManager {
     getRaw: (id: number) => this.waveMap.get(id),
     getAllRaw: () => Array.from(this.waveMap.values()),
     getEnemies: (waveId: number) => this.waveEnemiesByWaveId.get(waveId) ?? [],
+    getByMapId: (mapId: number) => {
+      let cached = this.wavesByMapIdCache.get(mapId)
+      if (!cached) {
+        cached = buildWaveDetailsByMapId(mapId, this)
+        this.wavesByMapIdCache.set(mapId, cached)
+      }
+      return cached
+    },
   }
 
   public readonly maps: IMapRepository = {

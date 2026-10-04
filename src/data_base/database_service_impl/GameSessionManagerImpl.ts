@@ -32,6 +32,10 @@ export class GameSessionManagerImpl implements IGameSessionManager {
   private skillCooldowns: SkillCooldownSnapshot[] = []
   private activeStatusEffects: ActiveStatusEffectSnapshot[] = []
 
+  private rerollsUsed: number = 0
+  private skipsUsed: number = 0
+  private runGold: number = 0
+
   private active: boolean = false
   private phase: GamePhase = GamePhase.MAIN_MENU
 
@@ -56,6 +60,10 @@ export class GameSessionManagerImpl implements IGameSessionManager {
     this.inventoryItemIds = []
     this.skillCooldowns = []
     this.activeStatusEffects = []
+
+    this.rerollsUsed = 0
+    this.skipsUsed = 0
+    this.runGold = 0
 
     this.active = true
     this.phase = GamePhase.RUNNING
@@ -92,6 +100,10 @@ export class GameSessionManagerImpl implements IGameSessionManager {
     this.skillCooldowns = (snapshot.skillCooldowns ?? []).map((cooldown) => ({ ...cooldown }))
     this.activeStatusEffects = (snapshot.activeStatusEffects ?? []).map((effect) => ({ ...effect }))
 
+    this.rerollsUsed = snapshot.rerollsUsed ?? 0
+    this.skipsUsed = snapshot.skipsUsed ?? 0
+    this.runGold = snapshot.runGold ?? 0
+
     this.active = true
     this.phase = snapshot.phase ?? GamePhase.RUNNING
     console.log(`🔄 [GameSessionManagerImpl] Restored session (Wave ${snapshot.currentWave})`)
@@ -118,11 +130,17 @@ export class GameSessionManagerImpl implements IGameSessionManager {
       inventoryItemIds: [...this.inventoryItemIds],
       skillCooldowns: this.skillCooldowns.map((cooldown) => ({ ...cooldown })),
       activeStatusEffects: this.activeStatusEffects.map((effect) => ({ ...effect })),
+      rerollsUsed: this.rerollsUsed,
+      skipsUsed: this.skipsUsed,
+      runGold: this.runGold,
     }
   }
 
   public endSession(): void {
     this.active = false
+    this.rerollsUsed = 0
+    this.skipsUsed = 0
+    this.runGold = 0
     console.log('🏁 [GameSessionManagerImpl] Session ended.')
   }
 
@@ -150,9 +168,9 @@ export class GameSessionManagerImpl implements IGameSessionManager {
   public setPlayerHp(hp: number): void { this.playerHp = hp }
 
   public getPlayerXp(): number { return this.currentXp }
-  public setPlayerXp(xp: number): void { this.currentXp = Math.max(0, xp) }
+  public setPlayerXp(xp: number): void { this.currentXp = xp }
   public addPlayerXp(amount: number): number {
-    this.currentXp = Math.max(0, this.currentXp + amount)
+    this.currentXp += amount
     return this.currentXp
   }
 
@@ -225,6 +243,15 @@ export class GameSessionManagerImpl implements IGameSessionManager {
   public setActiveStatusEffects(effects: ActiveStatusEffectSnapshot[]): void {
     this.activeStatusEffects = effects
   }
+
+  public getRerollsUsed(): number { return this.rerollsUsed }
+  public setRerollsUsed(count: number): void { this.rerollsUsed = Math.max(0, count) }
+
+  public getSkipsUsed(): number { return this.skipsUsed }
+  public setSkipsUsed(count: number): void { this.skipsUsed = Math.max(0, count) }
+
+  public getRunGold(): number { return this.runGold }
+  public setRunGold(amount: number): void { this.runGold = Math.max(0, amount) }
 }
 
 export const GameSessionManager = new GameSessionManagerImpl()

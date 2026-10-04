@@ -25,11 +25,11 @@ import { MasterDataManager, GameSessionManager, SaveManager } from '../data_base
 | Domain Repository | วิธีเรียกใช้ (How to call) | สิ่งที่ได้รับกลับมา (What you get) |
 | :--- | :--- | :--- |
 | **👤 1. characters**<br>(ตัวละคร & คลาส) | `MasterDataManager.characters.get(id)`<br>`MasterDataManager.characters.getAll()`<br>`MasterDataManager.characters.getClass(classId)` | `DetailedCharacterDTO` (รวมคลาส + สไปรต์ 128px)<br>`DetailedCharacterDTO[]` ทั้งหมดในเกม<br>`ClassMasterData` (Base Stats, บุญ/บาป) |
-| **⚔️ 2. skills**<br>(สกิล & คาถา) | `MasterDataManager.skills.get(id, level)`<br>`MasterDataManager.skills.getAllLevels(id)`<br>`MasterDataManager.skills.getBranches(id)`<br>`MasterDataManager.skills.getBullet(bulletId)` | `DetailedSkillDTO` (รวมสูตรดาเมจ, กระสุน, เอฟเฟกต์)<br>`DetailedSkillDTO[]` (เลเวล 1–7 ของสกิลนั้น)<br>`SkillBranchMasterData[]` (สายที่แตกแขนงได้)<br>`BulletMasterData` (ความเร็ว, รัศมี, เจาะทะลุ) |
+| **⚔️ 2. skills**<br>(สกิล & คาถา) | `MasterDataManager.skills.get(id, level)`<br>`MasterDataManager.skills.getAllLevels(id)`<br>`MasterDataManager.skills.getBranches(id)`<br>`MasterDataManager.skills.getBullet(bulletId)` | `DetailedSkillDTO` (รวมสูตรดาเมจ, กระสุน, เอฟเฟกต์)<br>`DetailedSkillDTO[]` (เลเวล 1–5 ของสกิลนั้น)<br>`SkillBranchMasterData[]` (สายที่แตกแขนงได้)<br>`BulletMasterData` (ความเร็ว, รัศมี, เจาะทะลุ) |
 | **🎒 3. items**<br>(ไอเทม & เครื่องราง) | `MasterDataManager.items.get(id)`<br>`MasterDataManager.items.getAll()`<br>`MasterDataManager.items.getEffects(itemId)` | `DetailedItemDTO` (รวม Rarity + บัฟสเตตัส)<br>`DetailedItemDTO[]` ทั้งหมดในเกม<br>`ItemEffectMasterData[]` (สเตตัสที่เพิ่ม) |
 | **🎁 4. chests**<br>(หีบสมบัติ) | `MasterDataManager.chests.get(id)`<br>`MasterDataManager.chests.getAll()` | `DetailedChestTypeDTO` (ช่วง Rarity + สไปรต์หีบ)<br>`DetailedChestTypeDTO[]` ทั้งหมด |
 | **👻 5. enemies**<br>(ผี & มอนสเตอร์) | `MasterDataManager.enemies.get(id)`<br>`MasterDataManager.enemies.getAll()` | `DetailedEnemyDTO` (รวม AI, HP, Atk, สไปรต์ชีต)<br>`DetailedEnemyDTO[]` ทั้งหมดในเกม |
-| **🌊 6. waves**<br>(รอบการบุก) | `MasterDataManager.waves.get(waveId)`<br>`MasterDataManager.waves.getEnemies(waveId)` | `DetailedWaveDTO` (สเกลความยาก + รายการผี)<br>`WaveEnemyMasterData[]` (ตาราง Spawn ผี) |
+| **🌊 6. waves**<br>(รอบการบุก) | `MasterDataManager.waves.get(waveId)`<br>`MasterDataManager.waves.getByMapId(mapId)`<br>`MasterDataManager.waves.getEnemies(waveId)` | `DetailedWaveDTO` (สเกลความยาก + รายการผี)<br>`DetailedWaveDTO[]` (Wave ทั้งหมดของด่านนั้น)<br>`WaveEnemyMasterData[]` (ตาราง Spawn ผี) |
 | **🗺️ 7. maps**<br>(แผนที่) | `MasterDataManager.maps.get(id)`<br>`MasterDataManager.maps.getAll()` | `DetailedMapDTO` (ขนาดฉาก Width/Height, รูปภาพ)<br>`DetailedMapDTO[]` ทั้งหมด |
 | **🔍 8. lookups**<br>(ตารางอ้างอิง) | `MasterDataManager.lookups.rarity(id)`<br>`MasterDataManager.lookups.statType(id)`<br>`MasterDataManager.lookups.skillTypeByName(name)` | `RarityMasterData` (ชื่อ, สี, ตัวคูณสุ่ม)<br>`StatTypeMasterData` (ชื่อสเตตัสภาษาไทย/อังกฤษ)<br>`SkillTypeMasterData` (melee, ranged, arkom) |
 | **🎬 9. animations**<br>(คอนฟิกสไปรต์) | `MasterDataManager.animations.getCharacterSpriteConfig(char)`<br>`MasterDataManager.animations.getEnemySpriteConfig(enemy)` | `SpriteSheetConfig` (128x128 px, เฟรมเดิน/ตี/เจ็บ)<br>`SpriteSheetConfig` (มอน 128px, บอส 256px) |
@@ -82,6 +82,16 @@ import { MasterDataManager, GameSessionManager, SaveManager } from '../data_base
 | `GameSessionManager.setInventoryItemIds(ids)` | บันทึกรายการไอเทมที่ถือ ➜ คืนค่า `void` |
 | `GameSessionManager.getSkillCooldowns()` | ดึงเวลาคูลดาวน์สกิลที่ค้างอยู่ ➜ คืนค่า `SkillCooldownSnapshot[]` |
 | `GameSessionManager.getActiveStatusEffects()` | ดึงสถานะบัฟ/ดีบัฟที่ติดตัวอยู่ ➜ คืนค่า `ActiveStatusEffectSnapshot[]` |
+
+### 5. 🎲 Rerolls, Skips & Run Gold (ตัวนับและเงินรอบนี้)
+| วิธีเรียกใช้ (How to call) | หน้าที่และสิ่งที่ได้รับกลับมา (What you get) |
+| :--- | :--- |
+| `GameSessionManager.getRerollsUsed()` | ดึงจำนวนครั้งที่ใช้สุ่มการ์ดใหม่ (Reroll) ➜ คืนค่า `number` |
+| `GameSessionManager.setRerollsUsed(count)` | อัปเดตจำนวนครั้งที่สุ่มการ์ดใหม่ ➜ คืนค่า `void` |
+| `GameSessionManager.getSkipsUsed()` | ดึงจำนวนครั้งที่กดข้ามไม่รับสกิล (Skip) ➜ คืนค่า `number` |
+| `GameSessionManager.setSkipsUsed(count)` | อัปเดตจำนวนครั้งที่กดข้าม ➜ คืนค่า `void` |
+| `GameSessionManager.getRunGold()` | ดึงเงินทองที่สะสมได้เฉพาะในรอบนี้ ➜ คืนค่า `number` |
+| `GameSessionManager.setRunGold(amount)` | อัปเดตเงินทองสะสมของรอบนี้ ➜ คืนค่า `void` |
 
 ---
 

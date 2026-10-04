@@ -289,4 +289,48 @@ export interface IGameSessionManager {
    * Output: void
    */
   setActiveStatusEffects(effects: ActiveStatusEffectSnapshot[]): void
+
+  // ── Rerolls, Skips & Run Gold ─────────────────────────────────────────────
+
+  /**
+   * Input: ไม่มี
+   * Process: อ่านจำนวนครั้งที่ใช้สุ่มการ์ดใหม่ (Reroll) ในรอบการเล่นปัจจุบัน
+   * Output: number
+   */
+  getRerollsUsed(): number
+
+  /**
+   * Input: count - จำนวนครั้งที่สุ่มใหม่
+   * Process: อัปเดตจำนวนครั้งที่ใช้สุ่มการ์ดใหม่ใน Session
+   * Output: void
+   */
+  setRerollsUsed(count: number): void
+
+  /**
+   * Input: ไม่มี
+   * Process: อ่านจำนวนครั้งที่กดข้ามไม่รับสกิล (Skip) ในรอบการเล่นปัจจุบัน
+   * Output: number
+   */
+  getSkipsUsed(): number
+
+  /**
+   * Input: count - จำนวนครั้งที่กดข้าม
+   * Process: อัปเดตจำนวนครั้งที่กดข้ามไม่รับสกิลใน Session
+   * Output: void
+   */
+  setSkipsUsed(count: number): void
+
+  /**
+   * Input: ไม่มี
+   * Process: อ่านจำนวนเงินทองที่เก็บสะสมได้ในรอบการเล่นปัจจุบัน
+   * Output: number
+   */
+  getRunGold(): number
+
+  /**
+   * Input: amount - จำนวนเงินในรอบการเล่น
+   * Process: อัปเดตยอดเงินสะสมของรอบการเล่นปัจจุบันใน Session
+   * Output: void
+   */
+  setRunGold(amount: number): void
 }

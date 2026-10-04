@@ -17,7 +17,9 @@ export interface ClassMasterData {
   range: number
   cooldown: number
   speed: number
+  /** โอกาสติดคริติคอล (% จำนวนเต็ม เช่น 5 = 5%) */
   critical_chance: number
+  /** ตัวคูณความเสียหายคริติคอล (% จำนวนเต็ม เช่น 150 = 150% หรือ 1.5 เท่า) */
   critical_damage: number
   luck: number
   pickup_radius: number
@@ -179,6 +181,7 @@ export interface DamageScaleMasterData {
   skill_id: number
   stat_type_id: number
   percentage: number
+  /** เลเวลสกิลที่ใช้ (1-5 ตันที่เลเวล 5) */
   skill_level: number
 }
 
@@ -203,6 +206,7 @@ export interface SkillEffectScaleMasterData {
   skill_effect_id: number
   stat_type_id: number
   percentage: number
+  /** เลเวลสกิลที่ใช้ (1-5 ตันที่เลเวล 5) */
   skill_level: number
 }
 
@@ -270,6 +274,8 @@ export interface ChestTypeMasterData {
  */
 export interface WaveMasterData {
   id: number
+  /** หมายเลข ID แผนที่/ด่านที่ Wave นี้สังกัด */
+  map_id: number
   name: string
   time_start: number
   time_end?: number

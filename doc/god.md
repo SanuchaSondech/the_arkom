@@ -20,10 +20,10 @@
      - *กฎเหล็ก:* เรียกใช้ผ่าน Service Facade (`back_end/services` / `data_base/database_services`) เท่านั้น ห้ามเขียน Business Logic ใน Scene
 
 3. **Asset Pipeline:**
-   - ใช้ขนาดมาตรฐานสากล **$128 \times 128$ px** (ยกเว้น Boss ขนาด **$256 \times 256$ px**) แนว Dark Fantasy ไสยศาสตร์ไทย
-   - ส่งออกเป็นไฟล์ `.webp` แบบ Lossless/High-Quality พื้นหลังโปร่งใส
-   - สเปกจำนวน Frame มาตรฐาน: Character (18f), Minion (4f), Elite (11f), Boss (14f), Chest (2f), Bullet (1 หรือ 3f)
-   - รวมภาพเป็น **Texture Atlas** เสมอ เพื่อให้ Phaser ทำ Batch Rendering ลด Draw Calls ให้อยู่ระดับต่ำสุด
+   - ใช้ขนาดภาพวาดมาตรฐานสากล **2D Hand-Drawn HD (Master $1080 \times 1080$ px ต่อเฟรม)** แนว Dark Fantasy ไสยศาสตร์ไทย คมชัดสูง
+   - ส่งออกเป็นไฟล์ `.webp` แบบ Lossless พร้อม Alpha Transparency 100%
+   - สเปกจำนวน Frame มาตรฐาน: Character (4f), Minion (4f), Elite (9-10f), Boss (12-14f), Chest (2f), Bullet (1 หรือ 3f)
+   - รวมภาพเป็น **Spritesheet / Texture Atlas** เสมอ เพื่อให้ Phaser ทำ Batch Rendering ลด Draw Calls ให้อยู่ระดับต่ำสุด
 
 4. **Big-O, Time & Space Complexity และ Performance Guidelines:**
    - **Time Complexity ($O(1)$ Priority):**
@@ -126,7 +126,7 @@ npm run preview
 ## 📂 Key Project References
 
 - 📋 [requirement.md](file:///c:/MyGame/Arkom1/doc/requirement.md) — เอกสารความต้องการเกมและ Game Design Document
-- 🎨 [DESIGN_RULES.md](file:///c:/MyGame/Arkom1/public/design_engine/DESIGN_RULES.md) — กฎมาตรฐาน Asset สเกล 128x128, อัตราส่วน และ Asset Pipeline
+- 🎨 [DESIGN_RULES.md](file:///c:/MyGame/Arkom1/public/assets/DESIGN_RULES.md) — กฎมาตรฐาน Asset สเกล 2D Hand-Drawn HD (Master 1080p), อัตราส่วน และ Asset Pipeline
 - 🗃️ [database.dbml](file:///c:/MyGame/Arkom1/public/data/database.dbml) — **Master DB Schema** (เปิดแสดงผลบน dbdiagram.io)
 - 📄 [database.md](file:///c:/MyGame/Arkom1/public/data/database.md) — เอกสารคำอธิบายตาราง DB และ Field Definitions
 - 🔌 [database_service.md](file:///c:/MyGame/Arkom1/src/data_base/database_service.md) — เอกสารคู่มือ API Data Layer Architecture (3 Managers & Domain Repositories)

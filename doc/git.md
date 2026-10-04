@@ -46,7 +46,7 @@ git merge origin/main
 - `main` : โค้ดหลักที่ผ่านการสอบแล้ว ห้ามเขียนตรงนี้โดยไม่จำเป็น
 - `plan/soda` : สายงาน Master Data & Database & Core Architecture (คุณ)
 - `feature/logic-Tonkla` : สายงาน Game Logic & Systems (เพื่อน)
-- `feature/art-[name]` : สายงาน 2D Pixel Art & Assets (น้อง)
+- `feature/art-[name]` : สายงาน 2D Hand-Drawn Art & Assets (น้อง)
 
 ```powershell
 # สร้างและสลับไปยัง branch ใหม่ตามงานที่จะทำ

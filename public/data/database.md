@@ -78,7 +78,7 @@
 | Column | Type | Description |
 |--------|------|-------------|
 | id | INT (PK) | |
-| name | VARCHAR | เช่น "ระยะประชิด", "ระยะไกล", "กลุ่ม", "ดอท", "support" |
+| name | VARCHAR | เช่น "melee", "ranged", "aoe", "dot", "support", "defense", "barehand" |
 | description | VARCHAR | |
 
 ---
@@ -121,15 +121,15 @@
 | merit | INT | ค่าบุญ — หน่วยพื้นฐานทักษะที่ต้องใช้บุญ |
 | demerit | INT | ค่าบาป — หน่วยพื้นฐานทักษะที่ต้องใช้บาป |
 | hp | INT | พลังชีวิต (เหลือ 0 = ตาย) |
-| defense | INT | ป้องกันความเสียหายโดยรวม (ใช้กับทั้งผู้เล่นและผี) สูตร: `mitigation% = 90 × (1 - e^(-defense / 24.7))` เพดานที่ 90% — ตัวอย่าง: 0=0%, 10=30%, 20=50%, 30=63%, 50=78% |
+| defense | INT | ป้องกันความเสียหายโดยรวม (ใช้กับทั้งผู้เล่นและผี) สูตร: `ตัวคูณดาเมจ = 30 / (30 + defense)` ไม่มีเพดาน (def 30 = ลด 50%, def 100 = ลด 77%) ติดลบได้ (โดนแรงขึ้นไม่เกิน 2 เท่า) |
 | recovery | INT | ฟื้นฟู HP: recovery/10 หน่วย/วินาที |
 | physical_attack | INT | ความเสียหายกายภาพ |
 | arkom_attack | INT | ความเสียหายไสยศาสตร์ |
 | range | INT | รัศมีโจมตีฐาน (pixel) |
-| cooldown | INT | ลด cooldown (%) เริ่มต้นที่ 0 — สูตร: `actual_interval = base_interval × (1 - cooldown/100)` เช่น 0=ปกติ, 50=เร็วขึ้น 50%, -10=ช้าลง 10% ไม่มีจำกัดบน |
+| cooldown | INT | ลด cooldown (%) เริ่มต้นที่ 0 — สูตร: `actual_interval = base_interval / (1 + cooldown/100)` ไม่มีเพดาน ต่ำสุด -50 |
 | speed | INT | ความเร็วเคลื่อนที่ |
-| critical_chance | FLOAT | โอกาส crit (0.0–1.0) |
-| critical_damage | FLOAT | ตัวคูณความเสียหาย crit เช่น 1.5 = ×1.5 |
+| critical_chance | INT | โอกาส crit (%) เช่น 5 = 5% |
+| critical_damage | INT | ตัวคูณความเสียหาย crit (%) เช่น 150 = 150% (คริแรง 1.5 เท่า) |
 | luck | INT | โชค ส่งผลต่อ drop rate และ card pool ร่วมกับ rarity.drop_weight |
 | pickup_radius | INT | รัศมีดูด XP Gem (pixel) |
 
@@ -151,17 +151,17 @@
 | bullet_id | INT (FK → bullet) | กระสุนที่ใช้ |
 | skill_effect_id | INT (FK → skill_effect, **nullable**) | เอฟเฟกต์เมื่อกระสุนถูก (null = ไม่มี) |
 | amount | INT | จำนวนกระสุนต่อครั้ง |
-| cooldown | INT | n รอบต่อวินาที |
+| cooldown | INT | ช่วงเวลายิงฐาน เป็นมิลลิวินาที (ms) เช่น 800 = ยิงทุก 0.8 วินาที |
 | range | INT | รัศมีโจมตี (บวกกับ class.range) |
-| skill_types | JSON | Array ของชื่อประเภทสกิล เช่น `["melee", "aoe"]` |
+| skill_types | JSON | Array ของชื่อประเภทสกิล เช่น `["melee", "aoe", "barehand"]` |
 
 ### `skill_branch`
-> สกิลสายแตกย่อยเมื่อสกิลหลักถึงเลเวล 5 (1 สกิลแตกได้ 1-3 สาย)
+> สกิลสายแตกย่อยเมื่อสกิลหลักถึงเลเวล 5 (1 สกิลแตกได้ 1-3 สาย ตันที่เลเวล 5)
 
 | Column | Type | Description |
 |--------|------|-------------|
 | id | INT (PK) | |
-| parent_skill_id | INT (FK → skill) | ID สกิลแม่ก่อนแตกสาย (ที่เลเวล 5) |
+| parent_skill_id | INT (FK → skill) | ID สกิลแม่ก่อนแตกสาย (ตันที่เลเวล 5) |
 | branch_skill_id | INT (FK → skill) | ID สกิลสายย่อยใหม่ที่จะแตกออกไป |
 | description | VARCHAR | คำอธิบายจุดเด่นของสายย่อย |
 
@@ -177,7 +177,7 @@
 | skill_id | INT (FK → skill) | 1 ทักษะมีได้หลาย row |
 | stat_type_id | INT (FK → stat_type) | stat ที่นำมาคำนวณ |
 | percentage | INT | % ของ stat ที่นำมาบวก เช่น 50 = stat×50% |
-| skill_level | INT | เลเวลทักษะที่ใช้ (1–7) |
+| skill_level | INT | เลเวลทักษะที่ใช้ (1–5 ตันที่เลเวล 5) |
 
 ---
 
@@ -207,7 +207,7 @@
 | skill_effect_id | INT (FK → skill_effect) | |
 | stat_type_id | INT (FK → stat_type) | stat ที่นำมาคูณ |
 | percentage | INT | % ของ stat ที่นำมาบวก |
-| skill_level | INT | เลเวลที่ค่านี้ใช้ (1–7) |
+| skill_level | INT | เลเวลที่ค่านี้ใช้ (1–5 ตันที่เลเวล 5) |
 
 ---
 
@@ -220,8 +220,8 @@
 | id | INT (PK) | |
 | name | VARCHAR | ชื่อกระสุน |
 | image_path | VARCHAR | |
-| base_speed | INT | ความเร็วฐาน (× cooldown% ของ class) |
-| base_size | FLOAT | ขนาด hitbox ฐาน (+ range ของ class) |
+| base_speed | INT | ความเร็วฐาน (px/วินาที) |
+| base_size | FLOAT | ขนาด hitbox ฐาน (pixel) — ขนาดจริง = base_size × (1 + range/100) |
 | pierce | INT | จำนวนครั้งทะลุศัตรูได้ (ฐาน) |
 | bounce | INT | จำนวนครั้งเด้งได้ (ฐาน) |
 | lifetime | FLOAT | อายุกระสุน (วินาที) |
@@ -242,7 +242,7 @@
 | image_path | VARCHAR | |
 | rarity_id | INT (FK → rarity) | ระดับ F–S |
 | item_categories | JSON | Array ของหมวดหมู่ เช่น `["amulet", "weapon"]` |
-| special_tags | JSON | Array ของ tag พิเศษ เช่น `["fire", "ghost", "transform"]` หรือ `[]` สำหรับไอเทมที่มีสกิลเฉพาะตัว |
+| special_tags | JSON | Array ของ tag พิเศษ เช่น `["fire_burn", "ghost_repel"]` หรือ `[]` สำหรับไอเทมที่มีสกิลเฉพาะตัว |
 
 ---
 
@@ -288,7 +288,7 @@
 | enemy_type_id | INT (FK → enemy_type) | ธรรมดา / elite / boss |
 | ai_type_id | INT (FK → ai_type) | พฤติกรรม AI |
 | hp | INT | พลังชีวิต |
-| defense | INT | ป้องกันความเสียหายโดยรวม ใช้สูตรเดียวกับ class: `mitigation% = 90 × (1 - e^(-defense / 24.7))` ส่วนใหญ่ผีปกติมีค่า 0 |
+| defense | INT | ป้องกันความเสียหายโดยรวม ใช้สูตรเดียวกับ class: `ตัวคูณดาเมจ = 30 / (30 + defense)` ส่วนใหญ่ผีปกติมีค่า 0 |
 | speed | INT | ความเร็วเคลื่อนที่ |
 | attack | INT | ความเสียหายเมื่อชนผู้เล่น |
 | attack_cooldown | INT | ms ระหว่างโจมตี |
@@ -304,11 +304,12 @@
 | Column | Type | Description |
 |--------|------|-------------|
 | id | INT (PK) | |
+| map_id | INT (FK → map) | wave นี้เป็นของแผนที่/ด่านไหน |
 | name | VARCHAR | ชื่อ wave เช่น "ยามดึก", "เที่ยงคืน" |
 | time_start | INT | วินาทีที่เริ่ม |
 | time_end | INT (**nullable**) | วินาทีที่จบ (null = ไปจนสิ้นสุดเกม) |
-| hp_multiplier | FLOAT | ตัวคูณ HP ของผีทุกตัวใน wave |
-| attack_multiplier | FLOAT | ตัวคูณ attack ของผีทุกตัวใน wave |
+| hp_multiplier | FLOAT | ตัวคูณ HP เสริมเฉพาะแมพ ค่าปกติ 1.0 (ความยากตาม wave Back-End คำนวณให้อยู่แล้ว) |
+| attack_multiplier | FLOAT | ตัวคูณ attack เสริมเฉพาะแมพ ค่าปกติ 1.0 |
 
 ---
 

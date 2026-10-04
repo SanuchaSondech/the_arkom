@@ -16,7 +16,7 @@ export type { SkillBranchMasterData }
 export interface EquippedSkillEntry {
   /** หมายเลข ID ของสกิล */
   skillId: number
-  /** เลเวลปัจจุบันของสกิลที่ถือครอง (1-6 หรือ 7) */
+  /** เลเวลปัจจุบันของสกิลที่ถือครอง (1-5 ตันที่เลเวล 5) */
   level: number
 }
 
@@ -43,7 +43,7 @@ export interface SkillEffectScaleDetail extends SkillEffectScaleMasterData {
  * การนำไปใช้: Back-End/Front-End นำไปใช้วาดการ์ดอัปเลเวล คำนวณความเสียหายสด และสร้างออบเจกต์กระสุนยิงในด่าน
  */
 export interface DetailedSkillDTO extends SkillMasterData {
-  /** เลเวลของสกิลชุดนี้ (เช่น เลเวล 1 ถึง 7) */
+  /** เลเวลของสกิลชุดนี้ (เช่น เลเวล 1 ถึง 5) */
   level: number
   /** ข้อมูลกระสุนฉบับเต็ม (BulletMasterData) */
   bullet?: BulletMasterData

@@ -79,4 +79,10 @@ export interface ActiveRunSnapshot {
   waveElapsedSec?: number
   /** เฟสย่อยใน Wave เช่น SPAWNING, BOSS_ARRIVED */
   wavePhase?: WaveSubPhase
+  /** จำนวนครั้งที่ใช้สุ่มการ์ดใหม่ (Reroll) ไปแล้วในรอบนี้ */
+  rerollsUsed?: number
+  /** จำนวนครั้งที่กดข้ามไม่รับสกิล (Skip) ไปแล้วในรอบนี้ */
+  skipsUsed?: number
+  /** เงินทองที่สะสมได้เฉพาะในรอบการเล่นนี้ */
+  runGold?: number
 }

@@ -279,6 +279,13 @@ export interface IWaveRepository {
    * Output: WaveEnemyMasterData[]
    */
   getEnemies(waveId: number): WaveEnemyMasterData[]
+
+  /**
+   * Input: mapId - หมายเลข ID แผนที่/ด่าน
+   * Process: ค้นหารายการ Wave ทั้งหมดที่เป็นของแผนที่นั้น เรียงลำดับตาม time_start
+   * Output: DetailedWaveDTO[]
+   */
+  getByMapId(mapId: number): DetailedWaveDTO[]
 }
 
 export interface IMapRepository {

@@ -75,4 +75,15 @@ export const LevelUpCounters = {
     skipsUsed = 0
     xpDebt = 0
   },
+
+  /**
+   * Input: rerolls - จำนวนครั้งสุ่มใหม่, skips - จำนวนครั้งกดข้าม, debt - หนี้ EXP (ถ้ามี)
+   * Process: คืนค่าตัวนับจาก Session / Snapshot
+   * Output: void
+   */
+  restore(rerolls: number, skips: number, debt: number = 0): void {
+    rerollsUsed = Math.max(0, rerolls)
+    skipsUsed = Math.max(0, skips)
+    xpDebt = Math.max(0, debt)
+  },
 }

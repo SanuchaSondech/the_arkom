@@ -32,3 +32,9 @@ export function buildAllWaveDetails(manager: IMasterDataManager): DetailedWaveDT
     .map((w) => buildWaveDetail(w.id, manager))
     .filter((d): d is DetailedWaveDTO => d !== undefined)
 }
+
+export function buildWaveDetailsByMapId(mapId: number, manager: IMasterDataManager): DetailedWaveDTO[] {
+  return manager.waves.getAll()
+    .filter((w) => w.map_id === mapId)
+    .sort((a, b) => a.time_start - b.time_start)
+}

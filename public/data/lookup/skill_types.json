@@ -4,5 +4,6 @@
   { "id": 3, "name": "aoe", "description": "สร้างความเสียหายเป็นวงกว้าง (Area of Effect)" },
   { "id": 4, "name": "dot", "description": "สร้างความเสียหายต่อเนื่อง (Damage over time)" },
   { "id": 5, "name": "support", "description": "สนับสนุน เพิ่มพลัง หรือฟื้นฟู" },
-  { "id": 6, "name": "defense", "description": "อาวุธบินหรือบาเรียป้องกันตัว" }
+  { "id": 6, "name": "defense", "description": "อาวุธบินหรือบาเรียป้องกันตัว" },
+  { "id": 7, "name": "barehand", "description": "หมัด เท้า ศอก เข่า ไม่ใช้อาวุธ" }
 ]

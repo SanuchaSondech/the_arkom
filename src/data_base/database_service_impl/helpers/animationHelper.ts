@@ -2,26 +2,26 @@ import type { SpriteSheetConfig } from '../../../types/sprite'
 import type { CharacterMasterData, EnemyMasterData, ChestTypeMasterData } from '../../../types/masterData'
 
 /**
- * Standard Universal 128x128 Character Animation Configuration (3x6 Grid, 18 Frames)
- * As specified in DESIGN_RULES.md
+ * Standard 2D Hand-Drawn Character Animation Configuration (2x2 Grid / 4 Frames)
+ * Master Asset 1080x1080 px per frame as specified in DESIGN_RULES.md
  */
 export function getCharacterSpriteConfig(character?: CharacterMasterData): SpriteSheetConfig {
   const assetKey = character?.name ? `character_${character.name.toLowerCase()}` : 'character_default'
   return {
     textureKey: assetKey,
     imagePath: character?.image_path,
-    frameWidth: 128,
-    frameHeight: 128,
-    totalFrames: 5,
+    frameWidth: 1080,
+    frameHeight: 1080,
+    totalFrames: 4,
     animations: [
-      { key: `${assetKey}_idle`, frames: [0], frameRate: 6, repeat: -1 },
-      { key: `${assetKey}_walk`, frames: [1, 2], frameRate: 6, repeat: -1 },
-      { key: `${assetKey}_walk_down`, frames: [1, 2], frameRate: 6, repeat: -1 },
-      { key: `${assetKey}_walk_up`, frames: [1, 2], frameRate: 6, repeat: -1 },
-      { key: `${assetKey}_walk_left`, frames: [1, 2], frameRate: 6, repeat: -1 },
-      { key: `${assetKey}_walk_right`, frames: [1, 2], frameRate: 6, repeat: -1 },
-      { key: `${assetKey}_attack`, frames: [3], frameRate: 8, repeat: 0 },
-      { key: `${assetKey}_hurt`, frames: [4], frameRate: 10, repeat: 0 },
+      { key: `${assetKey}_idle`, frames: [0, 1], frameRate: 6, repeat: -1 },
+      { key: `${assetKey}_walk`, frames: [2, 3], frameRate: 6, repeat: -1 },
+      { key: `${assetKey}_walk_down`, frames: [2, 3], frameRate: 6, repeat: -1 },
+      { key: `${assetKey}_walk_up`, frames: [2, 3], frameRate: 6, repeat: -1 },
+      { key: `${assetKey}_walk_left`, frames: [2, 3], frameRate: 6, repeat: -1 },
+      { key: `${assetKey}_walk_right`, frames: [2, 3], frameRate: 6, repeat: -1 },
+      { key: `${assetKey}_attack`, frames: [0], frameRate: 1, repeat: 0 },
+      { key: `${assetKey}_hurt`, frames: [0], frameRate: 1, repeat: 0 },
     ],
   }
 }
