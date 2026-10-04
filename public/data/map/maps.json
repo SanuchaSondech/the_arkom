@@ -6,5 +6,13 @@
     "image_path": "path",
     "width": 0,
     "height": 0
+  },
+  {
+    "id": 1,
+    "name": "ป่าช้าเก่ารกร้าง",
+    "description": "ป่าช้าโบราณที่ถูกทิ้งร้าง เต็มไปด้วยไอวิญญาณแค้นและซากปรักหักพัง",
+    "image_path": "assets/maps/grass_1.webp",
+    "width": 2000,
+    "height": 2000
   }
 ]

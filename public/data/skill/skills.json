@@ -12,5 +12,21 @@
     "skill_types": [
       "value"
     ]
+  },
+  {
+    "id": 1,
+    "name": "หมัดพันยันต์",
+    "description": "ชกหมัดอาคมอันทรงพลังไปข้างหน้า โจมตีศัตรูทั้งหมดในระยะรูปพัด",
+    "image_path": "assets/skills/skill_talisman_fist.webp",
+    "bullet_id": 1,
+    "skill_effect_id": 0,
+    "amount": 1,
+    "cooldown": 1.0,
+    "range": 140,
+    "skill_types": [
+      "melee",
+      "barehand",
+      "aoe"
+    ]
   }
 ]

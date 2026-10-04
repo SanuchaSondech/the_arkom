@@ -6,5 +6,13 @@
     "background": "value",
     "image_path": "path",
     "class_id": 0
+  },
+  {
+    "id": 1,
+    "name": "Klahan",
+    "description": "กล้าหาญ ชายหนุ่มผู้ฝึกฝนศิลปะแม่ไม้มวยไทยโบราณผสมผสานกับอักขระเลขยันต์คุ้มกาย",
+    "background": "อดีตนักมวยคาดเชือกผู้สูญเสียสำนักมวยให้แก่คุณไสยมนต์ดำ จึงก้าวเข้าสู่เส้นทางปราบผีเพื่อล้างมลทิน",
+    "image_path": "assets/characters/Klahan/klahan_spritesheet.webp",
+    "class_id": 1
   }
 ]

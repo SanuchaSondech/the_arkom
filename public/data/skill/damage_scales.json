@@ -5,5 +5,75 @@
     "stat_type_id": 0,
     "percentage": 0,
     "skill_level": 0
+  },
+  {
+    "id": 1,
+    "skill_id": 1,
+    "stat_type_id": 1,
+    "percentage": 100,
+    "skill_level": 1
+  },
+  {
+    "id": 2,
+    "skill_id": 1,
+    "stat_type_id": 2,
+    "percentage": 10,
+    "skill_level": 1
+  },
+  {
+    "id": 3,
+    "skill_id": 1,
+    "stat_type_id": 1,
+    "percentage": 125,
+    "skill_level": 2
+  },
+  {
+    "id": 4,
+    "skill_id": 1,
+    "stat_type_id": 2,
+    "percentage": 15,
+    "skill_level": 2
+  },
+  {
+    "id": 5,
+    "skill_id": 1,
+    "stat_type_id": 1,
+    "percentage": 150,
+    "skill_level": 3
+  },
+  {
+    "id": 6,
+    "skill_id": 1,
+    "stat_type_id": 2,
+    "percentage": 20,
+    "skill_level": 3
+  },
+  {
+    "id": 7,
+    "skill_id": 1,
+    "stat_type_id": 1,
+    "percentage": 175,
+    "skill_level": 4
+  },
+  {
+    "id": 8,
+    "skill_id": 1,
+    "stat_type_id": 2,
+    "percentage": 25,
+    "skill_level": 4
+  },
+  {
+    "id": 9,
+    "skill_id": 1,
+    "stat_type_id": 1,
+    "percentage": 200,
+    "skill_level": 5
+  },
+  {
+    "id": 10,
+    "skill_id": 1,
+    "stat_type_id": 2,
+    "percentage": 30,
+    "skill_level": 5
   }
 ]

@@ -17,5 +17,24 @@
     "critical_damage": 0,
     "luck": 0,
     "pickup_radius": 0
+  },
+  {
+    "id": 1,
+    "name": "นักมวย",
+    "description": "นักสู้ผู้เชี่ยวชาญศิลปะแม่ไม้มวยไทยโบราณ โจมตีด้วยมือเปล่าได้อย่างรวดเร็ว รุนแรง และมีความทนทานสูง",
+    "merit": 10,
+    "demerit": -100,
+    "hp": 120,
+    "defense": 6,
+    "recovery": 5,
+    "physical_attack": 25,
+    "arkom_attack": 10,
+    "range": 0,
+    "cooldown": 0,
+    "speed": 280,
+    "critical_chance": 5,
+    "critical_damage": 150,
+    "luck": 5,
+    "pickup_radius": 120
   }
 ]

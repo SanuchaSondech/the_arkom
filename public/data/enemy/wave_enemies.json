@@ -5,5 +5,82 @@
     "enemy_id": 0,
     "spawn_rate": 0,
     "max_on_screen": 0
+  },
+  {
+    "id": 1,
+    "wave_id": 1,
+    "enemy_id": 1,
+    "spawn_rate": 1.2,
+    "max_on_screen": 25
+  },
+  {
+    "id": 2,
+    "wave_id": 2,
+    "enemy_id": 1,
+    "spawn_rate": 0.6,
+    "max_on_screen": 20
+  },
+  {
+    "id": 3,
+    "wave_id": 2,
+    "enemy_id": 2,
+    "spawn_rate": 1.0,
+    "max_on_screen": 30
+  },
+  {
+    "id": 4,
+    "wave_id": 3,
+    "enemy_id": 2,
+    "spawn_rate": 0.8,
+    "max_on_screen": 25
+  },
+  {
+    "id": 5,
+    "wave_id": 3,
+    "enemy_id": 3,
+    "spawn_rate": 1.2,
+    "max_on_screen": 35
+  },
+  {
+    "id": 6,
+    "wave_id": 3,
+    "enemy_id": 5,
+    "spawn_rate": 0.05,
+    "max_on_screen": 1
+  },
+  {
+    "id": 7,
+    "wave_id": 4,
+    "enemy_id": 3,
+    "spawn_rate": 1.4,
+    "max_on_screen": 40
+  },
+  {
+    "id": 8,
+    "wave_id": 4,
+    "enemy_id": 4,
+    "spawn_rate": 1.0,
+    "max_on_screen": 30
+  },
+  {
+    "id": 9,
+    "wave_id": 5,
+    "enemy_id": 6,
+    "spawn_rate": 0.01,
+    "max_on_screen": 1
+  },
+  {
+    "id": 10,
+    "wave_id": 5,
+    "enemy_id": 1,
+    "spawn_rate": 0.8,
+    "max_on_screen": 20
+  },
+  {
+    "id": 11,
+    "wave_id": 5,
+    "enemy_id": 3,
+    "spawn_rate": 0.6,
+    "max_on_screen": 15
   }
 ]

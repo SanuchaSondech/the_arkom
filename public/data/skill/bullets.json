@@ -9,5 +9,16 @@
     "bounce": 0,
     "lifetime": 0,
     "shape": "value"
+  },
+  {
+    "id": 1,
+    "name": "หมัดอาคม",
+    "image_path": "assets/skills/bullet_fist_vfx.webp",
+    "base_speed": 400,
+    "base_size": 140,
+    "pierce": 999,
+    "bounce": 0,
+    "lifetime": 0.25,
+    "shape": "fan_arc"
   }
 ]
