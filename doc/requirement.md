@@ -25,11 +25,11 @@
 ### 2. Technical Asset Pipeline (กระบวนการสร้างไฟล์)
 1. **Asset Generation & Creation:** วาดงาน 2D คุณภาพสูงบน Canvas มาตรฐาน $1080 \times 1080$ px ต่อเฟรม บนพื้นหลังโปร่งใส Alpha 100% ตามข้อกำหนดใน [DESIGN_RULES.md](file:///c:/MyGame/Arkom1/public/assets/DESIGN_RULES.md)
 2. **Asset Export & Optimization:** บันทึกและปรับแต่งเป็นไฟล์ **.webp** (Lossless Alpha คมชัด 100% โปร่งใส ไร้รอยแตก)
-3. **Spritesheet & Texture Packaging:** รวมภาพเป็น Spritesheet Grid (ตาราง $2 \times 2$ Grid) ในแต่ละโฟลเดอร์โมดูลาร์ โดยบันทึกเป็นชื่อมาตรฐาน **`index.webp`** เสมอ (เช่น `assets/characters/Klahan/index.webp`) เพื่อให้ Phaser โหลดได้อย่างเป็นเอกภาพและลด Draw Calls
+3. **Spritesheet & Texture Packaging:** รวมภาพเป็น Spritesheet Grid (ตาราง Matrix $2 \times 3$ สำหรับตัวละคร โดยช่อง 0,2 เว้นว่าง) ในแต่ละโฟลเดอร์โมดูลาร์ บันทึกเป็นชื่อมาตรฐาน **`index.webp`** เสมอ (เช่น `assets/characters/Klahan/index.webp`) เพื่อให้ Phaser โหลดได้อย่างเป็นเอกภาพและลด Draw Calls
 
 ### 3. Image Dimensions & Specifications (ขนาดและสเปกของรูปภาพ)
 * **มาตรฐานหลัก (Master High-Resolution):** ภาพประกอบทั้งหมดวาดด้วยขนาดมาตรฐาน **$1080 \times 1080$ px ต่อเฟรม** (รายละเอียดสเปกเฟรมและขนาดแต่ละประเภทให้อ้างอิงจาก [DESIGN_RULES.md](file:///c:/MyGame/Arkom1/public/assets/DESIGN_RULES.md))
-* **Characters & Enemies:** งานวาด 2D Hand-Drawn คมชัดสูง (Hero 4 เฟรม, ลูกน้อง 4 เฟรม, หัวหน้า 9-10 เฟรม, บอส 12-14 เฟรม)
+* **Characters & Enemies:** งานวาด 2D Hand-Drawn คมชัดสูง (Hero 5 เฟรมในตาราง Matrix $2 \times 3$, ลูกน้อง 4 เฟรม, หัวหน้า 7-8 เฟรม, บอส 11-12 เฟรม)
 * **Skills, VFX & Projectiles:** คาถาอาคม เอฟเฟกต์แสง และกระสุนเวทมนตร์ 2D Hand-Drawn คุณภาพสูง
 * **Items & Relics:** วัตถุมงคลและเครื่องราง 2D Hand-Drawn คมชัดสูง (พระเครื่อง, ผ้ายันต์, หีบสมบัติ)
 * **UI Elements & Upgrade Cards:** งานวาด 2D Vector / Digital Illustration คมชัดสูง

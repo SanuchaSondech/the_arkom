@@ -117,12 +117,12 @@ export class BootScene extends Phaser.Scene {
       })
     }
 
-    // Klahan Walk: Row 1 (Frames 2, 3), 7 FPS
+    // Klahan Walk: Row 1 (Frames 3, 4, 5: Walk_0, Walk_1, Walk_2), 8 FPS
     if (!this.anims.exists(ANIMATION_KEYS.KLAHAN_WALK)) {
       this.anims.create({
         key: ANIMATION_KEYS.KLAHAN_WALK,
-        frames: this.anims.generateFrameNumbers(TEXTURE_KEYS.CHAR_KLAHAN, { start: 2, end: 3 }),
-        frameRate: 7,
+        frames: this.anims.generateFrameNumbers(TEXTURE_KEYS.CHAR_KLAHAN, { frames: [3, 4, 5] }),
+        frameRate: 8,
         repeat: -1,
       })
     }

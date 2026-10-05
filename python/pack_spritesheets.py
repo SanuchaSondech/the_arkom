@@ -1,55 +1,64 @@
 """
 pack_spritesheets.py — Tool for assembling multi-frame sprite folders into unified index.webp Spritesheets
 
-Folder Structure Example:
-  public/assets/characters/Klahan/
-    ├── stand_0.png, stand_1.png
-    ├── walk_0.png, walk_1.png
-    └── index.webp (Generated 2x2 Grid)
+Standard Matrix:
+  Rows (i) = 2
+  Cols (j) = 3
+  Total Canvas = 3240 x 2160 px (with 1080x1080 per frame)
+  Row 0: Stand_0, Stand_1, (0, 2: Empty/Transparent) -> Frames 0, 1, 2
+  Row 1: Walk_0, Walk_1, Walk_2                      -> Frames 3, 4, 5
 """
 
 import os
-import glob
 from PIL import Image
 
-def pack_character_folder(char_dir: str):
-    """Packs a character folder (4 frames: 2 idle, 2 walk) into a 2x2 grid index.webp."""
-    files = [
-        ['stand_0.png', 'stand_1.png'],
-        ['walk_0.png', 'walk_1.png']
-    ]
-    
-    # Check if all 4 files exist
-    all_exist = all(os.path.exists(os.path.join(char_dir, f)) for row in files for f in row)
-    if not all_exist:
-        # Fallback: take first 4 png files found
-        pngs = sorted([f for f in os.listdir(char_dir) if f.endswith('.png') and f != 'index.webp'])
-        if len(pngs) < 2:
-            return
-        # Pad to 4
-        while len(pngs) < 4:
-            pngs.append(pngs[-1])
-        files = [
-            [pngs[0], pngs[1]],
-            [pngs[2], pngs[3]]
-        ]
+def find_file(folder: str, name_variants: list) -> str | None:
+    for f in os.listdir(folder):
+        for v in name_variants:
+            if f.lower() == v.lower():
+                return os.path.join(folder, f)
+    return None
 
-    # Open first image to get target size (default 1080x1080)
-    img0 = Image.open(os.path.join(char_dir, files[0][0]))
+def pack_character_folder(char_dir: str):
+    """Packs a character folder (Idle: 2 frames, Walk: 3 frames) into a 2x3 grid index.webp."""
+    grid_layout = [
+        [['stand_0.png', 'Stand_0.png'], ['stand_1.png', 'Stand_1.png'], None],
+        [['walk_0.png', 'Walk_0.png'], ['walk_1.png', 'Walk_1.png'], ['walk_2.png', 'Walk_2.png']]
+    ]
+
+    # Find first existing frame to determine frame width & height
+    first_path = find_file(char_dir, ['stand_0.png', 'Stand_0.png', 'walk_0.png', 'Walk_0.png'])
+    if not first_path:
+        print(f"⚠️ No character frames found in {char_dir}")
+        return
+
+    img0 = Image.open(first_path)
     fw, fh = img0.size
-    
-    sheet = Image.new('RGBA', (fw * 2, fh * 2), (0, 0, 0, 0))
-    for r in range(2):
-        for c in range(2):
-            img_path = os.path.join(char_dir, files[r][c])
-            img = Image.open(img_path)
-            if img.size != (fw, fh):
-                img = img.resize((fw, fh), Image.Resampling.LANCZOS)
-            sheet.paste(img, (c * fw, r * fh))
-            
+
+    cols = 3
+    rows = 2
+    sheet = Image.new('RGBA', (fw * cols, fh * rows), (0, 0, 0, 0))
+
+    for r in range(rows):
+        for c in range(cols):
+            variants = grid_layout[r][c]
+            if variants is None:
+                # Slot (0, 2) is deliberately transparent/empty
+                continue
+            file_path = find_file(char_dir, variants)
+            if file_path and os.path.exists(file_path):
+                img = Image.open(file_path)
+                if img.size != (fw, fh):
+                    img = img.resize((fw, fh), Image.Resampling.LANCZOS)
+                sheet.paste(img, (c * fw, r * fh))
+            else:
+                print(f"⚠️ Warning: Missing frame {variants} in {char_dir}")
+
     out_path = os.path.join(char_dir, 'index.webp')
+    if os.path.exists(out_path):
+        os.remove(out_path)
     sheet.save(out_path, 'WEBP', lossless=True)
-    print(f"✅ Generated {out_path} ({sheet.size[0]}x{sheet.size[1]} px)")
+    print(f"✅ Generated {out_path} ({sheet.size[0]}x{sheet.size[1]} px, 2x3 Grid, frame: {fw}x{fh} px)")
 
 def pack_all():
     base_chars = os.path.join('public', 'assets', 'characters')

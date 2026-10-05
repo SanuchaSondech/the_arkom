@@ -2,8 +2,10 @@ import type { SpriteSheetConfig } from '../../../types/sprite'
 import type { CharacterMasterData, EnemyMasterData, ChestTypeMasterData } from '../../../types/masterData'
 
 /**
- * Standard 2D Hand-Drawn Character Animation Configuration (2x2 Grid / 4 Frames)
+ * Standard 2D Hand-Drawn Character Animation Configuration (2x3 Grid / 6 Slots)
  * Master Asset 1080x1080 px per frame as specified in DESIGN_RULES.md
+ * - Row 0: [0: stand_0, 1: stand_1, 2: empty] -> Idle: [0, 1]
+ * - Row 1: [3: walk_0, 4: walk_1, 5: walk_2]  -> Walk: [3, 4, 5]
  */
 export function getCharacterSpriteConfig(character?: CharacterMasterData): SpriteSheetConfig {
   const assetKey = character?.name ? `character_${character.name.toLowerCase()}` : 'character_default'
@@ -12,14 +14,14 @@ export function getCharacterSpriteConfig(character?: CharacterMasterData): Sprit
     imagePath: character?.image_path,
     frameWidth: 1080,
     frameHeight: 1080,
-    totalFrames: 4,
+    totalFrames: 6,
     animations: [
       { key: `${assetKey}_idle`, frames: [0, 1], frameRate: 6, repeat: -1 },
-      { key: `${assetKey}_walk`, frames: [2, 3], frameRate: 6, repeat: -1 },
-      { key: `${assetKey}_walk_down`, frames: [2, 3], frameRate: 6, repeat: -1 },
-      { key: `${assetKey}_walk_up`, frames: [2, 3], frameRate: 6, repeat: -1 },
-      { key: `${assetKey}_walk_left`, frames: [2, 3], frameRate: 6, repeat: -1 },
-      { key: `${assetKey}_walk_right`, frames: [2, 3], frameRate: 6, repeat: -1 },
+      { key: `${assetKey}_walk`, frames: [3, 4, 5], frameRate: 8, repeat: -1 },
+      { key: `${assetKey}_walk_down`, frames: [3, 4, 5], frameRate: 8, repeat: -1 },
+      { key: `${assetKey}_walk_up`, frames: [3, 4, 5], frameRate: 8, repeat: -1 },
+      { key: `${assetKey}_walk_left`, frames: [3, 4, 5], frameRate: 8, repeat: -1 },
+      { key: `${assetKey}_walk_right`, frames: [3, 4, 5], frameRate: 8, repeat: -1 },
       { key: `${assetKey}_attack`, frames: [0], frameRate: 1, repeat: 0 },
       { key: `${assetKey}_hurt`, frames: [0], frameRate: 1, repeat: 0 },
     ],

@@ -19,14 +19,14 @@
    - กำหนดให้ Mockup ชี้จาก Registry ชั่วคราว เมื่อมีภาพจริงจะเปลี่ยน path ในไฟล์นี้เพียงจุดเดียว
 
 2. **การโหลดและสร้าง Spritesheet (`src/front_end/screens/boot/`):**
-   - โหลด `ASSET_PATHS.CHARACTERS.KLAHAN` ด้วย `frameWidth: 1080, frameHeight: 1080`
+   - โหลด `ASSET_PATHS.CHARACTERS.KLAHAN` ด้วย `frameWidth: 1080, frameHeight: 1080` (ขนาดรวม 3240x2160, Matrix 2x3, 6 ช่อง)
    - สร้าง Phaser Animation กลาง:
-     - `klahan_idle`: Frame 0 ↔ Frame 1 (Row 0), framerate 4 fps (ลูปนุ่มนวล)
-     - `klahan_walk`: Frame 2 ↔ Frame 3 (Row 1), framerate 6-8 fps
+     - `klahan_idle`: Frame 0 ↔ Frame 1 (Row 0: Stand_0, Stand_1), framerate 4-6 fps (ลูปนุ่มนวล)
+     - `klahan_walk`: Frame 3 ↔ Frame 4 ↔ Frame 5 (Row 1: Walk_0, Walk_1, Walk_2), framerate 8 fps (ลูปเดิน 3 เฟรมเป็นธรรมชาติ ก้าวเท้าสมบูรณ์)
 
 3. **Entity ผู้เล่นและการควบคุม (`src/front_end/gameplay/entities/`):**
    - สร้างคลาส `PlayerEntity` (extends `Phaser.Physics.Arcade.Sprite`)
-   - ปรับ Scale สไปรต์ให้เหมาะสมกับขนาดจอ 1920x1080 (เช่น สูงประมาณ 140–160 px บนจอ 1080p หรือ scale ~0.15)
+   - ปรับ Scale สไปรต์ให้เหมาะสมกับขนาดจอ 1920x1080 (เช่น สูงประมาณ 140–160 px บนจอ 1080p หรือ scale ~0.16)
    - **การคำนวณ Hitbox จากตัวละครจริง (Accurate Visual Hitbox Rule):**
      - ⚠️ **ห้าม** ใช้ขนาดกล่องสี่เหลี่ยมเต็มเฟรม 1080x1080 พิกเซล
      - ตัวละครกล้าหาญมีความกว้างลำตัวจริงประมาณ ~350px และสูงจริง ~750px บนภาพ Master
@@ -35,7 +35,7 @@
    - รับ Input การเคลื่อนที่ผ่าน WASD หรือแป้นลูกศร:
      - เมื่อหยุดนิ่ง ➜ เล่นท่า `klahan_idle`
      - เมื่อกดเดิน ➜ เล่นท่า `klahan_walk`
-     - เคลื่อนที่ไปทางซ้าย ➜ `flipX = true`, เคลื่อนที่ไปทางขวา ➜ `flipX = false`
+     - เคลื่อนที่ไปทางซ้าย ➜ `flipX = false` (ภาพต้นฉบับหันซ้าย), เคลื่อนที่ไปทางขวา ➜ `flipX = true` (พลิกหันขวา)
    - ตัวละครไม่มีแอนิเมชันชก/ฟันบนตัว (สกิลโจมตีจะแยกเป็น Entity อิสระ)
 
 4. **ระบบกล้องและเอฟเฟกต์บาดเจ็บ (Camera & Hurt Flash ตาม DESIGN_RULES):**
