@@ -97,12 +97,21 @@ export class RunScene extends Phaser.Scene {
         this.flashNotification('⚡ โดนคริติคอล! (White Flash 40ms -> Red Flash 80ms)')
       })
 
-      // ปุ่ม [B]: เปิด/ปิดดูกรอบ Hitbox จริง
+      // ปุ่ม [B]: เปิด/ปิดดูกรอบ Hitbox จริงอย่างปลอดภัย
       this.input.keyboard.on('keydown-B', () => {
         this.isDebugPhysics = !this.isDebugPhysics
-        this.physics.world.drawDebug = this.isDebugPhysics
-        if (!this.isDebugPhysics && this.physics.world.debugGraphic) {
-          this.physics.world.debugGraphic.clear()
+        if (this.isDebugPhysics) {
+          if (!this.physics.world.debugGraphic) {
+            this.physics.world.createDebugGraphic()
+          }
+          this.physics.world.drawDebug = true
+          this.physics.world.debugGraphic?.setVisible(true)
+        } else {
+          this.physics.world.drawDebug = false
+          if (this.physics.world.debugGraphic) {
+            this.physics.world.debugGraphic.clear()
+            this.physics.world.debugGraphic.setVisible(false)
+          }
         }
         this.flashNotification(this.isDebugPhysics ? '🟩 เปิดแสดง Hitbox (สังเกต: ครอบเฉพาะตัวจริง ไม่ใช่ขอบ 1080p)' : '⬛ ปิดแสดง Hitbox')
       })
@@ -187,16 +196,16 @@ export class RunScene extends Phaser.Scene {
     let inputX = 0
     let inputY = 0
 
-    if (this.cursors?.left.isDown || this.wasdKeys?.A.isDown) {
+    if (this.cursors?.left?.isDown || this.wasdKeys?.A?.isDown) {
       inputX -= 1
     }
-    if (this.cursors?.right.isDown || this.wasdKeys?.D.isDown) {
+    if (this.cursors?.right?.isDown || this.wasdKeys?.D?.isDown) {
       inputX += 1
     }
-    if (this.cursors?.up.isDown || this.wasdKeys?.W.isDown) {
+    if (this.cursors?.up?.isDown || this.wasdKeys?.W?.isDown) {
       inputY -= 1
     }
-    if (this.cursors?.down.isDown || this.wasdKeys?.S.isDown) {
+    if (this.cursors?.down?.isDown || this.wasdKeys?.S?.isDown) {
       inputY += 1
     }
 
