@@ -3,7 +3,7 @@
  */
 export const HERO_PARAMS = {
   // สเกลภาพแสดงผลของตัวละครหลักบนหน้าจอ (คุมทั้งภาพและขนาดกล่องชนในค่าเดียว)
-  VISUAL_SCALE: 0.16,
+  VISUAL_SCALE: 0.2,
 
   // การเคลื่อนที่
   MOVEMENT: {
@@ -14,12 +14,11 @@ export const HERO_PARAMS = {
   // ขนาด Master Asset Frame
   MASTER_FRAME_SIZE: 1080,
 
-  // ขนาดกล่องชนจริง (Accurate Visual Hitbox) บนภาพ Master 1080p
+  // สัดส่วนกล่องชนจาก Bounding Box ของภาพจริง (Auto-detected silhouette bounds)
   HITBOX: {
-    WIDTH: 380,
-    HEIGHT: 760,
-    OFFSET_X: 350,
-    OFFSET_Y: 260,
+    // สัดส่วนขนาดของ Hitbox เทียบกับภาพวาดจริง (0.85 = 85% คลุมลำตัวพอดี ป้องกันโดนชนปลายเส้นผม)
+    WIDTH_RATIO: 0.85,
+    HEIGHT_RATIO: 0.95,
   },
 
   // แอนิเมชัน

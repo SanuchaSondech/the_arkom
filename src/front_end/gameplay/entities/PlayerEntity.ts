@@ -1,6 +1,7 @@
 import Phaser from 'phaser'
 import { ANIMATION_KEYS, TEXTURE_KEYS } from '../../core/assetPaths'
 import { HERO_PARAMS } from '../../core/parameters'
+import { getTextureSilhouetteBounds } from '../../core/layout/silhouetteBounds'
 
 export interface PlayerConfig {
   speed?: number
@@ -44,14 +45,28 @@ export class PlayerEntity extends Phaser.Physics.Arcade.Sprite {
   }
 
   /**
-   * Sets up physics body matching the drawn character silhouette.
+   * Sets up physics body matching the drawn character silhouette automatically.
    */
   private setupAccurateHitbox(): void {
     if (!this.body) return
 
-    // Set body size to real character bounds
-    this.body.setSize(HERO_PARAMS.HITBOX.WIDTH, HERO_PARAMS.HITBOX.HEIGHT)
-    this.body.setOffset(HERO_PARAMS.HITBOX.OFFSET_X, HERO_PARAMS.HITBOX.OFFSET_Y)
+    // 1. ดึง Bounding Box จริงจากเนื้อพิกเซลของภาพ (Alpha silhouette)
+    const bounds = getTextureSilhouetteBounds(this.scene.textures, TEXTURE_KEYS.CHAR_KLAHAN, 0)
+
+    // 2. ปรับสัดส่วนตาม ratio ที่กำหนดใน HERO_PARAMS (เพื่อความยุติธรรมในการเล่นและไม่โดนชนปลายผม)
+    const widthRatio = HERO_PARAMS.HITBOX.WIDTH_RATIO ?? 0.85
+    const heightRatio = HERO_PARAMS.HITBOX.HEIGHT_RATIO ?? 0.95
+
+    const bodyWidth = bounds.width * widthRatio
+    const bodyHeight = bounds.height * heightRatio
+
+    // จัดให้อยู่กึ่งกลางของ Silhouette จริง
+    const offsetX = bounds.x + (bounds.width - bodyWidth) / 2
+    const offsetY = bounds.y + (bounds.height - bodyHeight) / 2
+
+    // Set body size & offset (Phaser Arcade Physics จะสเกลตาม setScale() ของ Sprite ให้โดยอัตโนมัติ)
+    this.body.setSize(bodyWidth, bodyHeight)
+    this.body.setOffset(offsetX, offsetY)
 
     // Prevent player from moving outside world bounds
     this.setCollideWorldBounds(true)
