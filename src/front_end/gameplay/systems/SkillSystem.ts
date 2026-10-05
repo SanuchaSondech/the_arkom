@@ -15,6 +15,7 @@ export class SkillSystem {
   private scene: Phaser.Scene
   private player: PlayerEntity
   private fistPool: ProjectilePool
+  public isAutoAttackEnabled: boolean = true
 
   constructor(scene: Phaser.Scene, player: PlayerEntity) {
     this.scene = scene
@@ -22,6 +23,13 @@ export class SkillSystem {
 
     // Initialize projectile pool for Talisman Fist VFX
     this.fistPool = new ProjectilePool(scene, TEXTURE_KEYS.BULLET_FIST_VFX)
+
+    // ตรวจสอบและสวมใส่สกิลประจำตัวเริ่มต้น (หมัดพันยันต์ ID: 1) หากยังไม่มีสกิลใน Session
+    const owned = SkillService.getOwnedSkills()
+    if (owned.length === 0) {
+      SkillService.saveOwnedSkills([{ skillId: 1, level: 1 }])
+      console.log('🥋 [SkillSystem] Equipped initial starter skill: หมัดพันยันต์ (Skill ID: 1)')
+    }
   }
 
   /**
@@ -33,8 +41,8 @@ export class SkillSystem {
     const deltaSec = deltaMs / 1000
     const readySkills = SkillService.tickCooldowns(deltaSec)
 
-    // 2. Fire any skill whose cooldown elapsed
-    if (readySkills.length > 0) {
+    // 2. Fire any skill whose cooldown elapsed (ถ้าเปิด Auto-Attack)
+    if (this.isAutoAttackEnabled && readySkills.length > 0) {
       for (let i = 0; i < readySkills.length; i++) {
         this.castSkill(readySkills[i])
       }
@@ -44,10 +52,15 @@ export class SkillSystem {
     this.fistPool.update(deltaMs)
   }
 
+  public toggleAutoAttack(): boolean {
+    this.isAutoAttackEnabled = !this.isAutoAttackEnabled
+    return this.isAutoAttackEnabled
+  }
+
   /**
    * Casts a visual skill based on its ID.
    */
-  private castSkill(skillId: number): void {
+  public castSkill(skillId: number): void {
     if (skillId === 1) {
       // Skill 1: หมัดพันยันต์ (Talisman Fist Melee Strike)
       this.castTalismanFist()
@@ -71,6 +84,8 @@ export class SkillSystem {
     })
 
     if (fist) {
+      // ใช้เฟรม 1 ซึ่งเป็นรูปหมัดพุ่ง (Frame 1: Flying Fist)
+      fist.setFrame(1)
       fist.setDepth(SKILL_PARAMS.MELEE_FIST.DEPTH)
       fist.setAlpha(SKILL_PARAMS.MELEE_FIST.ALPHA)
 
@@ -84,9 +99,10 @@ export class SkillSystem {
       // Tween punch impact (punch forward then fade)
       this.scene.tweens.add({
         targets: fist,
+        x: fistX + facingSign * 70,
         alpha: 0,
-        scaleX: SKILL_PARAMS.MELEE_FIST.VISUAL_SCALE * 1.15,
-        scaleY: SKILL_PARAMS.MELEE_FIST.VISUAL_SCALE * 1.15,
+        scaleX: SKILL_PARAMS.MELEE_FIST.VISUAL_SCALE * 1.3,
+        scaleY: SKILL_PARAMS.MELEE_FIST.VISUAL_SCALE * 1.3,
         duration: SKILL_PARAMS.MELEE_FIST.FADE_OUT_DURATION_MS,
         ease: 'Quad.easeOut',
       })

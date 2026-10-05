@@ -108,6 +108,18 @@ export class RunScene extends Phaser.Scene {
         this.flashNotification('⚡ โดนคริติคอล! (White Flash 40ms -> Red Flash 80ms)')
       })
 
+      // ปุ่ม [J] หรือ [Space]: ทดสอบกดโจมตีด้วยตนเอง (Manual Attack)
+      this.input.keyboard.on('keydown-J', () => {
+        this.skillSystem?.castSkill(1)
+        this.flashNotification('👊 ชกหมัดพันยันต์! (Manual Strike: Skill ID 1)')
+      })
+
+      // ปุ่ม [T]: เปิด/ปิดระบบโจมตีอัตโนมัติ (Toggle Auto-Attack)
+      this.input.keyboard.on('keydown-T', () => {
+        const state = this.skillSystem?.toggleAutoAttack() ?? false
+        this.flashNotification(state ? '⚡ เปิดการโจมตีอัตโนมัติ (Auto-Attack: ON)' : '🛑 ปิดการโจมตีอัตโนมัติ (Auto-Attack: OFF - กด J เพื่อชกเอง)')
+      })
+
       // ปุ่ม [B]: เปิด/ปิดดูกรอบ Hitbox จริงอย่างปลอดภัย
       this.input.keyboard.on('keydown-B', () => {
         this.isDebugPhysics = !this.isDebugPhysics
@@ -152,7 +164,7 @@ export class RunScene extends Phaser.Scene {
     const infoTitle = this.add.text(
       DISPLAY_PARAMS.CENTER_X,
       hudParams.TEXT_Y.TITLE,
-      `⚔️ เฟส 2: ทดสอบตัวละคร "กล้าหาญ" (Klahan) [Accurate Visual Hitbox & Hurt Flash]`,
+      `⚡ เฟส 3: ระบบสกิล & อาวุธหมัดอาคม (Skills & Projectile System) [Auto / Manual Attack]`,
       { ...TYPOGRAPHY.HEADER, fontSize: '22px', color: THEME_COLORS.TEXT_GOLD }
     ).setOrigin(0.5)
     hudContainer.add(infoTitle)
@@ -161,8 +173,8 @@ export class RunScene extends Phaser.Scene {
     const guideText = this.add.text(
       DISPLAY_PARAMS.CENTER_X,
       hudParams.TEXT_Y.GUIDE,
-      '[WASD / ลูกศร] เดิน | [H] ทดสอบเจ็บปกติ (Red) | [C] ทดสอบคริติคอล (White->Red) | [B] เปิด/ปิดดูกรอบ Hitbox',
-      { ...TYPOGRAPHY.BODY, fontSize: '16px', color: THEME_COLORS.TEXT_PRIMARY }
+      '[WASD] เดิน | [J] ชกหมัดอาคมเอง | [T] เปิด/ปิดโจมตีออโต้ | [B] เปิด/ปิดดูกรอบ Hitbox | [H/C] โดนดาเมจ',
+      { ...TYPOGRAPHY.BODY, fontSize: '15px', color: THEME_COLORS.TEXT_PRIMARY }
     ).setOrigin(0.5)
     hudContainer.add(guideText)
 
@@ -170,7 +182,7 @@ export class RunScene extends Phaser.Scene {
     this.hudStatusText = this.add.text(
       DISPLAY_PARAMS.CENTER_X,
       hudParams.TEXT_Y.STATUS,
-      'พิกัด: (0, 0) | แอนิเมชัน: klahan_idle | Hitbox: ซ่อนอยู่',
+      'พิกัด: (0, 0) | แอนิเมชัน: klahan_idle | โจมตีออโต้: เปิด | Hitbox: ซ่อนอยู่',
       TYPOGRAPHY.BODY_MUTED
     ).setOrigin(0.5)
     hudContainer.add(this.hudStatusText)
@@ -246,9 +258,10 @@ export class RunScene extends Phaser.Scene {
       const py = Math.round(this.player.y)
       const currentAnim = this.player.anims.currentAnim?.key ?? 'none'
       const facing = this.player.flipX ? 'ขวา ▶' : 'ซ้าย ◀'
-      const hitboxStatus = this.isDebugPhysics ? '🟩 กำลังแสดง (กรอบกระชับลำตัว)' : '⬛ ซ่อน (กด B เพื่อดู)'
+      const hitboxStatus = this.isDebugPhysics ? '🟩 เปิด' : '⬛ ปิด'
+      const autoStatus = this.skillSystem?.isAutoAttackEnabled ? '⚡ ออโต้: เปิด' : '🛑 ออโต้: ปิด (กด J ตีเอง)'
       this.hudStatusText.setText(
-        `พิกัด: (${px}, ${py}) | หันหน้า: ${facing} | ท่า: ${currentAnim} | Hitbox: ${hitboxStatus}`
+        `พิกัด: (${px}, ${py}) | หัน: ${facing} | ท่า: ${currentAnim} | ${autoStatus} | Hitbox: ${hitboxStatus}`
       )
     }
   }
