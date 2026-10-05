@@ -32,12 +32,18 @@ export class CharSelectScene extends Phaser.Scene {
     const detailPanel = this.add.rectangle(width / 2, height * 0.36, 1200, 320, THEME_COLORS.PANEL_BG)
     detailPanel.setStrokeStyle(3, THEME_COLORS.GOLD_BASE)
 
-    // กรอบรูปตัวละคร (ฝั่งซ้ายของแผง)
-    const portraitFrame = this.add.rectangle(width / 2 - 440, height * 0.36, 220, 270, THEME_COLORS.PANEL_BG_LIGHT)
+    // กรอบรูปตัวละคร (ฝั่งซ้ายของแผง — กรอบเป็นตัวจัดการขนาดภาพอัตโนมัติ)
+    const FRAME_WIDTH = 220
+    const FRAME_HEIGHT = 270
+    const frameX = width / 2 - 440
+    const frameY = height * 0.36
+
+    const portraitFrame = this.add.rectangle(frameX, frameY, FRAME_WIDTH, FRAME_HEIGHT, THEME_COLORS.PANEL_BG_LIGHT)
     portraitFrame.setStrokeStyle(2, THEME_COLORS.GOLD_DARK)
 
-    this.charPortraitImage = this.add.image(width / 2 - 440, height * 0.36, TEXTURE_KEYS.CHAR_KLAHAN, 0)
-    this.charPortraitImage.setScale(0.24)
+    this.charPortraitImage = this.add.image(frameX, frameY, TEXTURE_KEYS.CHAR_KLAHAN, 0)
+    // กรอบจัดการสเกลอัตโนมัติ (Auto-fit 90% ของกรอบ ไม่ต้องฮาร์ดโค้ดเป็นรายตัว)
+    this.fitImageToFrame(this.charPortraitImage, FRAME_WIDTH, FRAME_HEIGHT)
 
     // ข้อความรายละเอียด (ฝั่งขวาของแผง)
     this.characterDescText = this.add.text(width / 2 - 300, height * 0.23, '', {
@@ -127,5 +133,10 @@ export class CharSelectScene extends Phaser.Scene {
         `ความแรงคริติคอล (Crit Damage): ${stats.critical_damage}%`,
       ])
     }
+  }
+
+  private fitImageToFrame(img: Phaser.GameObjects.Image, frameW: number, frameH: number, padding: number = 0.9): void {
+    const scale = Math.min((frameW * padding) / img.width, (frameH * padding) / img.height)
+    img.setScale(scale)
   }
 }

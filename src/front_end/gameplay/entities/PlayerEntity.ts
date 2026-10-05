@@ -7,6 +7,24 @@ export interface PlayerConfig {
 }
 
 /**
+ * มาตรฐานค่าเริ่มต้นตัวละครฮีโร่ (Single Source of Truth)
+ * ค่า SCALE เป็นตัวควบคุมทั้งขนาดตัวสไปรต์และขนาด Hitbox ร่วมกันในค่าเดียว
+ */
+export const HERO_DEFAULTS = {
+  // สเกลขนาดตัวละครและ Hitbox ร่วมกัน (ปรับค่าเดียวเปลี่ยนทั้งขนาดตัวและกล่องชน)
+  SCALE: 0.16,
+  SPEED: 280,
+
+  // ขนาดกล่องชนจริงบนภาพ Master 1080p (สัดส่วนเนื้อตัวจริง 380x760 px กึ่งกลางสมมาตร)
+  HITBOX: {
+    WIDTH: 380,
+    HEIGHT: 760,
+    OFFSET_X: 350,
+    OFFSET_Y: 260,
+  },
+} as const
+
+/**
  * PlayerEntity: The playable exorcist hero (Klahan)
  * 
  * Complies with DESIGN_RULES:
@@ -20,23 +38,17 @@ export class PlayerEntity extends Phaser.Physics.Arcade.Sprite {
   private isFlashing: boolean = false
   private flashTimer?: Phaser.Time.TimerEvent
 
-  // Hitbox constants on Master 1080p frame (Symmetric horizontally: 350 + 380 + 350 = 1080)
-  public static readonly MASTER_BODY_WIDTH = 380
-  public static readonly MASTER_BODY_HEIGHT = 760
-  public static readonly MASTER_BODY_OFFSET_X = 350
-  public static readonly MASTER_BODY_OFFSET_Y = 260
-
   constructor(scene: Phaser.Scene, x: number, y: number, config?: PlayerConfig) {
     super(scene, x, y, TEXTURE_KEYS.CHAR_KLAHAN)
 
-    this.moveSpeed = config?.speed ?? 260
-    const spriteScale = config?.scale ?? 0.15
+    this.moveSpeed = config?.speed ?? HERO_DEFAULTS.SPEED
+    const spriteScale = config?.scale ?? HERO_DEFAULTS.SCALE
 
     // Add to Scene and enable Arcade Physics
     scene.add.existing(this)
     scene.physics.add.existing(this)
 
-    // Visual setup
+    // Visual setup (สเกลควบคุมทั้งตัวและกล่องชนไปพร้อมกัน)
     this.setScale(spriteScale)
     this.setOrigin(0.5, 0.5)
     this.setDepth(10)
@@ -55,8 +67,8 @@ export class PlayerEntity extends Phaser.Physics.Arcade.Sprite {
     if (!this.body) return
 
     // Set body size to real character bounds
-    this.body.setSize(PlayerEntity.MASTER_BODY_WIDTH, PlayerEntity.MASTER_BODY_HEIGHT)
-    this.body.setOffset(PlayerEntity.MASTER_BODY_OFFSET_X, PlayerEntity.MASTER_BODY_OFFSET_Y)
+    this.body.setSize(HERO_DEFAULTS.HITBOX.WIDTH, HERO_DEFAULTS.HITBOX.HEIGHT)
+    this.body.setOffset(HERO_DEFAULTS.HITBOX.OFFSET_X, HERO_DEFAULTS.HITBOX.OFFSET_Y)
 
     // Prevent player from moving outside world bounds
     this.setCollideWorldBounds(true)

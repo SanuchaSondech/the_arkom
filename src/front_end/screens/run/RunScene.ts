@@ -68,11 +68,8 @@ export class RunScene extends Phaser.Scene {
     spawnMarker.setStrokeStyle(3, THEME_COLORS.GOLD_BASE)
     spawnMarker.setDepth(1)
 
-    // สปอนตัวละครหลัก กล้าหาญ
-    this.player = new PlayerEntity(this, spawnX, spawnY, {
-      speed: 280,
-      scale: 0.16, // เหมาะสมกับหน้าจอ 1080p
-    })
+    // สปอนตัวละครหลัก กล้าหาญ (ใช้ค่าคอนฟิกมาตรฐานตัวเดียวจาก HERO_DEFAULTS)
+    this.player = new PlayerEntity(this, spawnX, spawnY)
 
     // กล้องติดตามตัวละครอย่างนุ่มนวล (Lerp 0.08)
     this.cameras.main.startFollow(this.player, true, 0.08, 0.08)
