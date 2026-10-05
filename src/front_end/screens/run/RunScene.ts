@@ -208,7 +208,7 @@ export class RunScene extends Phaser.Scene {
       const px = Math.round(this.player.x)
       const py = Math.round(this.player.y)
       const currentAnim = this.player.anims.currentAnim?.key ?? 'none'
-      const facing = this.player.flipX ? 'ซ้าย ◀' : 'ขวา ▶'
+      const facing = this.player.flipX ? 'ขวา ▶' : 'ซ้าย ◀'
       const hitboxStatus = this.isDebugPhysics ? '🟩 กำลังแสดง (กรอบกระชับลำตัว)' : '⬛ ซ่อน (กด B เพื่อดู)'
       this.hudStatusText.setText(
         `พิกัด: (${px}, ${py}) | หันหน้า: ${facing} | ท่า: ${currentAnim} | Hitbox: ${hitboxStatus}`

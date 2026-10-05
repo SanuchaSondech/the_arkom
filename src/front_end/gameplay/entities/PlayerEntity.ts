@@ -84,11 +84,11 @@ export class PlayerEntity extends Phaser.Physics.Arcade.Sprite {
 
       this.setVelocity(vx, vy)
 
-      // Horizontal flip
-      if (inputX < 0) {
-        this.setFlipX(true)
-      } else if (inputX > 0) {
-        this.setFlipX(false)
+      // Horizontal flip (Original drawing faces Left by default)
+      if (inputX > 0) {
+        this.setFlipX(true) // Flip to face Right
+      } else if (inputX < 0) {
+        this.setFlipX(false) // Default face Left
       }
 
       // Play walk animation
