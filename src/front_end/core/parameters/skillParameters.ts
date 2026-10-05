@@ -28,6 +28,8 @@ export const SKILL_PARAMS = {
     ALPHA: 0.95,
     DEPTH: 15, // แสดงอยู่หน้าตัวละคร
     PUNCH_DISTANCE: 140, // ระยะหมัดพุ่งชกออกไป (px)
+    // รัศมีการตรวจจับศัตรูรอบตัว (อิงจากจุดกึ่งกลาง Hitbox)
+    RADIAL_RANGE: 160,
   },
 
   // อาวุธลอย/หมุนโคจรรอบตัว (Orbital / Floating Weapons)

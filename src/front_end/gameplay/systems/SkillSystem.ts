@@ -141,29 +141,64 @@ export class SkillSystem {
     return this.isAutoAttackEnabled
   }
 
+  // สถานะหมัดที่พร้อมชกถัดไป: ซ้าย -> ขวา -> ซ้าย สลับกันต่อเนื่อง
+  private nextFistSide: 'left' | 'right' = 'left'
+
   /**
    * Casts a visual skill based on its ID.
+   * สามารถส่งพิกัดเป้าหมาย (targetX, targetY) หรือปล่อยให้ระบบเล็งตามรัศมีรอบตัว
    */
-  public castSkill(skillId: number): void {
+  public castSkill(skillId: number, targetX?: number, targetY?: number): void {
     if (skillId === 1) {
       // Skill 1: หมัดพันยันต์ (Talisman Fist Melee Strike)
-      this.castTalismanFist()
+      this.castTalismanFist(targetX, targetY)
     }
   }
 
   /**
    * Executes strike animation for หมัดพันยันต์ (Talisman Fist):
-   * ปล่อยหมัดพุ่งจาก Socket ไหล่ออกไปข้างหน้าทิศที่ศัตรูอยู่ / ทิศที่เล็ง
-   * โดยตัวหมัดลอยประจำการที่ไหล่ยังคงรูปไว้ตลอดเวลา
+   * - ชกสลับ ซ้าย ➜ ขวา ➜ ซ้าย อย่างต่อเนื่อง (1-2 Combo)
+   * - ชกได้อิสระ 360 องศา: หมัดขวาสามารถเอื้อมไปชกศัตรูทางซ้ายได้
+   * - ระยะการโจมตีอ้างอิงจาก "จุดกึ่งกลางของ Hitbox" เป็นรัศมีวงกลม
+   * - ตัวหมัดลอยประจำการที่ไหล่ยังคงรูปไว้ตลอดเวลา
    */
-  private castTalismanFist(): void {
-    const center = this.player.getHitboxCenter()
-    const facingSign = this.player.facingSign // 1 = Right, -1 = Left
-    const fistX = center.x + facingSign * 35
-    const fistY = center.y - 20
+  private castTalismanFist(targetX?: number, targetY?: number): void {
+    if (!this.socketWeapon) return
 
-    // Spawn flying fist from pool
-    const fist = this.fistPool.spawn(fistX, fistY, 0, 0, 1, {
+    const center = this.player.getHitboxCenter()
+    const p = SKILL_PARAMS.SOCKETS
+    const side = this.nextFistSide
+
+    // สลับข้างสำหรับรอบถัดไปทันที (Left -> Right -> Left)
+    this.nextFistSide = side === 'left' ? 'right' : 'left'
+
+    // 1. จุดตั้งต้นของหมัดพุ่ง: ออกมาจาก Socket ไหล่ข้างที่ได้รับคิวชก
+    const startFist = side === 'left' ? this.socketWeapon.leftFist : this.socketWeapon.rightFist
+    const startX = startFist.x
+    const startY = startFist.y
+
+    // 2. คำนวณทิศทางและมุมปลายทาง (Angle & Target Direction)
+    // หากมีเป้าหมาย: เล็งไปยังเป้าหมายโดยตรง (วัดจากจุดศูนย์กลาง Hitbox)
+    // หากยังไม่มีเป้าหมาย: เล็งไปข้างหน้าตามทิศทางที่ผู้เล่นกำลังหัน
+    let destX: number
+    let destY: number
+    let angleRad: number
+
+    if (targetX !== undefined && targetY !== undefined) {
+      // เล็งหาเป้าหมายโดยตรง (หมัดขวาเอื้อมไปซ้ายได้อิสระ)
+      angleRad = Phaser.Math.Angle.Between(center.x, center.y, targetX, targetY)
+      destX = center.x + Math.cos(angleRad) * SKILL_PARAMS.MELEE_FIST.RADIAL_RANGE
+      destY = center.y + Math.sin(angleRad) * SKILL_PARAMS.MELEE_FIST.RADIAL_RANGE
+    } else {
+      // ค่าเริ่มต้น: ชกไปข้างหน้าตามทิศทางตัวละคร
+      const facingSign = this.player.facingSign // 1 = Right, -1 = Left
+      angleRad = facingSign === 1 ? 0 : Math.PI
+      destX = center.x + facingSign * SKILL_PARAMS.MELEE_FIST.PUNCH_DISTANCE
+      destY = center.y - 15
+    }
+
+    // 3. ปล่อยหมัดพุ่งจาก Pool (Flying Fist)
+    const fist = this.fistPool.spawn(startX, startY, 0, 0, 1, {
       speed: 0,
       lifespanMs: 300,
       damage: 25,
@@ -176,17 +211,29 @@ export class SkillSystem {
       fist.setDepth(SKILL_PARAMS.MELEE_FIST.DEPTH)
       fist.setAlpha(SKILL_PARAMS.MELEE_FIST.ALPHA)
 
-      // พุ่งออกไปตามทิศทาง
-      const targetX = fistX + facingSign * SKILL_PARAMS.MELEE_FIST.PUNCH_DISTANCE
+      // หมุนองศาหมัดให้ชี้ไปยังเป้าหมายอย่างแม่นยำ (หันหัวหมัด 360 องศา)
+      fist.setRotation(angleRad)
 
+      // แอนิเมชันชกพุ่งไปข้างหน้า (Punch Tween & Shockwave flare)
       this.scene.tweens.add({
         targets: fist,
-        x: targetX,
+        x: destX,
+        y: destY,
         alpha: 0,
         scaleX: SKILL_PARAMS.MELEE_FIST.VISUAL_SCALE * 1.35,
         scaleY: SKILL_PARAMS.MELEE_FIST.VISUAL_SCALE * 1.35,
         duration: SKILL_PARAMS.MELEE_FIST.FADE_OUT_DURATION_MS,
         ease: 'Cubic.easeOut',
+      })
+
+      // รีคอยล์เล็กน้อยที่หมัดประจำการเพื่อความรู้สึกมีน้ำหนัก (Tactile Juice)
+      this.scene.tweens.add({
+        targets: startFist,
+        scaleX: SKILL_PARAMS.MELEE_FIST.IDLE_SCALE * 1.25,
+        scaleY: SKILL_PARAMS.MELEE_FIST.IDLE_SCALE * 1.25,
+        yoyo: true,
+        duration: 90,
+        ease: 'Quad.easeOut',
       })
     }
   }

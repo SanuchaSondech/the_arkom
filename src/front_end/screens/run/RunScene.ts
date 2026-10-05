@@ -138,6 +138,12 @@ export class RunScene extends Phaser.Scene {
         }
         this.flashNotification(this.isDebugPhysics ? '🟩 เปิดแสดง Hitbox (สังเกต: ครอบเฉพาะตัวจริง ไม่ใช่ขอบ 1080p)' : '⬛ ปิดแสดง Hitbox')
       })
+
+      // คลิกเมาส์ / จิ้มจอ: ชกหมัดตามทิศทางที่ชี้ 360 องศา (ทดสอบหมัดซ้าย/ขวาเอื้อมข้ามฝั่ง)
+      this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+        const worldPoint = this.cameras.main.getWorldPoint(pointer.x, pointer.y)
+        this.skillSystem?.castSkill(1, worldPoint.x, worldPoint.y)
+      })
     }
   }
 
@@ -173,7 +179,7 @@ export class RunScene extends Phaser.Scene {
     const guideText = this.add.text(
       DISPLAY_PARAMS.CENTER_X,
       hudParams.TEXT_Y.GUIDE,
-      '[WASD] เดิน | [J] ชกหมัดอาคมเอง | [T] เปิด/ปิดโจมตีออโต้ | [B] เปิด/ปิดดูกรอบ Hitbox | [H/C] โดนดาเมจ',
+      '[WASD] เดิน | [คลิกเมาส์/J] ชก 360° (สลับซ้าย-ขวา) | [T] เปิด/ปิดออโต้ | [B] ดู Hitbox',
       { ...TYPOGRAPHY.BODY, fontSize: '15px', color: THEME_COLORS.TEXT_PRIMARY }
     ).setOrigin(0.5)
     hudContainer.add(guideText)
