@@ -22,7 +22,7 @@
    - โหลด `ASSET_PATHS.CHARACTERS.KLAHAN` ด้วย `frameWidth: 1080, frameHeight: 1080` (ขนาดรวม 3240x2160, Matrix 2x3, 6 ช่อง)
    - สร้าง Phaser Animation กลาง:
      - `klahan_idle`: Frame 0 ↔ Frame 1 (Row 0: Stand_0, Stand_1), framerate 4-6 fps (ลูปนุ่มนวล)
-     - `klahan_walk`: Frame 3 ↔ Frame 4 ↔ Frame 5 (Row 1: Walk_0, Walk_1, Walk_2), framerate 8 fps (ลูปเดิน 3 เฟรมเป็นธรรมชาติ ก้าวเท้าสมบูรณ์)
+     - `klahan_walk`: Frame 3 ↔ 4 ↔ 5 ↔ 4 (Row 1: Walk_0 ➜ Walk_1 ➜ Walk_2 ➜ Walk_1), framerate 8 fps (ลูปเดินแบบ Ping-pong 0 ➜ 1 ➜ 2 ➜ 1 เป็นธรรมชาติ ไร้รอยกระตุก)
 
 3. **Entity ผู้เล่นและการควบคุม (`src/front_end/gameplay/entities/`):**
    - สร้างคลาส `PlayerEntity` (extends `Phaser.Physics.Arcade.Sprite`)
