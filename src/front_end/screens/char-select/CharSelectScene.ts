@@ -36,7 +36,7 @@ export class CharSelectScene extends Phaser.Scene {
     const portraitFrame = this.add.rectangle(width / 2 - 440, height * 0.36, 220, 270, THEME_COLORS.PANEL_BG_LIGHT)
     portraitFrame.setStrokeStyle(2, THEME_COLORS.GOLD_DARK)
 
-    this.charPortraitImage = this.add.image(width / 2 - 440, height * 0.36, TEXTURE_KEYS.CHAR_KLAHAN_PREVIEW)
+    this.charPortraitImage = this.add.image(width / 2 - 440, height * 0.36, TEXTURE_KEYS.CHAR_KLAHAN, 0)
     this.charPortraitImage.setScale(0.24)
 
     // ข้อความรายละเอียด (ฝั่งขวาของแผง)

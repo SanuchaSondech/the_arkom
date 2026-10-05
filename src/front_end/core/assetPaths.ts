@@ -11,7 +11,7 @@ export const ASSET_PATHS = {
   // --- Hero Characters (1080p Master 2x2 Grid) ---
   CHARACTERS: {
     KLAHAN: 'assets/characters/Klahan/index.webp',
-    KLAHAN_STAND_PREVIEW: 'assets/characters/Klahan/stand_0.png',
+    KLAHAN_STAND_PREVIEW: 'assets/characters/Klahan/Stand_0.png',
   },
 
   // --- Maps & Environment ---

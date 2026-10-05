@@ -73,7 +73,6 @@ export class BootScene extends Phaser.Scene {
       frameWidth: 1080,
       frameHeight: 1080,
     })
-    this.load.image(TEXTURE_KEYS.CHAR_KLAHAN_PREVIEW, ASSET_PATHS.CHARACTERS.KLAHAN_STAND_PREVIEW)
     this.load.image(TEXTURE_KEYS.MAP_GRASS_1, ASSET_PATHS.MAPS.GRASS_1)
 
     // 3. SVG Mockups via Central Registry (Used until Phase 9)
