@@ -21,6 +21,7 @@ export class PlayerEntity extends Phaser.Physics.Arcade.Sprite {
   private moveSpeed: number
   private isFlashing: boolean = false
   private flashTimer?: Phaser.Time.TimerEvent
+  public facingSign: number = -1 // -1 = Left (default), 1 = Right
 
   constructor(scene: Phaser.Scene, x: number, y: number, config?: PlayerConfig) {
     super(scene, x, y, TEXTURE_KEYS.CHAR_KLAHAN)
@@ -96,8 +97,10 @@ export class PlayerEntity extends Phaser.Physics.Arcade.Sprite {
       // Horizontal flip (Original drawing faces Left by default)
       if (inputX > 0) {
         this.setFlipX(true) // Flip to face Right
+        this.facingSign = 1
       } else if (inputX < 0) {
         this.setFlipX(false) // Default face Left
+        this.facingSign = -1
       }
 
       // Play walk animation

@@ -5,6 +5,7 @@ import { DISPLAY_PARAMS, UI_PARAMS, WORLD_PARAMS } from '../../core/parameters'
 import { GameService } from '../../core/backend'
 import { SceneNavigator } from '../../core/navigation/SceneNavigator'
 import { PlayerEntity } from '../../gameplay/entities/PlayerEntity'
+import { SkillSystem } from '../../gameplay/systems/SkillSystem'
 import { TactileButton } from '../../ui-kit/controls/TactileButton'
 import { THEME_COLORS } from '../../ui-kit/theme/tokens'
 import { TYPOGRAPHY } from '../../ui-kit/theme/typography'
@@ -14,6 +15,7 @@ export class RunScene extends Phaser.Scene {
   private mapId: number = 1
 
   private player!: PlayerEntity
+  private skillSystem!: SkillSystem
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys
   private wasdKeys!: {
     W: Phaser.Input.Keyboard.Key
@@ -74,6 +76,9 @@ export class RunScene extends Phaser.Scene {
 
     // สปอนตัวละครหลัก กล้าหาญ (ใช้ค่าคอนฟิกมาตรฐานตัวเดียวจาก HERO_PARAMS)
     this.player = new PlayerEntity(this, spawnX, spawnY)
+
+    // เริ่มการทำงานระบบสกิล Visual (SkillSystem)
+    this.skillSystem = new SkillSystem(this, this.player)
 
     // กล้องติดตามตัวละครอย่างนุ่มนวล
     this.cameras.main.startFollow(
@@ -209,7 +214,7 @@ export class RunScene extends Phaser.Scene {
     })
   }
 
-  update(): void {
+  update(_time: number, delta: number): void {
     if (!this.player) return
 
     // 1. ตรวจสอบการกดปุ่มทิศทาง
@@ -231,6 +236,9 @@ export class RunScene extends Phaser.Scene {
 
     // 2. ส่งให้ PlayerEntity ควบคุมการเดินและแอนิเมชัน
     this.player.handleMovement(inputX, inputY)
+
+    // 3. อัปเดตระบบสกิล Visual และกระสุน
+    this.skillSystem?.update(delta)
 
     // 3. อัปเดตข้อมูล Debug HUD
     if (this.hudStatusText) {
