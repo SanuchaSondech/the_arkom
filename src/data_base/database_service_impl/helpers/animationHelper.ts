@@ -42,16 +42,15 @@ export function getEnemySpriteConfig(enemy: EnemyMasterData, enemyTypeName?: str
     return {
       textureKey: assetKey,
       imagePath: enemy.image_path,
-      frameWidth: 256,
-      frameHeight: 256,
-      totalFrames: 14,
+      frameWidth: 1080,
+      frameHeight: 1080,
+      totalFrames: 12,
       animations: [
         { key: `${assetKey}_idle`, frames: [0, 1, 2], frameRate: 6, repeat: -1 },
         { key: `${assetKey}_move`, frames: [0, 1, 2], frameRate: 6, repeat: -1 },
         { key: `${assetKey}_attack_1`, frames: [3, 4, 5], frameRate: 8, repeat: 0 },
         { key: `${assetKey}_attack_2`, frames: [6, 7, 8], frameRate: 8, repeat: 0 },
-        { key: `${assetKey}_hurt`, frames: [9, 10], frameRate: 10, repeat: 0 },
-        { key: `${assetKey}_death`, frames: [11, 12, 13], frameRate: 8, repeat: 0 },
+        { key: `${assetKey}_death`, frames: [9, 10, 11], frameRate: 8, repeat: 0 },
       ],
     }
   }
@@ -60,15 +59,14 @@ export function getEnemySpriteConfig(enemy: EnemyMasterData, enemyTypeName?: str
     return {
       textureKey: assetKey,
       imagePath: enemy.image_path,
-      frameWidth: 128,
-      frameHeight: 128,
-      totalFrames: 11,
+      frameWidth: 1080,
+      frameHeight: 1080,
+      totalFrames: 8,
       animations: [
         { key: `${assetKey}_idle`, frames: [0, 1, 2], frameRate: 8, repeat: -1 },
         { key: `${assetKey}_move`, frames: [0, 1, 2], frameRate: 8, repeat: -1 },
         { key: `${assetKey}_attack`, frames: [3, 4, 5], frameRate: 8, repeat: 0 },
-        { key: `${assetKey}_hurt`, frames: [6, 7], frameRate: 10, repeat: 0 },
-        { key: `${assetKey}_death`, frames: [8, 9, 10], frameRate: 8, repeat: 0 },
+        { key: `${assetKey}_death`, frames: [6, 7], frameRate: 8, repeat: 0 },
       ],
     }
   }

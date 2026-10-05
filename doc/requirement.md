@@ -25,7 +25,7 @@
 ### 2. Technical Asset Pipeline (กระบวนการสร้างไฟล์)
 1. **Asset Generation & Creation:** วาดงาน 2D คุณภาพสูงบน Canvas มาตรฐาน $1080 \times 1080$ px ต่อเฟรม บนพื้นหลังโปร่งใส Alpha 100% ตามข้อกำหนดใน [DESIGN_RULES.md](file:///c:/MyGame/Arkom1/public/assets/DESIGN_RULES.md)
 2. **Asset Export & Optimization:** บันทึกและปรับแต่งเป็นไฟล์ **.webp** (Lossless Alpha คมชัด 100% โปร่งใส ไร้รอยแตก)
-3. **Spritesheet & Texture Packaging:** รวมภาพเป็น Spritesheet Grid (เช่น $2 \times 2$ Grid) หรือ Texture Atlas เพื่อให้ Phaser ทำ Batch Rendering ลด Draw Calls
+3. **Spritesheet & Texture Packaging:** รวมภาพเป็น Spritesheet Grid (ตาราง $2 \times 2$ Grid) ในแต่ละโฟลเดอร์โมดูลาร์ โดยบันทึกเป็นชื่อมาตรฐาน **`index.webp`** เสมอ (เช่น `assets/characters/Klahan/index.webp`) เพื่อให้ Phaser โหลดได้อย่างเป็นเอกภาพและลด Draw Calls
 
 ### 3. Image Dimensions & Specifications (ขนาดและสเปกของรูปภาพ)
 * **มาตรฐานหลัก (Master High-Resolution):** ภาพประกอบทั้งหมดวาดด้วยขนาดมาตรฐาน **$1080 \times 1080$ px ต่อเฟรม** (รายละเอียดสเปกเฟรมและขนาดแต่ละประเภทให้อ้างอิงจาก [DESIGN_RULES.md](file:///c:/MyGame/Arkom1/public/assets/DESIGN_RULES.md))

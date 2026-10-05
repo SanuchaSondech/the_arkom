@@ -23,7 +23,7 @@
    - ใช้ขนาดภาพวาดมาตรฐานสากล **2D Hand-Drawn HD (Master $1080 \times 1080$ px ต่อเฟรม)** แนว Dark Fantasy ไสยศาสตร์ไทย คมชัดสูง
    - ส่งออกเป็นไฟล์ `.webp` แบบ Lossless พร้อม Alpha Transparency 100%
    - สเปกจำนวน Frame มาตรฐาน: Character (4f), Minion (4f), Elite (9-10f), Boss (12-14f), Chest (2f), Bullet (1 หรือ 3f)
-   - รวมภาพเป็น **Spritesheet / Texture Atlas** เสมอ เพื่อให้ Phaser ทำ Batch Rendering ลด Draw Calls ให้อยู่ระดับต่ำสุด
+   - รวมภาพในแต่ละโฟลเดอร์โมดูลาร์เป็น Spritesheet ชื่อมาตรฐาน **`index.webp`** เสมอ (เช่น `assets/characters/Klahan/index.webp`) เพื่อให้ Phaser ทำ Batch Rendering ลด Draw Calls ให้อยู่ระดับต่ำสุด
 
 4. **Big-O, Time & Space Complexity และ Performance Guidelines:**
    - **Time Complexity ($O(1)$ Priority):**
