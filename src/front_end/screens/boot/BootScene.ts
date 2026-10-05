@@ -3,6 +3,7 @@ import { SceneKey } from '../../app/sceneKeys'
 import { GameService } from '../../core/backend'
 import { SceneNavigator } from '../../core/navigation/SceneNavigator'
 import { ANIMATION_KEYS, ASSET_PATHS, TEXTURE_KEYS } from '../../core/assetPaths'
+import { HERO_PARAMS } from '../../core/parameters'
 import { THEME_COLORS } from '../../ui-kit/theme/tokens'
 import { TYPOGRAPHY } from '../../ui-kit/theme/typography'
 
@@ -106,22 +107,22 @@ export class BootScene extends Phaser.Scene {
   }
 
   private registerGlobalAnimations(): void {
-    // Klahan Idle: Row 0 (Frames 0, 1), 4 FPS
+    // Klahan Idle: Row 0 (Stand_0, Stand_1)
     if (!this.anims.exists(ANIMATION_KEYS.KLAHAN_IDLE)) {
       this.anims.create({
         key: ANIMATION_KEYS.KLAHAN_IDLE,
-        frames: this.anims.generateFrameNumbers(TEXTURE_KEYS.CHAR_KLAHAN, { start: 0, end: 1 }),
-        frameRate: 4,
+        frames: this.anims.generateFrameNumbers(TEXTURE_KEYS.CHAR_KLAHAN, { frames: [...HERO_PARAMS.ANIMATION.IDLE_FRAMES] }),
+        frameRate: HERO_PARAMS.ANIMATION.IDLE_FPS,
         repeat: -1,
       })
     }
 
-    // Klahan Walk: Row 1 (Frames 3 -> 4 -> 5 -> 4: Walk_0 -> Walk_1 -> Walk_2 -> Walk_1), 8 FPS
+    // Klahan Walk: Row 1 (Frames 3 -> 4 -> 5 -> 4: Walk_0 -> Walk_1 -> Walk_2 -> Walk_1)
     if (!this.anims.exists(ANIMATION_KEYS.KLAHAN_WALK)) {
       this.anims.create({
         key: ANIMATION_KEYS.KLAHAN_WALK,
-        frames: this.anims.generateFrameNumbers(TEXTURE_KEYS.CHAR_KLAHAN, { frames: [3, 4, 5, 4] }),
-        frameRate: 8,
+        frames: this.anims.generateFrameNumbers(TEXTURE_KEYS.CHAR_KLAHAN, { frames: [...HERO_PARAMS.ANIMATION.WALK_FRAMES] }),
+        frameRate: HERO_PARAMS.ANIMATION.WALK_FPS,
         repeat: -1,
       })
     }

@@ -1,6 +1,7 @@
 import Phaser from 'phaser'
 import { SceneKey } from '../../app/sceneKeys'
 import { TEXTURE_KEYS } from '../../core/assetPaths'
+import { UI_PARAMS } from '../../core/parameters'
 import { CharacterService } from '../../core/backend'
 import { SceneNavigator } from '../../core/navigation/SceneNavigator'
 import { TactileButton } from '../../ui-kit/controls/TactileButton'
@@ -20,52 +21,69 @@ export class CharSelectScene extends Phaser.Scene {
   create(): void {
     const { width, height } = this.scale
     const characters = CharacterService.getSelectableCharacters()
+    const p = UI_PARAMS.CHAR_SELECT
 
     // 1. พื้นหลัง
     this.add.rectangle(width / 2, height / 2, width, height, THEME_COLORS.BG_DARK)
 
     // 2. หัวข้อหน้า
-    const title = this.add.text(width / 2, 60, 'เลือกหมอผี (Character Select)', TYPOGRAPHY.TITLE)
+    const title = this.add.text(width / 2, p.TITLE_Y, 'เลือกหมอผี (Character Select)', TYPOGRAPHY.TITLE)
     title.setOrigin(0.5)
 
     // 3. แผงแสดงรายละเอียดตัวละคร (ด้านบน)
-    const detailPanel = this.add.rectangle(width / 2, height * 0.36, 1200, 320, THEME_COLORS.PANEL_BG)
-    detailPanel.setStrokeStyle(3, THEME_COLORS.GOLD_BASE)
+    const detailPanel = this.add.rectangle(
+      width / 2,
+      height * p.DETAIL_PANEL.Y_RATIO,
+      p.DETAIL_PANEL.WIDTH,
+      p.DETAIL_PANEL.HEIGHT,
+      THEME_COLORS.PANEL_BG
+    )
+    detailPanel.setStrokeStyle(p.DETAIL_PANEL.STROKE_WIDTH, THEME_COLORS.GOLD_BASE)
 
     // กรอบรูปตัวละคร (ฝั่งซ้ายของแผง — กรอบเป็นตัวจัดการขนาดภาพอัตโนมัติ)
-    const FRAME_WIDTH = 220
-    const FRAME_HEIGHT = 270
-    const frameX = width / 2 - 440
-    const frameY = height * 0.36
+    const frameX = width / 2 + p.PORTRAIT_FRAME.OFFSET_X_FROM_CENTER
+    const frameY = height * p.DETAIL_PANEL.Y_RATIO
+    const frameW = p.PORTRAIT_FRAME.WIDTH
+    const frameH = p.PORTRAIT_FRAME.HEIGHT
 
-    const portraitFrame = this.add.rectangle(frameX, frameY, FRAME_WIDTH, FRAME_HEIGHT, THEME_COLORS.PANEL_BG_LIGHT)
+    const portraitFrame = this.add.rectangle(frameX, frameY, frameW, frameH, THEME_COLORS.PANEL_BG_LIGHT)
     portraitFrame.setStrokeStyle(2, THEME_COLORS.GOLD_DARK)
 
     this.charPortraitImage = this.add.image(frameX, frameY, TEXTURE_KEYS.CHAR_KLAHAN, 0)
-    // กรอบจัดการสเกลอัตโนมัติ (Auto-fit 90% ของกรอบ ไม่ต้องฮาร์ดโค้ดเป็นรายตัว)
-    this.fitImageToFrame(this.charPortraitImage, FRAME_WIDTH, FRAME_HEIGHT)
+    // กรอบจัดการสเกลอัตโนมัติ (Auto-fit ตามขนาดกรอบ ไม่ต้องฮาร์ดโค้ดเป็นรายตัว)
+    this.fitImageToFrame(this.charPortraitImage, frameW, frameH, p.PORTRAIT_FRAME.PADDING_RATIO)
 
     // ข้อความรายละเอียด (ฝั่งขวาของแผง)
-    this.characterDescText = this.add.text(width / 2 - 300, height * 0.23, '', {
-      ...TYPOGRAPHY.HEADER,
-      fontSize: '26px',
-      color: THEME_COLORS.TEXT_GOLD,
-    })
+    this.characterDescText = this.add.text(
+      width / 2 + p.TEXT_OFFSETS.NAME_OFFSET_X,
+      height * p.TEXT_OFFSETS.DESC_Y_RATIO,
+      '',
+      {
+        ...TYPOGRAPHY.HEADER,
+        fontSize: '26px',
+        color: THEME_COLORS.TEXT_GOLD,
+      }
+    )
 
-    this.statsText = this.add.text(width / 2 - 300, height * 0.29, '', {
-      ...TYPOGRAPHY.BODY,
-      lineSpacing: 8,
-    })
+    this.statsText = this.add.text(
+      width / 2 + p.TEXT_OFFSETS.NAME_OFFSET_X,
+      height * p.TEXT_OFFSETS.STATS_Y_RATIO,
+      '',
+      {
+        ...TYPOGRAPHY.BODY,
+        lineSpacing: p.TEXT_OFFSETS.STATS_LINE_SPACING,
+      }
+    )
 
     // 4. คลังการ์ดตัวละคร (ด้านล่าง)
-    const cardStartX = width / 2 - ((characters.length - 1) * 320) / 2
-    const cardY = height * 0.68
+    const cardStartX = width / 2 - ((characters.length - 1) * p.CARDS.SPACING_X) / 2
+    const cardY = height * p.CARDS.Y_RATIO
 
     characters.forEach((char, index) => {
-      const cardX = cardStartX + index * 320
+      const cardX = cardStartX + index * p.CARDS.SPACING_X
       const isSelected = char.id === this.selectedCharacterId
 
-      const cardBg = this.add.rectangle(cardX, cardY, 280, 160, THEME_COLORS.PANEL_BG_LIGHT)
+      const cardBg = this.add.rectangle(cardX, cardY, p.CARDS.WIDTH, p.CARDS.HEIGHT, THEME_COLORS.PANEL_BG_LIGHT)
       cardBg.setStrokeStyle(isSelected ? 4 : 2, isSelected ? THEME_COLORS.GOLD_BRIGHT : THEME_COLORS.PANEL_BORDER)
       cardBg.setInteractive({ useHandCursor: true })
 
@@ -94,27 +112,27 @@ export class CharSelectScene extends Phaser.Scene {
     // 5. ปุ่มกดยืนยัน (เลือกหมอผีคนนี้)
     new TactileButton(
       this,
-      width / 2 + 200,
-      height - 80,
+      width / 2 + p.NAV_BUTTONS.CONFIRM_OFFSET_X,
+      height - p.NAV_BUTTONS.BOTTOM_MARGIN,
       'เลือกหมอผีคนนี้ (Next)',
       () => {
         SceneNavigator.goTo(this, SceneKey.MAP_SELECT, {
           characterId: this.selectedCharacterId,
         })
       },
-      { width: 320, height: 60, borderColor: THEME_COLORS.GOLD_BRIGHT }
+      { width: p.NAV_BUTTONS.CONFIRM_WIDTH, height: 60, borderColor: THEME_COLORS.GOLD_BRIGHT }
     )
 
     // 6. ปุ่มย้อนกลับ (Back to Menu)
     new TactileButton(
       this,
-      width / 2 - 200,
-      height - 80,
+      width / 2 + p.NAV_BUTTONS.BACK_OFFSET_X,
+      height - p.NAV_BUTTONS.BOTTOM_MARGIN,
       'ย้อนกลับ (Back)',
       () => {
         SceneNavigator.goTo(this, SceneKey.MAIN_MENU)
       },
-      { width: 240, height: 60, borderColor: THEME_COLORS.PANEL_BORDER }
+      { width: p.NAV_BUTTONS.BACK_WIDTH, height: 60, borderColor: THEME_COLORS.PANEL_BORDER }
     )
   }
 
@@ -135,8 +153,8 @@ export class CharSelectScene extends Phaser.Scene {
     }
   }
 
-  private fitImageToFrame(img: Phaser.GameObjects.Image, frameW: number, frameH: number, padding: number = 0.9): void {
-    const scale = Math.min((frameW * padding) / img.width, (frameH * padding) / img.height)
+  private fitImageToFrame(img: Phaser.GameObjects.Image, frameW: number, frameH: number, paddingRatio: number = 0.9): void {
+    const scale = Math.min((frameW * paddingRatio) / img.width, (frameH * paddingRatio) / img.height)
     img.setScale(scale)
   }
 }

@@ -1,5 +1,6 @@
 import Phaser from 'phaser'
 import { ANIMATION_KEYS, TEXTURE_KEYS } from '../../core/assetPaths'
+import { HERO_PARAMS } from '../../core/parameters'
 
 export interface PlayerConfig {
   speed?: number
@@ -7,31 +8,13 @@ export interface PlayerConfig {
 }
 
 /**
- * มาตรฐานค่าเริ่มต้นตัวละครฮีโร่ (Single Source of Truth)
- * ค่า SCALE เป็นตัวควบคุมทั้งขนาดตัวสไปรต์และขนาด Hitbox ร่วมกันในค่าเดียว
- */
-export const HERO_DEFAULTS = {
-  // สเกลขนาดตัวละครและ Hitbox ร่วมกัน (ปรับค่าเดียวเปลี่ยนทั้งขนาดตัวและกล่องชน)
-  SCALE: 0.16,
-  SPEED: 280,
-
-  // ขนาดกล่องชนจริงบนภาพ Master 1080p (สัดส่วนเนื้อตัวจริง 380x760 px กึ่งกลางสมมาตร)
-  HITBOX: {
-    WIDTH: 380,
-    HEIGHT: 760,
-    OFFSET_X: 350,
-    OFFSET_Y: 260,
-  },
-} as const
-
-/**
  * PlayerEntity: The playable exorcist hero (Klahan)
  * 
  * Complies with DESIGN_RULES:
- * - 1080p Master Sprite rendered with proper scaling
- * - Accurate Visual Hitbox (calculated from real character drawing, not full 1080x1080 canvas)
+ * - 1080p Master Sprite rendered with proper scaling (HERO_PARAMS.VISUAL_SCALE)
+ * - Accurate Visual Hitbox (HERO_PARAMS.HITBOX: calculated from real character drawing, not full 1080x1080 canvas)
  * - Zero-GC movement update loop
- * - Universal Red Tint Flash (Normal & Critical hit feedback)
+ * - Universal Red Tint Flash (HERO_PARAMS.FEEDBACK: Normal & Critical hit feedback)
  */
 export class PlayerEntity extends Phaser.Physics.Arcade.Sprite {
   private moveSpeed: number
@@ -41,8 +24,8 @@ export class PlayerEntity extends Phaser.Physics.Arcade.Sprite {
   constructor(scene: Phaser.Scene, x: number, y: number, config?: PlayerConfig) {
     super(scene, x, y, TEXTURE_KEYS.CHAR_KLAHAN)
 
-    this.moveSpeed = config?.speed ?? HERO_DEFAULTS.SPEED
-    const spriteScale = config?.scale ?? HERO_DEFAULTS.SCALE
+    this.moveSpeed = config?.speed ?? HERO_PARAMS.MOVEMENT.DEFAULT_SPEED
+    const spriteScale = config?.scale ?? HERO_PARAMS.VISUAL_SCALE
 
     // Add to Scene and enable Arcade Physics
     scene.add.existing(this)
@@ -67,8 +50,8 @@ export class PlayerEntity extends Phaser.Physics.Arcade.Sprite {
     if (!this.body) return
 
     // Set body size to real character bounds
-    this.body.setSize(HERO_DEFAULTS.HITBOX.WIDTH, HERO_DEFAULTS.HITBOX.HEIGHT)
-    this.body.setOffset(HERO_DEFAULTS.HITBOX.OFFSET_X, HERO_DEFAULTS.HITBOX.OFFSET_Y)
+    this.body.setSize(HERO_PARAMS.HITBOX.WIDTH, HERO_PARAMS.HITBOX.HEIGHT)
+    this.body.setOffset(HERO_PARAMS.HITBOX.OFFSET_X, HERO_PARAMS.HITBOX.OFFSET_Y)
 
     // Prevent player from moving outside world bounds
     this.setCollideWorldBounds(true)
@@ -89,9 +72,8 @@ export class PlayerEntity extends Phaser.Physics.Arcade.Sprite {
       let vy = inputY * this.moveSpeed
 
       if (inputX !== 0 && inputY !== 0) {
-        const invSqrt2 = 0.70710678118
-        vx *= invSqrt2
-        vy *= invSqrt2
+        vx *= HERO_PARAMS.MOVEMENT.DIAGONAL_NORMALIZATION_FACTOR
+        vy *= HERO_PARAMS.MOVEMENT.DIAGONAL_NORMALIZATION_FACTOR
       }
 
       this.setVelocity(vx, vy)
@@ -130,33 +112,37 @@ export class PlayerEntity extends Phaser.Physics.Arcade.Sprite {
     this.isFlashing = true
 
     if (isCritical) {
+      const cfg = HERO_PARAMS.FEEDBACK.CRITICAL
+
       // 1. Flash White (Flash full white for critical impact)
       if (typeof (this as any).setTintFill === 'function') {
-        ;(this as any).setTintFill(0xffffff)
+        ;(this as any).setTintFill(cfg.FILL_WHITE_COLOR)
       } else {
-        this.setTint(0xffffff)
+        this.setTint(cfg.FILL_WHITE_COLOR)
       }
 
-      // Camera Trauma Shake for critical (Reduced by 50%)
-      this.scene.cameras.main.shake(100, 0.006)
+      // Camera Trauma Shake for critical
+      this.scene.cameras.main.shake(cfg.SHAKE_DURATION_MS, cfg.SHAKE_INTENSITY)
 
-      this.flashTimer = this.scene.time.delayedCall(40, () => {
+      this.flashTimer = this.scene.time.delayedCall(cfg.FLASH_WHITE_MS, () => {
         // 2. Flash Red
-        this.setTint(0xff0000)
+        this.setTint(cfg.TINT_RED_COLOR)
 
-        this.flashTimer = this.scene.time.delayedCall(80, () => {
+        this.flashTimer = this.scene.time.delayedCall(cfg.FLASH_RED_MS, () => {
           this.clearTint()
           this.isFlashing = false
         })
       })
     } else {
+      const cfg = HERO_PARAMS.FEEDBACK.NORMAL
+
       // Normal Hit Flash Red
-      this.setTint(0xff0000)
+      this.setTint(cfg.TINT_COLOR)
 
-      // Subtle Trauma Shake for normal (Reduced by 50%)
-      this.scene.cameras.main.shake(60, 0.0025)
+      // Subtle Trauma Shake for normal
+      this.scene.cameras.main.shake(cfg.SHAKE_DURATION_MS, cfg.SHAKE_INTENSITY)
 
-      this.flashTimer = this.scene.time.delayedCall(90, () => {
+      this.flashTimer = this.scene.time.delayedCall(cfg.DURATION_MS, () => {
         this.clearTint()
         this.isFlashing = false
       })

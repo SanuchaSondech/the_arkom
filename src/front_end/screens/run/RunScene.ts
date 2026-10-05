@@ -1,6 +1,7 @@
 import Phaser from 'phaser'
 import { SceneKey } from '../../app/sceneKeys'
 import { TEXTURE_KEYS } from '../../core/assetPaths'
+import { DISPLAY_PARAMS, UI_PARAMS, WORLD_PARAMS } from '../../core/parameters'
 import { GameService } from '../../core/backend'
 import { SceneNavigator } from '../../core/navigation/SceneNavigator'
 import { PlayerEntity } from '../../gameplay/entities/PlayerEntity'
@@ -39,11 +40,8 @@ export class RunScene extends Phaser.Scene {
     const sceneSetup = GameService.getSceneSetup()
 
     // 2. ปูพื้นแบบ 9x9 ด้วย grass_1.webp (ขนาด 1080x1080 px ต่อแผ่น)
-    const tileSize = 1080
-    const gridCols = 9
-    const gridRows = 9
-    const worldWidth = tileSize * gridCols // 9720 px
-    const worldHeight = tileSize * gridRows // 9720 px
+    const worldWidth = WORLD_PARAMS.TOTAL_WIDTH
+    const worldHeight = WORLD_PARAMS.TOTAL_HEIGHT
 
     // กำหนดขอบเขต World Physics & Camera
     this.physics.world.setBounds(0, 0, worldWidth, worldHeight)
@@ -60,19 +58,30 @@ export class RunScene extends Phaser.Scene {
     ground.setDepth(0)
 
     // 3. กำหนดจุดเกิดและสร้าง PlayerEntity (กล้าหาญ)
-    const spawnX = sceneSetup?.spawnX ?? worldWidth / 2
-    const spawnY = sceneSetup?.spawnY ?? worldHeight / 2
+    const spawnX = sceneSetup?.spawnX ?? WORLD_PARAMS.DEFAULT_SPAWN_X
+    const spawnY = sceneSetup?.spawnY ?? WORLD_PARAMS.DEFAULT_SPAWN_Y
 
     // มาร์กเกอร์แท่นอาคมจุดเกิด
-    const spawnMarker = this.add.circle(spawnX, spawnY, 50, THEME_COLORS.GOLD_BRIGHT, 0.25)
-    spawnMarker.setStrokeStyle(3, THEME_COLORS.GOLD_BASE)
+    const spawnMarker = this.add.circle(
+      spawnX,
+      spawnY,
+      WORLD_PARAMS.SPAWN_MARKER.RADIUS,
+      THEME_COLORS.GOLD_BRIGHT,
+      WORLD_PARAMS.SPAWN_MARKER.ALPHA
+    )
+    spawnMarker.setStrokeStyle(WORLD_PARAMS.SPAWN_MARKER.STROKE_THICKNESS, THEME_COLORS.GOLD_BASE)
     spawnMarker.setDepth(1)
 
-    // สปอนตัวละครหลัก กล้าหาญ (ใช้ค่าคอนฟิกมาตรฐานตัวเดียวจาก HERO_DEFAULTS)
+    // สปอนตัวละครหลัก กล้าหาญ (ใช้ค่าคอนฟิกมาตรฐานตัวเดียวจาก HERO_PARAMS)
     this.player = new PlayerEntity(this, spawnX, spawnY)
 
-    // กล้องติดตามตัวละครอย่างนุ่มนวล (Lerp 0.08)
-    this.cameras.main.startFollow(this.player, true, 0.08, 0.08)
+    // กล้องติดตามตัวละครอย่างนุ่มนวล
+    this.cameras.main.startFollow(
+      this.player,
+      true,
+      DISPLAY_PARAMS.CAMERA.LERP_X,
+      DISPLAY_PARAMS.CAMERA.LERP_Y
+    )
 
     // 4. แผงข้อความแจ้งสถานะและปุ่มทดสอบ (UI HUD ยึดติดหน้าจอ)
     this.createHudOverlay()
@@ -118,17 +127,26 @@ export class RunScene extends Phaser.Scene {
   private createHudOverlay(): void {
     const hudContainer = this.add.container(0, 0)
     hudContainer.setScrollFactor(0)
-    hudContainer.setDepth(1000)
+    hudContainer.setDepth(UI_PARAMS.RUN_HUD.DEPTH)
+
+    const hudParams = UI_PARAMS.RUN_HUD
 
     // Background panel
-    const infoPanel = this.add.rectangle(1920 / 2, 75, 1260, 110, THEME_COLORS.PANEL_BG, 0.92)
-    infoPanel.setStrokeStyle(2, THEME_COLORS.GOLD_BASE)
+    const infoPanel = this.add.rectangle(
+      DISPLAY_PARAMS.CENTER_X,
+      hudParams.INFO_PANEL.Y,
+      hudParams.INFO_PANEL.WIDTH,
+      hudParams.INFO_PANEL.HEIGHT,
+      THEME_COLORS.PANEL_BG,
+      hudParams.INFO_PANEL.ALPHA
+    )
+    infoPanel.setStrokeStyle(hudParams.INFO_PANEL.STROKE_WIDTH, THEME_COLORS.GOLD_BASE)
     hudContainer.add(infoPanel)
 
     // Title
     const infoTitle = this.add.text(
-      1920 / 2,
-      40,
+      DISPLAY_PARAMS.CENTER_X,
+      hudParams.TEXT_Y.TITLE,
       `⚔️ เฟส 2: ทดสอบตัวละคร "กล้าหาญ" (Klahan) [Accurate Visual Hitbox & Hurt Flash]`,
       { ...TYPOGRAPHY.HEADER, fontSize: '22px', color: THEME_COLORS.TEXT_GOLD }
     ).setOrigin(0.5)
@@ -136,8 +154,8 @@ export class RunScene extends Phaser.Scene {
 
     // Keybindings Guide
     const guideText = this.add.text(
-      1920 / 2,
-      72,
+      DISPLAY_PARAMS.CENTER_X,
+      hudParams.TEXT_Y.GUIDE,
       '[WASD / ลูกศร] เดิน | [H] ทดสอบเจ็บปกติ (Red) | [C] ทดสอบคริติคอล (White->Red) | [B] เปิด/ปิดดูกรอบ Hitbox',
       { ...TYPOGRAPHY.BODY, fontSize: '16px', color: THEME_COLORS.TEXT_PRIMARY }
     ).setOrigin(0.5)
@@ -145,8 +163,8 @@ export class RunScene extends Phaser.Scene {
 
     // Real-time status text
     this.hudStatusText = this.add.text(
-      1920 / 2,
-      102,
+      DISPLAY_PARAMS.CENTER_X,
+      hudParams.TEXT_Y.STATUS,
       'พิกัด: (0, 0) | แอนิเมชัน: klahan_idle | Hitbox: ซ่อนอยู่',
       TYPOGRAPHY.BODY_MUTED
     ).setOrigin(0.5)
@@ -155,20 +173,25 @@ export class RunScene extends Phaser.Scene {
     // ปุ่มกลับสู่เมนูหลัก (มุมบนขวา)
     const backBtn = new TactileButton(
       this,
-      1920 - 150,
-      75,
+      DISPLAY_PARAMS.GAME_WIDTH - hudParams.BACK_BUTTON.OFFSET_RIGHT,
+      hudParams.BACK_BUTTON.Y,
       'กลับเมนูหลัก',
       () => {
         SceneNavigator.goTo(this, SceneKey.MAIN_MENU)
       },
-      { width: 200, height: 48, borderColor: THEME_COLORS.PANEL_BORDER }
+      {
+        width: hudParams.BACK_BUTTON.WIDTH,
+        height: hudParams.BACK_BUTTON.HEIGHT,
+        borderColor: THEME_COLORS.PANEL_BORDER,
+      }
     )
     backBtn.setScrollFactor(0)
-    backBtn.setDepth(1001)
+    backBtn.setDepth(UI_PARAMS.RUN_HUD.DEPTH + 1)
   }
 
   private flashNotification(msg: string): void {
-    const notifyText = this.add.text(1920 / 2, 160, msg, {
+    const notifParams = UI_PARAMS.RUN_HUD.NOTIFICATION
+    const notifyText = this.add.text(DISPLAY_PARAMS.CENTER_X, notifParams.SPAWN_Y, msg, {
       ...TYPOGRAPHY.HEADER,
       fontSize: '20px',
       color: THEME_COLORS.TEXT_GOLD,
@@ -176,9 +199,9 @@ export class RunScene extends Phaser.Scene {
 
     this.tweens.add({
       targets: notifyText,
-      y: 135,
+      y: notifParams.TARGET_Y,
       alpha: 0,
-      duration: 1200,
+      duration: notifParams.DURATION_MS,
       ease: 'Quad.easeOut',
       onComplete: () => {
         notifyText.destroy()

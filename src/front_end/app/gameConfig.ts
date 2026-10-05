@@ -1,5 +1,6 @@
 import Phaser from 'phaser'
 import { SCENE_REGISTRY } from './sceneRegistry'
+import { DISPLAY_PARAMS } from '../core/parameters'
 import { THEME_COLORS } from '../ui-kit/theme/tokens'
 
 /**
@@ -9,8 +10,8 @@ import { THEME_COLORS } from '../ui-kit/theme/tokens'
  */
 export const gameConfig: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
-  width: 1920,
-  height: 1080,
+  width: DISPLAY_PARAMS.GAME_WIDTH,
+  height: DISPLAY_PARAMS.GAME_HEIGHT,
   parent: 'game-container',
   backgroundColor: THEME_COLORS.BG_DARK,
   scale: {
