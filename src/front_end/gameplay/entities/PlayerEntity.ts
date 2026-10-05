@@ -1,12 +1,9 @@
 import Phaser from 'phaser'
+import type { PlayerConfig } from '../../../types'
 import { ANIMATION_KEYS, TEXTURE_KEYS } from '../../core/assetPaths'
 import { HERO_PARAMS } from '../../core/parameters'
 import { getTextureSilhouetteBounds } from '../../core/layout/silhouetteBounds'
 
-export interface PlayerConfig {
-  speed?: number
-  scale?: number
-}
 
 /**
  * PlayerEntity: The playable exorcist hero (Klahan)
@@ -132,12 +129,8 @@ export class PlayerEntity extends Phaser.Physics.Arcade.Sprite {
     if (isCritical) {
       const cfg = HERO_PARAMS.FEEDBACK.CRITICAL
 
-      // 1. Flash White (Flash full white for critical impact)
-      if (typeof (this as any).setTintFill === 'function') {
-        ;(this as any).setTintFill(cfg.FILL_WHITE_COLOR)
-      } else {
-        this.setTint(cfg.FILL_WHITE_COLOR)
-      }
+      // 1. Flash White
+      this.setTint(cfg.FILL_WHITE_COLOR)
 
       // Camera Trauma Shake for critical
       this.scene.cameras.main.shake(cfg.SHAKE_DURATION_MS, cfg.SHAKE_INTENSITY)
@@ -167,38 +160,24 @@ export class PlayerEntity extends Phaser.Physics.Arcade.Sprite {
     }
   }
 
-  public getMoveSpeed(): number {
-    return this.moveSpeed
+  /** พิกัด X กึ่งกลางของ Hitbox กายภาพจริง (Zero-GC) */
+  public get hitboxCenterX(): number {
+    return this.body ? this.body.center.x : this.x
   }
 
-  public setMoveSpeed(speed: number): void {
-    this.moveSpeed = speed
+  /** พิกัด Y กึ่งกลางของ Hitbox กายภาพจริง (Zero-GC) */
+  public get hitboxCenterY(): number {
+    return this.body ? this.body.center.y : this.y
   }
 
-  /**
-   * Returns current center coordinates of the player's physical hitbox in world space.
-   * Crucial for Socket System: Weapons anchor strictly to hitbox, independent of player facing flip.
-   */
-  public getHitboxCenter(): { x: number; y: number } {
-    if (this.body) {
-      return {
-        x: this.body.center.x,
-        y: this.body.center.y,
-      }
-    }
-    return { x: this.x, y: this.y }
+  /** ความกว้างของ Hitbox กายภาพจริง (Zero-GC) */
+  public get hitboxWidth(): number {
+    return this.body ? this.body.width : 60
   }
 
-  /**
-   * Returns current scaled width and height of the hitbox.
-   */
-  public getHitboxSize(): { width: number; height: number } {
-    if (this.body) {
-      return {
-        width: this.body.width,
-        height: this.body.height,
-      }
-    }
-    return { width: 60, height: 120 }
+  /** ความสูงของ Hitbox กายภาพจริง (Zero-GC) */
+  public get hitboxHeight(): number {
+    return this.body ? this.body.height : 120
   }
 }
+

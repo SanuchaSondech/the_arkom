@@ -1,14 +1,8 @@
 import Phaser from 'phaser'
+import type { TactileButtonOptions } from '../../../types'
 import { THEME_COLORS } from '../theme/tokens'
 import { TYPOGRAPHY } from '../theme/typography'
 
-export interface TactileButtonOptions {
-  width?: number
-  height?: number
-  bgColor?: number
-  borderColor?: number
-  textColor?: string
-}
 
 /**
  * TactileButton — ปุ่มเกมแท้พร้อมเอฟเฟกต์ตอบสนองการกดแบบมีน้ำหนัก (Tactile Micro-interactions)

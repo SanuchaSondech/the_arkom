@@ -1,11 +1,18 @@
 import Phaser from 'phaser'
 import { SceneKey } from '../../app/sceneKeys'
-import { GameService } from '../../core/backend'
+import { GameService } from '../../../back_end/services'
+
 import { SceneNavigator } from '../../core/navigation/SceneNavigator'
-import { ANIMATION_KEYS, ASSET_PATHS, TEXTURE_KEYS } from '../../core/assetPaths'
-import { HERO_PARAMS } from '../../core/parameters'
+import { ASSET_PATHS, TEXTURE_KEYS } from '../../core/assetPaths'
 import { THEME_COLORS } from '../../ui-kit/theme/tokens'
 import { TYPOGRAPHY } from '../../ui-kit/theme/typography'
+import {
+  KlahanAnimation,
+  PhraiAnimation,
+  KrahangAnimation,
+  PobAnimation,
+  BambooBullAnimation,
+} from '../../gameplay/animations'
 
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -91,6 +98,7 @@ export class BootScene extends Phaser.Scene {
     this.load.spritesheet(TEXTURE_KEYS.PROP_CHEST, ASSET_PATHS.PROPS.CHEST, { frameWidth: 1080, frameHeight: 1080 })
     this.load.image(TEXTURE_KEYS.PROP_GRAVE, ASSET_PATHS.PROPS.GRAVE)
     this.load.image(TEXTURE_KEYS.PROP_PILLAR, ASSET_PATHS.PROPS.PILLAR)
+    this.load.image(TEXTURE_KEYS.PROP_EXP_GEM, ASSET_PATHS.PROPS.EXP_GEM)
   }
 
   create(): void {
@@ -107,24 +115,15 @@ export class BootScene extends Phaser.Scene {
   }
 
   private registerGlobalAnimations(): void {
-    // Klahan Idle: Row 0 (Stand_0, Stand_1)
-    if (!this.anims.exists(ANIMATION_KEYS.KLAHAN_IDLE)) {
-      this.anims.create({
-        key: ANIMATION_KEYS.KLAHAN_IDLE,
-        frames: this.anims.generateFrameNumbers(TEXTURE_KEYS.CHAR_KLAHAN, { frames: [...HERO_PARAMS.ANIMATION.IDLE_FRAMES] }),
-        frameRate: HERO_PARAMS.ANIMATION.IDLE_FPS,
-        repeat: -1,
-      })
-    }
+    // 👤 ตัวละครกล้าหาญ (Klahan Animation Module)
+    KlahanAnimation.registerAnimations(this.anims)
 
-    // Klahan Walk: Row 1 (Frames 3 -> 4 -> 5 -> 4: Walk_0 -> Walk_1 -> Walk_2 -> Walk_1)
-    if (!this.anims.exists(ANIMATION_KEYS.KLAHAN_WALK)) {
-      this.anims.create({
-        key: ANIMATION_KEYS.KLAHAN_WALK,
-        frames: this.anims.generateFrameNumbers(TEXTURE_KEYS.CHAR_KLAHAN, { frames: [...HERO_PARAMS.ANIMATION.WALK_FRAMES] }),
-        frameRate: HERO_PARAMS.ANIMATION.WALK_FPS,
-        repeat: -1,
-      })
-    }
+    // 👹 ศัตรูลูกน้องทั้ง 4 ชนิด (Phrai, Krahang, Pob, Bamboo Bull)
+    PhraiAnimation.registerAnimations(this.anims)
+    KrahangAnimation.registerAnimations(this.anims)
+    PobAnimation.registerAnimations(this.anims)
+    BambooBullAnimation.registerAnimations(this.anims)
   }
 }
+
+

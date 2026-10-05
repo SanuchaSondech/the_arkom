@@ -45,6 +45,7 @@ export const ASSET_PATHS = {
     CHEST: 'assets/mockups/props/chest.svg',
     GRAVE: 'assets/mockups/props/prop_grave.svg',
     PILLAR: 'assets/mockups/props/prop_pillar.svg',
+    EXP_GEM: 'assets/mockups/props/exp_gem.svg',
   },
 } as const;
 
@@ -75,7 +76,9 @@ export const TEXTURE_KEYS = {
   PROP_CHEST: 'prop_chest',
   PROP_GRAVE: 'prop_grave',
   PROP_PILLAR: 'prop_pillar',
+  PROP_EXP_GEM: 'prop_exp_gem',
 } as const;
+
 
 /**
  * Phaser Animation Keys

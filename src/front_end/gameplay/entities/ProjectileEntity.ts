@@ -1,11 +1,8 @@
 import Phaser from 'phaser'
+import type { ProjectileConfig } from '../../../types'
+import { getTextureSilhouetteBounds } from '../../core/layout/silhouetteBounds'
 
-export interface ProjectileConfig {
-  speed: number
-  lifespanMs: number
-  damage: number
-  scale?: number
-}
+export type { ProjectileConfig }
 
 /**
  * ProjectileEntity — Visual entity for melee strikes, bullets, and floating talismans.
@@ -13,9 +10,10 @@ export interface ProjectileConfig {
  */
 export class ProjectileEntity extends Phaser.Physics.Arcade.Sprite {
   public skillId: number = 0
+  public currentDamage: number = 0
+  public readonly hitTargets: Set<number> = new Set()
   private lifespanTimer: number = 0
   private maxLifespan: number = 0
-  private currentDamage: number = 0
 
   constructor(scene: Phaser.Scene, x: number, y: number, textureKey: string) {
     super(scene, x, y, textureKey)
@@ -24,6 +22,25 @@ export class ProjectileEntity extends Phaser.Physics.Arcade.Sprite {
 
     this.setActive(false)
     this.setVisible(false)
+
+    if (this.body) {
+      this.body.enable = false
+      this.body.reset(-9999, -9999)
+    }
+
+    // ตั้งค่า Hitbox จริงตาม Silhouette ของภาพ
+    this.setupAccurateHitbox(textureKey)
+  }
+
+  private setupAccurateHitbox(textureKey: string): void {
+    if (!this.body) return
+    const bounds = getTextureSilhouetteBounds(this.scene.textures, textureKey, 0)
+    const bodyWidth = bounds.width * 0.8
+    const bodyHeight = bounds.height * 0.8
+    const offsetX = bounds.x + (bounds.width - bodyWidth) / 2
+    const offsetY = bounds.y + (bounds.height - bodyHeight) / 2
+    this.body.setSize(bodyWidth, bodyHeight)
+    this.body.setOffset(offsetX, offsetY)
   }
 
   /**
@@ -42,6 +59,7 @@ export class ProjectileEntity extends Phaser.Physics.Arcade.Sprite {
     this.setActive(true)
     this.setVisible(true)
     this.setAlpha(1)
+    this.hitTargets.clear()
 
     if (config.scale !== undefined) {
       this.setScale(config.scale)
@@ -78,13 +96,13 @@ export class ProjectileEntity extends Phaser.Physics.Arcade.Sprite {
   public deactivate(): void {
     this.setActive(false)
     this.setVisible(false)
+    this.hitTargets.clear()
     if (this.body) {
       this.body.enable = false
       this.setVelocity(0, 0)
+      this.body.reset(-9999, -9999)
     }
   }
-
-  public getDamage(): number {
-    return this.currentDamage
-  }
 }
+
+

@@ -22,3 +22,21 @@ export interface DetailedEnemyDTO extends EnemyMasterData {
   /** คอนฟิกสเกลภาพและแอนิเมชัน (ลูกน้อง/หัวหน้า 128x128, บอส 256x256) */
   spriteConfig?: SpriteSheetConfig
 }
+
+/**
+ * 👹 EnemyConfig — คอนฟิกตั้งต้นสำหรับการสปอนศัตรูเข้าสู่ฉาก
+ * 
+ * ความหมาย: ค่าสเกลภาพ สเตตัส และพฤติกรรมของ Entity มอนสเตอร์ในฉากต่อสู้
+ * การนำไปใช้: ส่งเข้า EnemyEntity / EnemyPool ตอน spawn
+ */
+export interface EnemyConfig {
+  scale?: number
+  speed?: number
+  maxHp?: number
+  defense?: number
+  attack?: number
+  attackCooldown?: number
+  knockbackResist?: number
+  xpReward?: number
+}
+

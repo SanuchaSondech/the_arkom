@@ -1,20 +1,16 @@
 import Phaser from 'phaser'
+import type { SocketWeapon } from '../../../types'
 import { TEXTURE_KEYS } from '../../core/assetPaths'
-import { SkillService } from '../../core/backend'
+import { SkillService } from '../../../back_end/services'
+
 import { SKILL_PARAMS } from '../../core/parameters'
 import { PlayerEntity } from '../entities/PlayerEntity'
 import { ProjectilePool } from '../pools/ProjectilePool'
+import { TalismanFistAnimation } from '../animations'
 
-/**
- * SocketVisualProxy: Represent an idle floating weapon anchored strictly to the player's Hitbox.
- * - Stays active and maintains form continuously (คงรูปไว้ตลอดเวลา)
- * - Independent of character facing direction (ไม่มีการกลับด้านตามตัวละคร)
- */
-interface SocketWeapon {
-  leftFist: Phaser.GameObjects.Sprite
-  rightFist: Phaser.GameObjects.Sprite
-  bobTimer: number
-}
+export type { SocketWeapon }
+
+
 
 /**
  * SkillSystem — Manages front-end visual execution of skills:
@@ -25,13 +21,15 @@ interface SocketWeapon {
 export class SkillSystem {
   private scene: Phaser.Scene
   private player: PlayerEntity
-  private fistPool: ProjectilePool
+  public readonly fistPool: ProjectilePool
   public isAutoAttackEnabled: boolean = true
+  private targetProvider?: () => { x: number; y: number } | null
 
   // Socket Weapon Visuals (คงรูปไว้ตลอดเวลา)
   private socketWeapon?: SocketWeapon
 
   constructor(scene: Phaser.Scene, player: PlayerEntity) {
+
     this.scene = scene
     this.player = player
 
@@ -54,15 +52,17 @@ export class SkillSystem {
    * Frame 0: Idle floating fist with sacred golden talisman aura.
    */
   private setupSocketWeapons(): void {
-    const center = this.player.getHitboxCenter()
-    const size = this.player.getHitboxSize()
+    const cx = this.player.hitboxCenterX
+    const cy = this.player.hitboxCenterY
+    const bw = this.player.hitboxWidth
+    const bh = this.player.hitboxHeight
     const p = SKILL_PARAMS.SOCKETS
     const scale = SKILL_PARAMS.MELEE_FIST.IDLE_SCALE
 
     // หมัดซ้าย (Left Shoulder)
     const leftFist = this.scene.add.sprite(
-      center.x + size.width * p.FIST_LEFT.OFFSET_X_RATIO,
-      center.y + size.height * p.FIST_LEFT.OFFSET_Y_RATIO,
+      cx + bw * p.FIST_LEFT.OFFSET_X_RATIO,
+      cy + bh * p.FIST_LEFT.OFFSET_Y_RATIO,
       TEXTURE_KEYS.BULLET_FIST_VFX,
       0
     )
@@ -71,8 +71,8 @@ export class SkillSystem {
 
     // หมัดขวา (Right Shoulder)
     const rightFist = this.scene.add.sprite(
-      center.x + size.width * p.FIST_RIGHT.OFFSET_X_RATIO,
-      center.y + size.height * p.FIST_RIGHT.OFFSET_Y_RATIO,
+      cx + bw * p.FIST_RIGHT.OFFSET_X_RATIO,
+      cy + bh * p.FIST_RIGHT.OFFSET_Y_RATIO,
       TEXTURE_KEYS.BULLET_FIST_VFX,
       0
     )
@@ -97,10 +97,14 @@ export class SkillSystem {
 
     // 2. Fire any skill whose cooldown elapsed (ถ้าเปิด Auto-Attack)
     if (this.isAutoAttackEnabled && readySkills.length > 0) {
-      for (let i = 0; i < readySkills.length; i++) {
-        this.castSkill(readySkills[i])
+      const target = this.targetProvider ? this.targetProvider() : null
+      if (target) {
+        for (let i = 0; i < readySkills.length; i++) {
+          this.castSkill(readySkills[i], target.x, target.y)
+        }
       }
     }
+
 
     // 3. Update floating socket positions (ยึดโยงตาม Hitbox Center และสรีระ)
     this.updateSocketPositions(deltaMs)
@@ -116,30 +120,38 @@ export class SkillSystem {
   private updateSocketPositions(deltaMs: number): void {
     if (!this.socketWeapon) return
 
-    const center = this.player.getHitboxCenter()
-    const size = this.player.getHitboxSize()
+    const cx = this.player.hitboxCenterX
+    const cy = this.player.hitboxCenterY
+    const bw = this.player.hitboxWidth
+    const bh = this.player.hitboxHeight
     const p = SKILL_PARAMS.SOCKETS
 
     this.socketWeapon.bobTimer += deltaMs * p.BOB_SPEED_RAD
-    const bobOffset = Math.sin(this.socketWeapon.bobTimer) * p.BOB_AMPLITUDE
+    const bobOffset = TalismanFistAnimation.calcBobOffset(this.socketWeapon.bobTimer)
 
     // ไหล่ซ้าย
     this.socketWeapon.leftFist.setPosition(
-      center.x + size.width * p.FIST_LEFT.OFFSET_X_RATIO,
-      center.y + size.height * p.FIST_LEFT.OFFSET_Y_RATIO + bobOffset
+      cx + bw * p.FIST_LEFT.OFFSET_X_RATIO,
+      cy + bh * p.FIST_LEFT.OFFSET_Y_RATIO + bobOffset
     )
 
     // ไหล่ขวา (สวนทางเบาๆ เพื่อให้ดูมีชีวิตชีวาเป็นธรรมชาติ)
     this.socketWeapon.rightFist.setPosition(
-      center.x + size.width * p.FIST_RIGHT.OFFSET_X_RATIO,
-      center.y + size.height * p.FIST_RIGHT.OFFSET_Y_RATIO - bobOffset
+      cx + bw * p.FIST_RIGHT.OFFSET_X_RATIO,
+      cy + bh * p.FIST_RIGHT.OFFSET_Y_RATIO - bobOffset
     )
   }
+
 
   public toggleAutoAttack(): boolean {
     this.isAutoAttackEnabled = !this.isAutoAttackEnabled
     return this.isAutoAttackEnabled
   }
+
+  public setTargetProvider(provider: () => { x: number; y: number } | null): void {
+    this.targetProvider = provider
+  }
+
 
   // สถานะหมัดที่พร้อมชกถัดไป: ซ้าย -> ขวา -> ซ้าย สลับกันต่อเนื่อง
   private nextFistSide: 'left' | 'right' = 'left'
@@ -165,8 +177,8 @@ export class SkillSystem {
   private castTalismanFist(targetX?: number, targetY?: number): void {
     if (!this.socketWeapon) return
 
-    const center = this.player.getHitboxCenter()
-    const p = SKILL_PARAMS.SOCKETS
+    const cx = this.player.hitboxCenterX
+    const cy = this.player.hitboxCenterY
     const side = this.nextFistSide
 
     // สลับข้างสำหรับรอบถัดไปทันที (Left -> Right -> Left)
@@ -178,23 +190,21 @@ export class SkillSystem {
     const startY = startFist.y
 
     // 2. คำนวณทิศทางและมุมปลายทาง (Angle & Target Direction)
-    // หากมีเป้าหมาย: เล็งไปยังเป้าหมายโดยตรง (วัดจากจุดศูนย์กลาง Hitbox)
-    // หากยังไม่มีเป้าหมาย: เล็งไปข้างหน้าตามทิศทางที่ผู้เล่นกำลังหัน
     let destX: number
     let destY: number
     let angleRad: number
 
     if (targetX !== undefined && targetY !== undefined) {
       // เล็งหาเป้าหมายโดยตรง (หมัดขวาเอื้อมไปซ้ายได้อิสระ)
-      angleRad = Phaser.Math.Angle.Between(center.x, center.y, targetX, targetY)
-      destX = center.x + Math.cos(angleRad) * SKILL_PARAMS.MELEE_FIST.RADIAL_RANGE
-      destY = center.y + Math.sin(angleRad) * SKILL_PARAMS.MELEE_FIST.RADIAL_RANGE
+      angleRad = Phaser.Math.Angle.Between(cx, cy, targetX, targetY)
+      destX = cx + Math.cos(angleRad) * SKILL_PARAMS.MELEE_FIST.RADIAL_RANGE
+      destY = cy + Math.sin(angleRad) * SKILL_PARAMS.MELEE_FIST.RADIAL_RANGE
     } else {
       // ค่าเริ่มต้น: ชกไปข้างหน้าตามทิศทางตัวละคร
       const facingSign = this.player.facingSign // 1 = Right, -1 = Left
       angleRad = facingSign === 1 ? 0 : Math.PI
-      destX = center.x + facingSign * SKILL_PARAMS.MELEE_FIST.PUNCH_DISTANCE
-      destY = center.y - 15
+      destX = cx + facingSign * SKILL_PARAMS.MELEE_FIST.PUNCH_DISTANCE
+      destY = cy - 15
     }
 
     // 3. ปล่อยหมัดพุ่งจาก Pool (Flying Fist)
@@ -206,45 +216,25 @@ export class SkillSystem {
     })
 
     if (fist) {
-      // Frame 1: Flying Fist
-      fist.setFrame(1)
-      fist.setDepth(SKILL_PARAMS.MELEE_FIST.DEPTH)
-      fist.setAlpha(SKILL_PARAMS.MELEE_FIST.ALPHA)
-
-      // หมุนองศาหมัดให้ชี้ไปยังเป้าหมายอย่างแม่นยำ (หันหัวหมัด 360 องศา)
-      fist.setRotation(angleRad)
-
-      // แอนิเมชันชกพุ่งไปข้างหน้า (Punch Tween & Shockwave flare)
-      this.scene.tweens.add({
-        targets: fist,
-        x: destX,
-        y: destY,
-        alpha: 0,
-        scaleX: SKILL_PARAMS.MELEE_FIST.VISUAL_SCALE * 1.35,
-        scaleY: SKILL_PARAMS.MELEE_FIST.VISUAL_SCALE * 1.35,
-        duration: SKILL_PARAMS.MELEE_FIST.FADE_OUT_DURATION_MS,
-        ease: 'Cubic.easeOut',
-      })
-
-      // รีคอยล์เล็กน้อยที่หมัดประจำการเพื่อความรู้สึกมีน้ำหนัก (Tactile Juice)
-      this.scene.tweens.add({
-        targets: startFist,
-        scaleX: SKILL_PARAMS.MELEE_FIST.IDLE_SCALE * 1.25,
-        scaleY: SKILL_PARAMS.MELEE_FIST.IDLE_SCALE * 1.25,
-        yoyo: true,
-        duration: 90,
-        ease: 'Quad.easeOut',
+      // เรียกใช้แอนิเมชันเฉพาะตัวของหมัดพันยันต์ (TalismanFistAnimation)
+      TalismanFistAnimation.playPunch({
+        scene: this.scene,
+        flyingFist: fist,
+        socketFist: startFist,
+        startX,
+        startY,
+        destX,
+        destY,
+        angleRad,
+        scale: SKILL_PARAMS.MELEE_FIST.VISUAL_SCALE,
       })
     }
-  }
-
-  public getProjectilePool(): ProjectilePool {
-    return this.fistPool
   }
 
   /**
    * Cleanup on scene shutdown.
    */
+
   public destroy(): void {
     this.socketWeapon?.leftFist.destroy()
     this.socketWeapon?.rightFist.destroy()

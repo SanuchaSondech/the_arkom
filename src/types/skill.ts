@@ -1,3 +1,4 @@
+import type Phaser from 'phaser'
 import type {
   SkillMasterData,
   SkillBranchMasterData,
@@ -9,6 +10,7 @@ import type {
 } from './masterData'
 
 export type { SkillBranchMasterData }
+
 
 /**
  * 🎯 EquippedSkillEntry — โครงสร้างข้อมูลสกิลที่ผู้เล่นถือครองพร้อมเลเวลในรอบการเล่น
@@ -58,3 +60,39 @@ export interface DetailedSkillDTO extends SkillMasterData {
   /** รายการสเกลเอฟเฟกต์พิเศษตามสเตตัสประจำเลเวลนี้ (พร้อมชื่อ statName) */
   effectScales: SkillEffectScaleDetail[]
 }
+
+/**
+ * 🥊 SocketWeapon — โครงสร้างอาวุธลอยตัวประจำตำแหน่ง Socket
+ * 
+ * ความหมาย: อาวุธ/สกิลที่ลอยประกบตัวละคร เช่น หมัดพันยันต์ข้างซ้าย/ขวา
+ * การนำไปใช้: SkillSystem ใช้อัปเดตพิกัดตาม Hitbox และคำนวณ Bobbing / Punch Tween
+ */
+export interface SocketWeapon {
+  leftFist: Phaser.GameObjects.Sprite
+  rightFist: Phaser.GameObjects.Sprite
+  bobTimer: number
+}
+
+
+/**
+ * ⚡ ProjectileConfig — ข้อมูลกำหนดค่าเริ่มต้นสำหรับกระสุน/โปรเจกไทล์
+ * 
+ * ความหมาย: พารามิเตอร์ความเร็ว ทิศทาง ความเสียหาย และระยะเวลาของกระสุน
+ * การนำไปใช้: ProjectilePool และ ProjectileEntity นำไปสร้างและเคลื่อนที่กระสุน
+ */
+export interface ProjectileConfig {
+  speed: number
+  lifespanMs: number
+  damage: number
+  scale?: number
+  x?: number
+  y?: number
+  targetX?: number
+  targetY?: number
+  piercing?: number
+  duration?: number
+  alpha?: number
+  isCrit?: boolean
+}
+
+

@@ -102,7 +102,7 @@ export function clearWaveCache(): void {
  */
 function getSortedWaves(): DetailedWaveDTO[] {
   if (!_cachedSortedWaves) {
-    const waves = MasterDataManager.waves.getAll()
+    const waves = MasterDataManager.waves.getAll().filter((w) => w.id > 0)
     _cachedSortedWaves = [...waves].sort((a, b) => a.time_start - b.time_start)
   }
   return _cachedSortedWaves

@@ -1,13 +1,6 @@
 import Phaser from 'phaser'
+import type { SilhouetteBounds } from '../../../types'
 
-export interface SilhouetteBounds {
-  x: number
-  y: number
-  width: number
-  height: number
-  centerX: number
-  centerY: number
-}
 
 // Memory cache to ensure zero redundant pixel calculations
 const boundsCache = new Map<string, SilhouetteBounds>()

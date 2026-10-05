@@ -22,14 +22,14 @@ export const SKILL_PARAMS = {
 
   // สเกลและการจัดระยะกระสุน/เอฟเฟกต์หมัดอาคม (Talisman Fist / Melee VFX)
   MELEE_FIST: {
-    VISUAL_SCALE: 0.20,
-    IDLE_SCALE: 0.16,   // ขนาดตอนลอยอยู่ตรงไหล่
+    VISUAL_SCALE: 0.10,
+    IDLE_SCALE: 0.10,   // ขนาดตอนลอยอยู่ตรงไหล่
     FADE_OUT_DURATION_MS: 160, // ระยะเวลาจางหายหลังชกเสร็จ
     ALPHA: 0.95,
     DEPTH: 15, // แสดงอยู่หน้าตัวละคร
-    PUNCH_DISTANCE: 140, // ระยะหมัดพุ่งชกออกไป (px)
+    PUNCH_DISTANCE: 220, // ระยะหมัดพุ่งชกออกไป (px)
     // รัศมีการตรวจจับศัตรูรอบตัว (อิงจากจุดกึ่งกลาง Hitbox)
-    RADIAL_RANGE: 160,
+    RADIAL_RANGE: 280,
   },
 
   // อาวุธลอย/หมุนโคจรรอบตัว (Orbital / Floating Weapons)

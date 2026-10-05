@@ -1,6 +1,7 @@
 import Phaser from 'phaser'
 import { SceneKey } from '../../app/sceneKeys'
-import { GameService } from '../../core/backend'
+import { GameService } from '../../../back_end/services'
+
 import { SceneNavigator } from '../../core/navigation/SceneNavigator'
 import { TactileButton } from '../../ui-kit/controls/TactileButton'
 import { THEME_COLORS } from '../../ui-kit/theme/tokens'

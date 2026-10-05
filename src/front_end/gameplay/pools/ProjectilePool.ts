@@ -1,6 +1,8 @@
 import Phaser from 'phaser'
-import { ProjectileConfig, ProjectileEntity } from '../entities/ProjectileEntity'
+import type { ProjectileConfig } from '../../../types'
+import { ProjectileEntity } from '../entities/ProjectileEntity'
 import { SKILL_PARAMS } from '../../core/parameters'
+
 
 /**
  * ProjectilePool — Zero-GC Pool for bullet and projectile entities.

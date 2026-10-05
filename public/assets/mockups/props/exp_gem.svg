@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" width="1080" height="1080">
+  <defs>
+    <!-- Outer ethereal soul glow -->
+    <radialGradient id="soulGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#00f5d4" stop-opacity="1"/>
+      <stop offset="40%" stop-color="#00b4d8" stop-opacity="0.8"/>
+      <stop offset="70%" stop-color="#0077b6" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#03045e" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Inner talisman core glow -->
+    <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="50%" stop-color="#90e0ef" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#00f5d4" stop-opacity="0.2"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Background Glow Circle -->
+  <circle cx="540" cy="540" r="480" fill="url(#soulGlow)"/>
+
+  <!-- Rotating Magic Sigil Ring -->
+  <circle cx="540" cy="540" r="320" fill="none" stroke="#00f5d4" stroke-width="16" stroke-dasharray="40,25" opacity="0.85"/>
+  <circle cx="540" cy="540" r="260" fill="none" stroke="#caf0f8" stroke-width="8" stroke-dasharray="20,15" opacity="0.7"/>
+
+  <!-- Diamond Soul Crystal Core -->
+  <polygon points="540,160 820,540 540,920 260,540" fill="#0077b6" stroke="#00f5d4" stroke-width="24" opacity="0.9"/>
+  <polygon points="540,240 740,540 540,840 340,540" fill="url(#coreGlow)"/>
+
+  <!-- Yantra / Sacred Thai Sigil Center -->
+  <circle cx="540" cy="540" r="120" fill="none" stroke="#ffffff" stroke-width="14"/>
+  <polygon points="540,450 620,590 460,590" fill="none" stroke="#ffffff" stroke-width="12"/>
+  <circle cx="540" cy="540" r="30" fill="#ffffff"/>
+
+  <!-- Floating Wisp Flames -->
+  <path d="M 540 160 Q 600 60 540 20 Q 480 60 540 160 Z" fill="#caf0f8" opacity="0.8"/>
+  <circle cx="540" cy="50" r="20" fill="#ffffff"/>
+  <circle cx="300" cy="300" r="24" fill="#00f5d4" opacity="0.8"/>
+  <circle cx="780" cy="300" r="24" fill="#00f5d4" opacity="0.8"/>
+  <circle cx="300" cy="780" r="24" fill="#00f5d4" opacity="0.8"/>
+  <circle cx="780" cy="780" r="24" fill="#00f5d4" opacity="0.8"/>
+</svg>

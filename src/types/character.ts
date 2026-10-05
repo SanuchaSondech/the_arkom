@@ -50,3 +50,19 @@ export interface DetailedCharacterDTO extends CharacterMasterData {
   /** คอนฟิกสเกลภาพและแอนิเมชัน (มาตรฐาน 128x128 px, 18 เฟรม) */
   spriteConfig?: SpriteSheetConfig
 }
+
+/**
+ * 🎮 PlayerConfig — พารามิเตอร์เริ่มต้นสำหรับการเกิดของ Player Entity
+ * 
+ * ความหมาย: พิกัดเริ่มต้น และ ID ของตัวละครฮีโร่
+ * การนำไปใช้: PlayerEntity และ RunScene ใช้สร้างตัวละครลงในฉาก
+ */
+export interface PlayerConfig {
+  x?: number
+  y?: number
+  heroId?: number
+  speed?: number
+  scale?: number
+}
+
+
