@@ -7,13 +7,14 @@
 | โฟลเดอร์ | หน้าที่ | อ่านเมื่อ |
 | :-- | :-- | :-- |
 | `app/` | จุดเริ่มต้น: config, รายชื่อ Scene | เปลี่ยนขนาดจอ/เพิ่ม Scene |
-| `core/` | โครงพื้นฐานใช้ร่วม: backend gateway, navigation, event, layout, input, audio, fx | ต้องแก้ระบบกลาง |
+| `core/` | โครงพื้นฐานใช้ร่วม: parameters, backend gateway, navigation, event, layout, input, audio, fx | ต้องแก้ระบบกลาง |
+| `core/parameters/` | ศูนย์รวมค่าคงที่เกม (1 ไฟล์ = 1 หมวดหมู่): ขนาด, ตำแหน่ง, มุม, สเกล, เวลา, กล่องชน | ห้ามใส่ตัวเลขลอยๆ (Magic Numbers) ต้องดึงจากที่นี่ |
 | `ui-kit/` | ชิ้นส่วน UI ทั่วไป + theme (ไม่รู้จักเกม) | แก้หน้าตาปุ่ม/กรอบ/หลอด/Modal |
 | `widgets/` | ชิ้นส่วน UI ระดับเกมที่ใช้ซ้ำข้ามหน้า (StatusPanel, SkillList, MapCard) | แก้แผงสเตตัส/พอร์ตเทรตที่ใช้หลายหน้า |
 | `screens/` | 1 หน้า = 1 โฟลเดอร์ (ตรงกับ 1 Frame ใน Figma) | แก้บั๊กหรือดีไซน์ของหน้านั้น |
 | `gameplay/` | โลกฉากต่อสู้: entity, system, object pool | แก้ผี/กระสุน/สปอน/ชน |
 
-## กฎ import (บังคับ)
+## กฎ import และข้อกำหนดสถาปัตยกรรม (บังคับ)
 ```
 app        -> screens, core
 screens/*  -> core, widgets, ui-kit, gameplay (เฉพาะ screens/run)   ห้าม import screens อื่น
@@ -22,7 +23,8 @@ gameplay   -> core, ui-kit/theme                                     ห้า�
 ui-kit     -> phaser, types เท่านั้น                                  ห้าม import core/backend, screens, widgets
 core       -> back_end/services (เฉพาะ core/backend.ts)               ห้าม import screens, widgets, gameplay
 ```
-ข้ามหน้าด้วย `SceneNavigator` เท่านั้น ห้ามสั่ง `scene.start('...')` ตรงๆ
+- **ห้ามใส่ตัวเลขลอย ๆ (No Magic Numbers)**: ค่าคงที่ทางกายภาพ, ขนาดกรอบ, สเกลภาพ, ขนาดกล่องชน, พิกัดตำแหน่ง, เวลา Tween, FPS และมุม ต้องกำหนดผ่าน `core/parameters/` (1 ไฟล์ = 1 หมวดหมู่) เสมอ ยกเว้นตัวเลขที่เป็นการคำนวณเฉพาะกิจที่ไม่สามารถแยกเป็นพารามิเตอร์ส่วนกลางได้
+- **ข้ามหน้าด้วย `SceneNavigator` เท่านั้น**: ห้ามสั่ง `scene.start('...')` ตรงๆ
 
 ## โครงภายใน 1 Screen
 `XScene` (บาง) / `XPresenter` (เรียก service, map DTO→ViewModel) / `XViewModel` (type) / `views/` (วาด) / `README.md`
