@@ -8,13 +8,17 @@
 ## 📦 งานที่ต้องทำ (Tasks)
 1. **ระบบการเกิดของศัตรู (`src/front_end/gameplay/systems/SpawnSystem.ts`):**
    - เรียก `WaveService.tick(deltaSec, aliveMinions)` เพื่อรับแผนการสปอน
+   - ใช้ทรัพยากร **SVG Mockups ของลูกน้อง 4 เฟรม** (`phrai`, `krahang`, `pob`, `bamboo_bull`) ผ่าน `assetPaths.ts`
    - สร้าง `EnemyPool` (ใช้ซ้ำ ไม่สร้างใหม่กลางเกม เพื่อรักษา 120 FPS)
    - ศัตรูเคลื่อนที่ตามทิศทางหาผู้เล่น (`Phaser.Physics.Arcade.moveToObject`)
+   - **การคำนวณ Hitbox จากตัวศัตรูจริง (Accurate Minion Hitbox):**
+     - ⚠️ **ห้าม** ใช้ขนาดกล่องเต็ม 1080x1080
+     - ตั้งค่า `body.setSize()` และ `body.setOffset()` ให้ตรงกับเนื้อตัวหุ่นพยนต์มอนสเตอร์และตำแหน่งเท้าจริง
 
 2. **ระบบการชนและการคำนวณดาเมจ (`CombatSystem.ts`):**
-   - ตรวจสอบ Overlap ระหว่างสกิลผู้เล่น กับ Hitbox ของศัตรู
+   - ตรวจสอบ Overlap ระหว่าง Hitbox กระสุน/หมัด กับ Hitbox ลำตัวจริงของศัตรู (ไม่มีการชนในอากาศ)
    - ส่งคำขอคำนวณไปยัง `CombatService.applyPlayerDamage(...)` ของ Back-End
-   - เมื่อศัตรูโดนตี ให้กระพริบสีขาว/แดง พร้อมดีดตัวเล็กน้อย (Knockback)
+   - เมื่อศัตรูโดนตี ให้กระพริบสีแดงตาม Universal Red Tint Flash (`setTint(0xff0000)` 80–100ms) พร้อมดีดตัวเล็กน้อย (Knockback Tween)
 
 3. **พูลตัวเลขดาเมจลอย (`DamageTextPool.ts`):**
    - แสดงตัวเลขดาเมจลอยขึ้นและจางหาย (`+12`, `CRIT! 25`)
