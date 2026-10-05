@@ -125,8 +125,8 @@ export class PlayerEntity extends Phaser.Physics.Arcade.Sprite {
         this.setTint(0xffffff)
       }
 
-      // Camera Trauma Shake for critical
-      this.scene.cameras.main.shake(140, 0.012)
+      // Camera Trauma Shake for critical (Reduced by 50%)
+      this.scene.cameras.main.shake(100, 0.006)
 
       this.flashTimer = this.scene.time.delayedCall(40, () => {
         // 2. Flash Red
@@ -141,8 +141,8 @@ export class PlayerEntity extends Phaser.Physics.Arcade.Sprite {
       // Normal Hit Flash Red
       this.setTint(0xff0000)
 
-      // Subtle Trauma Shake for normal
-      this.scene.cameras.main.shake(80, 0.005)
+      // Subtle Trauma Shake for normal (Reduced by 50%)
+      this.scene.cameras.main.shake(60, 0.0025)
 
       this.flashTimer = this.scene.time.delayedCall(90, () => {
         this.clearTint()
