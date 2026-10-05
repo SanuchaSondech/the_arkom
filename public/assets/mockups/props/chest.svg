@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2160 1080" width="2160" height="1080">
+    <rect width="2160" height="1080" fill="#100d11"/>
+    
+    <g>
+        <rect x="240" y="380" width="600" height="420" rx="40" fill="#3e2723" stroke="#dfb76c" stroke-width="16"/>
+        <path d="M 240 380 Q 540 220 840 380 Z" fill="#4e342e" stroke="#dfb76c" stroke-width="16"/>
+        <!-- Golden Lock -->
+        <rect x="490" y="420" width="100" height="120" rx="20" fill="#ffb703" stroke="#b78103" stroke-width="8"/>
+        <!-- Talisman Ribbon -->
+        <rect x="520" y="270" width="40" height="380" fill="#e63946" stroke="#ffeaa7" stroke-width="4"/>
+        <text x="540" y="920" font-family="Arial, sans-serif" font-size="40" font-weight="bold" fill="#dfb76c" text-anchor="middle">CHEST CLOSED (หีบปิด)</text>
+    </g>
+    
+    
+    <g>
+        <!-- Golden Holy Beam -->
+        <polygon points="1350,900 1620,180 1890,900" fill="#ffb703" opacity="0.35"/>
+        <rect x="1320" y="440" width="600" height="380" rx="40" fill="#3e2723" stroke="#dfb76c" stroke-width="16"/>
+        <!-- Lid Opened Upwards -->
+        <path d="M 1320 440 Q 1620 120 1920 320" stroke="#dfb76c" stroke-width="20" fill="#4e342e"/>
+        <!-- Overflowing Relic Glow -->
+        <circle cx="1620" cy="500" r="140" fill="#ffeaa7" opacity="0.8"/>
+        <text x="1620" y="920" font-family="Arial, sans-serif" font-size="40" font-weight="bold" fill="#ffeaa7" text-anchor="middle">CHEST OPENED (หีบเปิดมีแสง)</text>
+    </g>
+    
+</svg>

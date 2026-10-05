@@ -1,5 +1,6 @@
 import Phaser from 'phaser'
 import { SceneKey } from '../../app/sceneKeys'
+import { TEXTURE_KEYS } from '../../core/assetPaths'
 import { CharacterService } from '../../core/backend'
 import { SceneNavigator } from '../../core/navigation/SceneNavigator'
 import { TactileButton } from '../../ui-kit/controls/TactileButton'
@@ -10,6 +11,7 @@ export class CharSelectScene extends Phaser.Scene {
   private selectedCharacterId: number = 1
   private statsText!: Phaser.GameObjects.Text
   private characterDescText!: Phaser.GameObjects.Text
+  private charPortraitImage!: Phaser.GameObjects.Image
 
   constructor() {
     super({ key: SceneKey.CHAR_SELECT })
@@ -30,15 +32,23 @@ export class CharSelectScene extends Phaser.Scene {
     const detailPanel = this.add.rectangle(width / 2, height * 0.36, 1200, 320, THEME_COLORS.PANEL_BG)
     detailPanel.setStrokeStyle(3, THEME_COLORS.GOLD_BASE)
 
-    this.characterDescText = this.add.text(width / 2 - 550, height * 0.24, '', {
+    // กรอบรูปตัวละคร (ฝั่งซ้ายของแผง)
+    const portraitFrame = this.add.rectangle(width / 2 - 440, height * 0.36, 220, 270, THEME_COLORS.PANEL_BG_LIGHT)
+    portraitFrame.setStrokeStyle(2, THEME_COLORS.GOLD_DARK)
+
+    this.charPortraitImage = this.add.image(width / 2 - 440, height * 0.36, TEXTURE_KEYS.CHAR_KLAHAN_PREVIEW)
+    this.charPortraitImage.setScale(0.24)
+
+    // ข้อความรายละเอียด (ฝั่งขวาของแผง)
+    this.characterDescText = this.add.text(width / 2 - 300, height * 0.23, '', {
       ...TYPOGRAPHY.HEADER,
-      fontSize: '28px',
+      fontSize: '26px',
       color: THEME_COLORS.TEXT_GOLD,
     })
 
-    this.statsText = this.add.text(width / 2 - 550, height * 0.30, '', {
+    this.statsText = this.add.text(width / 2 - 300, height * 0.29, '', {
       ...TYPOGRAPHY.BODY,
-      lineSpacing: 10,
+      lineSpacing: 8,
     })
 
     // 4. คลังการ์ดตัวละคร (ด้านล่าง)

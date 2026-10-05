@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" width="1080" height="1080">
+    <rect width="1080" height="1080" fill="none"/>
+    <path d="M 340 850 L 340 380 Q 540 220 740 380 L 740 850 Z" fill="#2d3748" stroke="#4a5568" stroke-width="16"/>
+    <!-- Moss and Cracks -->
+    <path d="M 400 480 L 480 560 L 460 640" stroke="#1a202c" stroke-width="8" fill="none"/>
+    <text x="540" y="460" font-family="sans-serif" font-size="48" fill="#e63946" text-anchor="middle">✝ ป่าช้า</text>
+</svg>

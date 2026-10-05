@@ -1,0 +1,256 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4320 3240" width="4320" height="3240">
+    <rect width="4320" height="3240" fill="#100b0e"/>
+    <rect x="10" y="10" width="1060" height="1060" rx="30" fill="none" stroke="#e63946" stroke-width="4" stroke-dasharray="16,12" opacity="0.4"/>
+        <text x="540" y="90" font-family="Arial, sans-serif" font-size="36" font-weight="bold" fill="#e63946" text-anchor="middle">
+            PHAYA PRET (พญาเปรตบอส) — IDLE 0 (ข่มขวัญ 1)
+        </text>
+        
+        <g opacity="1.0">
+            <!-- Towering Spindly Silhouette -->
+            <!-- Feet on ground (y ~ cy + 450) -->
+            <rect x="470" y="690" width="40" height="320" rx="15" fill="#1f181b" stroke="#e63946" stroke-width="5"/>
+            <rect x="570" y="690" width="40" height="320" rx="15" fill="#1f181b" stroke="#e63946" stroke-width="5"/>
+            <!-- Ribs & Torso -->
+            <path d="M 480 690 L 600 690 L 580 340 L 500 340 Z" fill="#2d2226" stroke="#e63946" stroke-width="6"/>
+            <!-- Huge Palm Hands (มือเท่าใบตาล) -->
+            <polygon points="300,420 390,360 430,450 350,490" fill="#3d2d34" stroke="#ffb703" stroke-width="6" transform="scale(1.0)"/>
+            <polygon points="780,420 690,360 650,450 730,490" fill="#3d2d34" stroke="#ffb703" stroke-width="6" transform="scale(1.0)"/>
+            <!-- Head with Needle Mouth (ปากเท่ารูเข็ม) -->
+            <ellipse cx="540" cy="260" rx="50" ry="70" fill="#1f181b" stroke="#e63946" stroke-width="6"/>
+            <circle cx="540" cy="290" r="8" fill="#ffb703"/> <!-- needle mouth -->
+            <circle cx="520" cy="240" r="10" fill="#e63946"/>
+            <circle cx="560" cy="240" r="10" fill="#e63946"/>
+        </g>
+        <rect x="1090" y="10" width="1060" height="1060" rx="30" fill="none" stroke="#e63946" stroke-width="4" stroke-dasharray="16,12" opacity="0.4"/>
+        <text x="1620" y="90" font-family="Arial, sans-serif" font-size="36" font-weight="bold" fill="#e63946" text-anchor="middle">
+            PHAYA PRET (พญาเปรตบอส) — IDLE 1 (ข่มขวัญ 2)
+        </text>
+        
+        <g opacity="1.0">
+            <!-- Towering Spindly Silhouette -->
+            <!-- Feet on ground (y ~ cy + 450) -->
+            <rect x="1550" y="690" width="40" height="320" rx="15" fill="#1f181b" stroke="#e63946" stroke-width="5"/>
+            <rect x="1650" y="690" width="40" height="320" rx="15" fill="#1f181b" stroke="#e63946" stroke-width="5"/>
+            <!-- Ribs & Torso -->
+            <path d="M 1560 690 L 1680 690 L 1660 340 L 1580 340 Z" fill="#2d2226" stroke="#e63946" stroke-width="6"/>
+            <!-- Huge Palm Hands (มือเท่าใบตาล) -->
+            <polygon points="1380,420 1470,360 1510,450 1430,490" fill="#3d2d34" stroke="#ffb703" stroke-width="6" transform="scale(1.0)"/>
+            <polygon points="1860,420 1770,360 1730,450 1810,490" fill="#3d2d34" stroke="#ffb703" stroke-width="6" transform="scale(1.0)"/>
+            <!-- Head with Needle Mouth (ปากเท่ารูเข็ม) -->
+            <ellipse cx="1620" cy="260" rx="50" ry="70" fill="#1f181b" stroke="#e63946" stroke-width="6"/>
+            <circle cx="1620" cy="290" r="8" fill="#ffb703"/> <!-- needle mouth -->
+            <circle cx="1600" cy="240" r="10" fill="#e63946"/>
+            <circle cx="1640" cy="240" r="10" fill="#e63946"/>
+        </g>
+        <rect x="2170" y="10" width="1060" height="1060" rx="30" fill="none" stroke="#e63946" stroke-width="4" stroke-dasharray="16,12" opacity="0.4"/>
+        <text x="2700" y="90" font-family="Arial, sans-serif" font-size="36" font-weight="bold" fill="#e63946" text-anchor="middle">
+            PHAYA PRET (พญาเปรตบอส) — IDLE 2 (โยกตัว)
+        </text>
+        
+        <g opacity="1.0">
+            <!-- Towering Spindly Silhouette -->
+            <!-- Feet on ground (y ~ cy + 450) -->
+            <rect x="2630" y="690" width="40" height="320" rx="15" fill="#1f181b" stroke="#e63946" stroke-width="5"/>
+            <rect x="2730" y="690" width="40" height="320" rx="15" fill="#1f181b" stroke="#e63946" stroke-width="5"/>
+            <!-- Ribs & Torso -->
+            <path d="M 2640 690 L 2760 690 L 2740 340 L 2660 340 Z" fill="#2d2226" stroke="#e63946" stroke-width="6"/>
+            <!-- Huge Palm Hands (มือเท่าใบตาล) -->
+            <polygon points="2460,420 2550,360 2590,450 2510,490" fill="#3d2d34" stroke="#ffb703" stroke-width="6" transform="scale(1.0)"/>
+            <polygon points="2940,420 2850,360 2810,450 2890,490" fill="#3d2d34" stroke="#ffb703" stroke-width="6" transform="scale(1.0)"/>
+            <!-- Head with Needle Mouth (ปากเท่ารูเข็ม) -->
+            <ellipse cx="2700" cy="260" rx="50" ry="70" fill="#1f181b" stroke="#e63946" stroke-width="6"/>
+            <circle cx="2700" cy="290" r="8" fill="#ffb703"/> <!-- needle mouth -->
+            <circle cx="2680" cy="240" r="10" fill="#e63946"/>
+            <circle cx="2720" cy="240" r="10" fill="#e63946"/>
+        </g>
+        <rect x="3250" y="10" width="1060" height="1060" rx="30" fill="none" stroke="#e63946" stroke-width="4" stroke-dasharray="16,12" opacity="0.4"/>
+        <text x="3780" y="90" font-family="Arial, sans-serif" font-size="36" font-weight="bold" fill="#e63946" text-anchor="middle">
+            PHAYA PRET (พญาเปรตบอส) — ATTACK 0 (ง้างฝ่ามือ)
+        </text>
+        
+        <g opacity="1.0">
+            <!-- Towering Spindly Silhouette -->
+            <!-- Feet on ground (y ~ cy + 450) -->
+            <rect x="3710" y="690" width="40" height="320" rx="15" fill="#1f181b" stroke="#e63946" stroke-width="5"/>
+            <rect x="3810" y="690" width="40" height="320" rx="15" fill="#1f181b" stroke="#e63946" stroke-width="5"/>
+            <!-- Ribs & Torso -->
+            <path d="M 3720 690 L 3840 690 L 3820 340 L 3740 340 Z" fill="#2d2226" stroke="#e63946" stroke-width="6"/>
+            <!-- Huge Palm Hands (มือเท่าใบตาล) -->
+            <polygon points="3540,420 3630,360 3670,450 3590,490" fill="#3d2d34" stroke="#ffb703" stroke-width="6" transform="scale(1.6)"/>
+            <polygon points="4020,420 3930,360 3890,450 3970,490" fill="#3d2d34" stroke="#ffb703" stroke-width="6" transform="scale(1.6)"/>
+            <!-- Head with Needle Mouth (ปากเท่ารูเข็ม) -->
+            <ellipse cx="3780" cy="260" rx="50" ry="70" fill="#1f181b" stroke="#e63946" stroke-width="6"/>
+            <circle cx="3780" cy="290" r="8" fill="#ffb703"/> <!-- needle mouth -->
+            <circle cx="3760" cy="240" r="10" fill="#e63946"/>
+            <circle cx="3800" cy="240" r="10" fill="#e63946"/>
+        </g>
+        <rect x="10" y="1090" width="1060" height="1060" rx="30" fill="none" stroke="#e63946" stroke-width="4" stroke-dasharray="16,12" opacity="0.4"/>
+        <text x="540" y="1170" font-family="Arial, sans-serif" font-size="36" font-weight="bold" fill="#e63946" text-anchor="middle">
+            PHAYA PRET (พญาเปรตบอส) — ATTACK 1 (ฟาดฝ่ามือ)
+        </text>
+        
+        <g opacity="1.0">
+            <!-- Towering Spindly Silhouette -->
+            <!-- Feet on ground (y ~ cy + 450) -->
+            <rect x="470" y="1770" width="40" height="320" rx="15" fill="#1f181b" stroke="#e63946" stroke-width="5"/>
+            <rect x="570" y="1770" width="40" height="320" rx="15" fill="#1f181b" stroke="#e63946" stroke-width="5"/>
+            <!-- Ribs & Torso -->
+            <path d="M 480 1770 L 600 1770 L 580 1420 L 500 1420 Z" fill="#2d2226" stroke="#e63946" stroke-width="6"/>
+            <!-- Huge Palm Hands (มือเท่าใบตาล) -->
+            <polygon points="300,1500 390,1440 430,1530 350,1570" fill="#3d2d34" stroke="#ffb703" stroke-width="6" transform="scale(1.6)"/>
+            <polygon points="780,1500 690,1440 650,1530 730,1570" fill="#3d2d34" stroke="#ffb703" stroke-width="6" transform="scale(1.6)"/>
+            <!-- Head with Needle Mouth (ปากเท่ารูเข็ม) -->
+            <ellipse cx="540" cy="1340" rx="50" ry="70" fill="#1f181b" stroke="#e63946" stroke-width="6"/>
+            <circle cx="540" cy="1370" r="8" fill="#ffb703"/> <!-- needle mouth -->
+            <circle cx="520" cy="1320" r="10" fill="#e63946"/>
+            <circle cx="560" cy="1320" r="10" fill="#e63946"/>
+        </g>
+        <rect x="1090" y="1090" width="1060" height="1060" rx="30" fill="none" stroke="#e63946" stroke-width="4" stroke-dasharray="16,12" opacity="0.4"/>
+        <text x="1620" y="1170" font-family="Arial, sans-serif" font-size="36" font-weight="bold" fill="#e63946" text-anchor="middle">
+            PHAYA PRET (พญาเปรตบอส) — ATTACK 2 (กระแทกพื้น)
+        </text>
+        
+        <g opacity="1.0">
+            <!-- Towering Spindly Silhouette -->
+            <!-- Feet on ground (y ~ cy + 450) -->
+            <rect x="1550" y="1770" width="40" height="320" rx="15" fill="#1f181b" stroke="#e63946" stroke-width="5"/>
+            <rect x="1650" y="1770" width="40" height="320" rx="15" fill="#1f181b" stroke="#e63946" stroke-width="5"/>
+            <!-- Ribs & Torso -->
+            <path d="M 1560 1770 L 1680 1770 L 1660 1420 L 1580 1420 Z" fill="#2d2226" stroke="#e63946" stroke-width="6"/>
+            <!-- Huge Palm Hands (มือเท่าใบตาล) -->
+            <polygon points="1380,1500 1470,1440 1510,1530 1430,1570" fill="#3d2d34" stroke="#ffb703" stroke-width="6" transform="scale(1.6)"/>
+            <polygon points="1860,1500 1770,1440 1730,1530 1810,1570" fill="#3d2d34" stroke="#ffb703" stroke-width="6" transform="scale(1.6)"/>
+            <!-- Head with Needle Mouth (ปากเท่ารูเข็ม) -->
+            <ellipse cx="1620" cy="1340" rx="50" ry="70" fill="#1f181b" stroke="#e63946" stroke-width="6"/>
+            <circle cx="1620" cy="1370" r="8" fill="#ffb703"/> <!-- needle mouth -->
+            <circle cx="1600" cy="1320" r="10" fill="#e63946"/>
+            <circle cx="1640" cy="1320" r="10" fill="#e63946"/>
+        </g>
+        <rect x="2170" y="1090" width="1060" height="1060" rx="30" fill="none" stroke="#e63946" stroke-width="4" stroke-dasharray="16,12" opacity="0.4"/>
+        <text x="2700" y="1170" font-family="Arial, sans-serif" font-size="36" font-weight="bold" fill="#e63946" text-anchor="middle">
+            PHAYA PRET (พญาเปรตบอส) — SKILL 0 (สูดลมปากหวีด)
+        </text>
+        
+        <g opacity="1.0">
+            <!-- Towering Spindly Silhouette -->
+            <!-- Feet on ground (y ~ cy + 450) -->
+            <rect x="2630" y="1770" width="40" height="320" rx="15" fill="#1f181b" stroke="#e63946" stroke-width="5"/>
+            <rect x="2730" y="1770" width="40" height="320" rx="15" fill="#1f181b" stroke="#e63946" stroke-width="5"/>
+            <!-- Ribs & Torso -->
+            <path d="M 2640 1770 L 2760 1770 L 2740 1420 L 2660 1420 Z" fill="#2d2226" stroke="#e63946" stroke-width="6"/>
+            <!-- Huge Palm Hands (มือเท่าใบตาล) -->
+            <polygon points="2460,1500 2550,1440 2590,1530 2510,1570" fill="#3d2d34" stroke="#ffb703" stroke-width="6" transform="scale(1.0)"/>
+            <polygon points="2940,1500 2850,1440 2810,1530 2890,1570" fill="#3d2d34" stroke="#ffb703" stroke-width="6" transform="scale(1.0)"/>
+            <!-- Head with Needle Mouth (ปากเท่ารูเข็ม) -->
+            <ellipse cx="2700" cy="1340" rx="50" ry="70" fill="#1f181b" stroke="#e63946" stroke-width="6"/>
+            <circle cx="2700" cy="1370" r="8" fill="#ffb703"/> <!-- needle mouth -->
+            <circle cx="2680" cy="1320" r="10" fill="#e63946"/>
+            <circle cx="2720" cy="1320" r="10" fill="#e63946"/>
+        </g>
+        <rect x="3250" y="1090" width="1060" height="1060" rx="30" fill="none" stroke="#e63946" stroke-width="4" stroke-dasharray="16,12" opacity="0.4"/>
+        <text x="3780" y="1170" font-family="Arial, sans-serif" font-size="36" font-weight="bold" fill="#e63946" text-anchor="middle">
+            PHAYA PRET (พญาเปรตบอส) — SKILL 1 (ปล่อยคลื่นเปรต)
+        </text>
+        
+        <g opacity="1.0">
+            <!-- Towering Spindly Silhouette -->
+            <!-- Feet on ground (y ~ cy + 450) -->
+            <rect x="3710" y="1770" width="40" height="320" rx="15" fill="#1f181b" stroke="#e63946" stroke-width="5"/>
+            <rect x="3810" y="1770" width="40" height="320" rx="15" fill="#1f181b" stroke="#e63946" stroke-width="5"/>
+            <!-- Ribs & Torso -->
+            <path d="M 3720 1770 L 3840 1770 L 3820 1420 L 3740 1420 Z" fill="#2d2226" stroke="#e63946" stroke-width="6"/>
+            <!-- Huge Palm Hands (มือเท่าใบตาล) -->
+            <polygon points="3540,1500 3630,1440 3670,1530 3590,1570" fill="#3d2d34" stroke="#ffb703" stroke-width="6" transform="scale(1.0)"/>
+            <polygon points="4020,1500 3930,1440 3890,1530 3970,1570" fill="#3d2d34" stroke="#ffb703" stroke-width="6" transform="scale(1.0)"/>
+            <!-- Head with Needle Mouth (ปากเท่ารูเข็ม) -->
+            <ellipse cx="3780" cy="1340" rx="50" ry="70" fill="#1f181b" stroke="#e63946" stroke-width="6"/>
+            <circle cx="3780" cy="1370" r="8" fill="#ffb703"/> <!-- needle mouth -->
+            <circle cx="3760" cy="1320" r="10" fill="#e63946"/>
+            <circle cx="3800" cy="1320" r="10" fill="#e63946"/>
+        </g>
+        <rect x="10" y="2170" width="1060" height="1060" rx="30" fill="none" stroke="#e63946" stroke-width="4" stroke-dasharray="16,12" opacity="0.4"/>
+        <text x="540" y="2250" font-family="Arial, sans-serif" font-size="36" font-weight="bold" fill="#e63946" text-anchor="middle">
+            PHAYA PRET (พญาเปรตบอส) — SKILL 2 (คลื่นกระจาย)
+        </text>
+        
+        <g opacity="1.0">
+            <!-- Towering Spindly Silhouette -->
+            <!-- Feet on ground (y ~ cy + 450) -->
+            <rect x="470" y="2850" width="40" height="320" rx="15" fill="#1f181b" stroke="#e63946" stroke-width="5"/>
+            <rect x="570" y="2850" width="40" height="320" rx="15" fill="#1f181b" stroke="#e63946" stroke-width="5"/>
+            <!-- Ribs & Torso -->
+            <path d="M 480 2850 L 600 2850 L 580 2500 L 500 2500 Z" fill="#2d2226" stroke="#e63946" stroke-width="6"/>
+            <!-- Huge Palm Hands (มือเท่าใบตาล) -->
+            <polygon points="300,2580 390,2520 430,2610 350,2650" fill="#3d2d34" stroke="#ffb703" stroke-width="6" transform="scale(1.0)"/>
+            <polygon points="780,2580 690,2520 650,2610 730,2650" fill="#3d2d34" stroke="#ffb703" stroke-width="6" transform="scale(1.0)"/>
+            <!-- Head with Needle Mouth (ปากเท่ารูเข็ม) -->
+            <ellipse cx="540" cy="2420" rx="50" ry="70" fill="#1f181b" stroke="#e63946" stroke-width="6"/>
+            <circle cx="540" cy="2450" r="8" fill="#ffb703"/> <!-- needle mouth -->
+            <circle cx="520" cy="2400" r="10" fill="#e63946"/>
+            <circle cx="560" cy="2400" r="10" fill="#e63946"/>
+        </g>
+        <rect x="1090" y="2170" width="1060" height="1060" rx="30" fill="none" stroke="#e63946" stroke-width="4" stroke-dasharray="16,12" opacity="0.4"/>
+        <text x="1620" y="2250" font-family="Arial, sans-serif" font-size="36" font-weight="bold" fill="#e63946" text-anchor="middle">
+            PHAYA PRET (พญาเปรตบอส) — DEATH 0 (สะเทือนพังทลาย)
+        </text>
+        
+        <g opacity="0.4">
+            <!-- Towering Spindly Silhouette -->
+            <!-- Feet on ground (y ~ cy + 450) -->
+            <rect x="1550" y="2850" width="40" height="320" rx="15" fill="#1f181b" stroke="#e63946" stroke-width="5"/>
+            <rect x="1650" y="2850" width="40" height="320" rx="15" fill="#1f181b" stroke="#e63946" stroke-width="5"/>
+            <!-- Ribs & Torso -->
+            <path d="M 1560 2850 L 1680 2850 L 1660 2500 L 1580 2500 Z" fill="#2d2226" stroke="#e63946" stroke-width="6"/>
+            <!-- Huge Palm Hands (มือเท่าใบตาล) -->
+            <polygon points="1380,2580 1470,2520 1510,2610 1430,2650" fill="#3d2d34" stroke="#ffb703" stroke-width="6" transform="scale(1.0)"/>
+            <polygon points="1860,2580 1770,2520 1730,2610 1810,2650" fill="#3d2d34" stroke="#ffb703" stroke-width="6" transform="scale(1.0)"/>
+            <!-- Head with Needle Mouth (ปากเท่ารูเข็ม) -->
+            <ellipse cx="1620" cy="2420" rx="50" ry="70" fill="#1f181b" stroke="#e63946" stroke-width="6"/>
+            <circle cx="1620" cy="2450" r="8" fill="#ffb703"/> <!-- needle mouth -->
+            <circle cx="1600" cy="2400" r="10" fill="#e63946"/>
+            <circle cx="1640" cy="2400" r="10" fill="#e63946"/>
+        </g>
+        <rect x="2170" y="2170" width="1060" height="1060" rx="30" fill="none" stroke="#e63946" stroke-width="4" stroke-dasharray="16,12" opacity="0.4"/>
+        <text x="2700" y="2250" font-family="Arial, sans-serif" font-size="36" font-weight="bold" fill="#e63946" text-anchor="middle">
+            PHAYA PRET (พญาเปรตบอส) — DEATH 1 (สลายร่างท่อนบน)
+        </text>
+        
+        <g opacity="0.4">
+            <!-- Towering Spindly Silhouette -->
+            <!-- Feet on ground (y ~ cy + 450) -->
+            <rect x="2630" y="2850" width="40" height="320" rx="15" fill="#1f181b" stroke="#e63946" stroke-width="5"/>
+            <rect x="2730" y="2850" width="40" height="320" rx="15" fill="#1f181b" stroke="#e63946" stroke-width="5"/>
+            <!-- Ribs & Torso -->
+            <path d="M 2640 2850 L 2760 2850 L 2740 2500 L 2660 2500 Z" fill="#2d2226" stroke="#e63946" stroke-width="6"/>
+            <!-- Huge Palm Hands (มือเท่าใบตาล) -->
+            <polygon points="2460,2580 2550,2520 2590,2610 2510,2650" fill="#3d2d34" stroke="#ffb703" stroke-width="6" transform="scale(1.0)"/>
+            <polygon points="2940,2580 2850,2520 2810,2610 2890,2650" fill="#3d2d34" stroke="#ffb703" stroke-width="6" transform="scale(1.0)"/>
+            <!-- Head with Needle Mouth (ปากเท่ารูเข็ม) -->
+            <ellipse cx="2700" cy="2420" rx="50" ry="70" fill="#1f181b" stroke="#e63946" stroke-width="6"/>
+            <circle cx="2700" cy="2450" r="8" fill="#ffb703"/> <!-- needle mouth -->
+            <circle cx="2680" cy="2400" r="10" fill="#e63946"/>
+            <circle cx="2720" cy="2400" r="10" fill="#e63946"/>
+        </g>
+        <rect x="3250" y="2170" width="1060" height="1060" rx="30" fill="none" stroke="#e63946" stroke-width="4" stroke-dasharray="16,12" opacity="0.4"/>
+        <text x="3780" y="2250" font-family="Arial, sans-serif" font-size="36" font-weight="bold" fill="#e63946" text-anchor="middle">
+            PHAYA PRET (พญาเปรตบอส) — DEATH 2 (ละลายสู่ดิน)
+        </text>
+        
+        <g opacity="0.4">
+            <!-- Towering Spindly Silhouette -->
+            <!-- Feet on ground (y ~ cy + 450) -->
+            <rect x="3710" y="2850" width="40" height="320" rx="15" fill="#1f181b" stroke="#e63946" stroke-width="5"/>
+            <rect x="3810" y="2850" width="40" height="320" rx="15" fill="#1f181b" stroke="#e63946" stroke-width="5"/>
+            <!-- Ribs & Torso -->
+            <path d="M 3720 2850 L 3840 2850 L 3820 2500 L 3740 2500 Z" fill="#2d2226" stroke="#e63946" stroke-width="6"/>
+            <!-- Huge Palm Hands (มือเท่าใบตาล) -->
+            <polygon points="3540,2580 3630,2520 3670,2610 3590,2650" fill="#3d2d34" stroke="#ffb703" stroke-width="6" transform="scale(1.0)"/>
+            <polygon points="4020,2580 3930,2520 3890,2610 3970,2650" fill="#3d2d34" stroke="#ffb703" stroke-width="6" transform="scale(1.0)"/>
+            <!-- Head with Needle Mouth (ปากเท่ารูเข็ม) -->
+            <ellipse cx="3780" cy="2420" rx="50" ry="70" fill="#1f181b" stroke="#e63946" stroke-width="6"/>
+            <circle cx="3780" cy="2450" r="8" fill="#ffb703"/> <!-- needle mouth -->
+            <circle cx="3760" cy="2400" r="10" fill="#e63946"/>
+            <circle cx="3800" cy="2400" r="10" fill="#e63946"/>
+        </g>
+        
+</svg>

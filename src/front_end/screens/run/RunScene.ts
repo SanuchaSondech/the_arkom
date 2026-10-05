@@ -1,7 +1,9 @@
 import Phaser from 'phaser'
 import { SceneKey } from '../../app/sceneKeys'
+import { TEXTURE_KEYS } from '../../core/assetPaths'
 import { GameService } from '../../core/backend'
 import { SceneNavigator } from '../../core/navigation/SceneNavigator'
+import { PlayerEntity } from '../../gameplay/entities/PlayerEntity'
 import { TactileButton } from '../../ui-kit/controls/TactileButton'
 import { THEME_COLORS } from '../../ui-kit/theme/tokens'
 import { TYPOGRAPHY } from '../../ui-kit/theme/typography'
@@ -9,6 +11,8 @@ import { TYPOGRAPHY } from '../../ui-kit/theme/typography'
 export class RunScene extends Phaser.Scene {
   private characterId: number = 1
   private mapId: number = 1
+
+  private player!: PlayerEntity
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys
   private wasdKeys!: {
     W: Phaser.Input.Keyboard.Key
@@ -16,6 +20,10 @@ export class RunScene extends Phaser.Scene {
     S: Phaser.Input.Keyboard.Key
     D: Phaser.Input.Keyboard.Key
   }
+
+  // Debug HUD elements
+  private hudStatusText!: Phaser.GameObjects.Text
+  private isDebugPhysics: boolean = false
 
   constructor() {
     super({ key: SceneKey.RUN })
@@ -47,81 +55,164 @@ export class RunScene extends Phaser.Scene {
       worldHeight / 2,
       worldWidth,
       worldHeight,
-      'grass_1'
+      TEXTURE_KEYS.MAP_GRASS_1
     )
     ground.setDepth(0)
 
-    // ตั้งกล้องไว้กึ่งกลางแผนที่ 9x9
+    // 3. กำหนดจุดเกิดและสร้าง PlayerEntity (กล้าหาญ)
     const spawnX = sceneSetup?.spawnX ?? worldWidth / 2
     const spawnY = sceneSetup?.spawnY ?? worldHeight / 2
-    this.cameras.main.centerOn(spawnX, spawnY)
 
-    // 3. จุดมาร์กเกอร์จำลองตำแหน่งเกิดผู้เล่น (มีแสงเรือง)
-    const spawnMarker = this.add.circle(spawnX, spawnY, 40, THEME_COLORS.GOLD_BRIGHT, 0.4)
+    // มาร์กเกอร์แท่นอาคมจุดเกิด
+    const spawnMarker = this.add.circle(spawnX, spawnY, 50, THEME_COLORS.GOLD_BRIGHT, 0.25)
     spawnMarker.setStrokeStyle(3, THEME_COLORS.GOLD_BASE)
-    this.add.circle(spawnX, spawnY, 15, THEME_COLORS.GOLD_BRIGHT, 0.9)
+    spawnMarker.setDepth(1)
 
-    // 4. แผงข้อความแจ้งสถานะ Phase 1 (UI HUD ชั่วคราว ยึดติดหน้าจอ)
+    // สปอนตัวละครหลัก กล้าหาญ
+    this.player = new PlayerEntity(this, spawnX, spawnY, {
+      speed: 280,
+      scale: 0.16, // เหมาะสมกับหน้าจอ 1080p
+    })
+
+    // กล้องติดตามตัวละครอย่างนุ่มนวล (Lerp 0.08)
+    this.cameras.main.startFollow(this.player, true, 0.08, 0.08)
+
+    // 4. แผงข้อความแจ้งสถานะและปุ่มทดสอบ (UI HUD ยึดติดหน้าจอ)
+    this.createHudOverlay()
+
+    // 5. ตั้งค่า Keyboard
+    if (this.input.keyboard) {
+      this.cursors = this.input.keyboard.createCursorKeys()
+      this.wasdKeys = this.input.keyboard.addKeys('W,A,S,D') as typeof this.wasdKeys
+
+      // ปุ่ม [H]: ทดสอบโดนดาเมจปกติ (Normal Hit Red Flash)
+      this.input.keyboard.on('keydown-H', () => {
+        this.player.takeDamageFlash(false)
+        this.flashNotification('🔥 โดนดาเมจปกติ! (Red Tint Flash 90ms)')
+      })
+
+      // ปุ่ม [C]: ทดสอบโดนดาเมจคริติคอล (Critical Hit White->Red Flash)
+      this.input.keyboard.on('keydown-C', () => {
+        this.player.takeDamageFlash(true)
+        this.flashNotification('⚡ โดนคริติคอล! (White Flash 40ms -> Red Flash 80ms)')
+      })
+
+      // ปุ่ม [B]: เปิด/ปิดดูกรอบ Hitbox จริง
+      this.input.keyboard.on('keydown-B', () => {
+        this.isDebugPhysics = !this.isDebugPhysics
+        this.physics.world.drawDebug = this.isDebugPhysics
+        if (!this.isDebugPhysics && this.physics.world.debugGraphic) {
+          this.physics.world.debugGraphic.clear()
+        }
+        this.flashNotification(this.isDebugPhysics ? '🟩 เปิดแสดง Hitbox (สังเกต: ครอบเฉพาะตัวจริง ไม่ใช่ขอบ 1080p)' : '⬛ ปิดแสดง Hitbox')
+      })
+    }
+  }
+
+  private createHudOverlay(): void {
     const hudContainer = this.add.container(0, 0)
-    hudContainer.setScrollFactor(0) // ยึดกับจอ ไม่เลื่อนตามกล้อง
+    hudContainer.setScrollFactor(0)
     hudContainer.setDepth(1000)
 
-    const infoPanel = this.add.rectangle(1920 / 2, 80, 1100, 110, THEME_COLORS.PANEL_BG, 0.9)
+    // Background panel
+    const infoPanel = this.add.rectangle(1920 / 2, 75, 1260, 110, THEME_COLORS.PANEL_BG, 0.92)
     infoPanel.setStrokeStyle(2, THEME_COLORS.GOLD_BASE)
     hudContainer.add(infoPanel)
 
+    // Title
     const infoTitle = this.add.text(
       1920 / 2,
-      55,
-      `เข้าสู่แดนอาคมสำเร็จ! [หมอผี ID: ${this.characterId} | แผนที่ ID: ${this.mapId}]`,
-      { ...TYPOGRAPHY.HEADER, fontSize: '24px', color: THEME_COLORS.TEXT_GOLD }
+      40,
+      `⚔️ เฟส 2: ทดสอบตัวละคร "กล้าหาญ" (Klahan) [Accurate Visual Hitbox & Hurt Flash]`,
+      { ...TYPOGRAPHY.HEADER, fontSize: '22px', color: THEME_COLORS.TEXT_GOLD }
     ).setOrigin(0.5)
     hudContainer.add(infoTitle)
 
+    // Keybindings Guide
     const guideText = this.add.text(
       1920 / 2,
-      95,
-      'พื้นหลัง: ตาราง 9x9 (แผ่นละ 1080px) | ใช้ WASD หรือลูกศรเพื่อเลื่อนกล้องสำรวจสนามรบ',
-      TYPOGRAPHY.BODY_MUTED
+      72,
+      '[WASD / ลูกศร] เดิน | [H] ทดสอบเจ็บปกติ (Red) | [C] ทดสอบคริติคอล (White->Red) | [B] เปิด/ปิดดูกรอบ Hitbox',
+      { ...TYPOGRAPHY.BODY, fontSize: '16px', color: THEME_COLORS.TEXT_PRIMARY }
     ).setOrigin(0.5)
     hudContainer.add(guideText)
 
-    // 5. ปุ่มกลับสู่เมนูหลัก (มุมบนขวา)
+    // Real-time status text
+    this.hudStatusText = this.add.text(
+      1920 / 2,
+      102,
+      'พิกัด: (0, 0) | แอนิเมชัน: klahan_idle | Hitbox: ซ่อนอยู่',
+      TYPOGRAPHY.BODY_MUTED
+    ).setOrigin(0.5)
+    hudContainer.add(this.hudStatusText)
+
+    // ปุ่มกลับสู่เมนูหลัก (มุมบนขวา)
     const backBtn = new TactileButton(
       this,
-      1920 - 160,
-      80,
+      1920 - 150,
+      75,
       'กลับเมนูหลัก',
       () => {
         SceneNavigator.goTo(this, SceneKey.MAIN_MENU)
       },
-      { width: 220, height: 50, borderColor: THEME_COLORS.PANEL_BORDER }
+      { width: 200, height: 48, borderColor: THEME_COLORS.PANEL_BORDER }
     )
     backBtn.setScrollFactor(0)
     backBtn.setDepth(1001)
-
-    // 6. ตั้งค่า Keyboard สำหรับเลื่อนกล้องใน Phase 1
-    if (this.input.keyboard) {
-      this.cursors = this.input.keyboard.createCursorKeys()
-      this.wasdKeys = this.input.keyboard.addKeys('W,A,S,D') as typeof this.wasdKeys
-    }
   }
 
-  update(_time: number, delta: number): void {
-    // เลื่อนกล้องสำรวจสนามรบ 9x9 ใน Phase 1
-    const cameraSpeed = (1200 * delta) / 1000
+  private flashNotification(msg: string): void {
+    const notifyText = this.add.text(1920 / 2, 160, msg, {
+      ...TYPOGRAPHY.HEADER,
+      fontSize: '20px',
+      color: THEME_COLORS.TEXT_GOLD,
+    }).setOrigin(0.5).setScrollFactor(0).setDepth(2000)
+
+    this.tweens.add({
+      targets: notifyText,
+      y: 135,
+      alpha: 0,
+      duration: 1200,
+      ease: 'Quad.easeOut',
+      onComplete: () => {
+        notifyText.destroy()
+      },
+    })
+  }
+
+  update(): void {
+    if (!this.player) return
+
+    // 1. ตรวจสอบการกดปุ่มทิศทาง
+    let inputX = 0
+    let inputY = 0
 
     if (this.cursors?.left.isDown || this.wasdKeys?.A.isDown) {
-      this.cameras.main.scrollX -= cameraSpeed
+      inputX -= 1
     }
     if (this.cursors?.right.isDown || this.wasdKeys?.D.isDown) {
-      this.cameras.main.scrollX += cameraSpeed
+      inputX += 1
     }
     if (this.cursors?.up.isDown || this.wasdKeys?.W.isDown) {
-      this.cameras.main.scrollY -= cameraSpeed
+      inputY -= 1
     }
     if (this.cursors?.down.isDown || this.wasdKeys?.S.isDown) {
-      this.cameras.main.scrollY += cameraSpeed
+      inputY += 1
+    }
+
+    // 2. ส่งให้ PlayerEntity ควบคุมการเดินและแอนิเมชัน
+    this.player.handleMovement(inputX, inputY)
+
+    // 3. อัปเดตข้อมูล Debug HUD
+    if (this.hudStatusText) {
+      const px = Math.round(this.player.x)
+      const py = Math.round(this.player.y)
+      const currentAnim = this.player.anims.currentAnim?.key ?? 'none'
+      const facing = this.player.flipX ? 'ซ้าย ◀' : 'ขวา ▶'
+      const hitboxStatus = this.isDebugPhysics ? '🟩 กำลังแสดง (กรอบกระชับลำตัว)' : '⬛ ซ่อน (กด B เพื่อดู)'
+      this.hudStatusText.setText(
+        `พิกัด: (${px}, ${py}) | หันหน้า: ${facing} | ท่า: ${currentAnim} | Hitbox: ${hitboxStatus}`
+      )
     }
   }
 }

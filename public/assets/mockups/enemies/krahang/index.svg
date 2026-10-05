@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2160 2160" width="2160" height="2160">
+    <rect width="2160" height="2160" fill="#0d0d12"/>
+    <rect x="10" y="10" width="1060" height="1060" rx="30" fill="none" stroke="#dfb76c" stroke-width="4" stroke-dasharray="16,12" opacity="0.4"/>
+        <text x="540" y="100" font-family="Arial, sans-serif" font-size="44" font-weight="bold" fill="#dfb76c" text-anchor="middle" letter-spacing="2">
+            KRAHANG — WALK 0 (ก้าวซ้าย)
+        </text>
+        <text x="540" y="160" font-family="Arial, sans-serif" font-size="32" fill="#aaaaaa" text-anchor="middle">
+            (หุ่นพยนต์ไม้จำลอง 1080p)
+        </text>
+        
+        <g opacity="1.0">
+            <!-- Head -->
+            <circle cx="540" cy="300" r="90" fill="#3d2616" stroke="#dfb76c" stroke-width="8"/>
+            <circle cx="510" cy="290" r="12" fill="#dfb76c"/>
+            <circle cx="570" cy="290" r="12" fill="#dfb76c"/>
+            <!-- Wooden Joint Neck -->
+            <rect x="520" y="390" width="40" height="30" rx="8" fill="#5c4033" stroke="#dfb76c" stroke-width="4"/>
+            <!-- Torso -->
+            <polygon points="410,420 670,420 630,700 450,700" fill="#3d2616" stroke="#dfb76c" stroke-width="8"/>
+            <!-- Yantra Mark on Chest -->
+            <circle cx="540" cy="540" r="40" fill="none" stroke="#dfb76c" stroke-width="5"/>
+            <polygon points="540,510 565,560 515,560" fill="none" stroke="#dfb76c" stroke-width="4"/>
+            <!-- Arms -->
+            <rect x="340" y="440" width="55" height="230" rx="25" fill="#3d2616" stroke="#dfb76c" stroke-width="6" transform="rotate(15 340 440)"/>
+            <rect x="690" y="440" width="55" height="230" rx="25" fill="#3d2616" stroke="#dfb76c" stroke-width="6" transform="rotate(-15 690 440)"/>
+            <!-- Legs -->
+            <rect x="440" y="700" width="50" height="280" rx="20" fill="#3d2616" stroke="#dfb76c" stroke-width="6"/>
+            <rect x="590" y="720" width="50" height="240" rx="20" fill="#3d2616" stroke="#dfb76c" stroke-width="6"/>
+            
+        </g>
+        <rect x="1090" y="10" width="1060" height="1060" rx="30" fill="none" stroke="#dfb76c" stroke-width="4" stroke-dasharray="16,12" opacity="0.4"/>
+        <text x="1620" y="100" font-family="Arial, sans-serif" font-size="44" font-weight="bold" fill="#dfb76c" text-anchor="middle" letter-spacing="2">
+            KRAHANG — WALK 1 (ก้าวขวา)
+        </text>
+        <text x="1620" y="160" font-family="Arial, sans-serif" font-size="32" fill="#aaaaaa" text-anchor="middle">
+            (หุ่นพยนต์ไม้จำลอง 1080p)
+        </text>
+        
+        <g opacity="1.0">
+            <!-- Head -->
+            <circle cx="1620" cy="300" r="90" fill="#3d2616" stroke="#dfb76c" stroke-width="8"/>
+            <circle cx="1590" cy="290" r="12" fill="#dfb76c"/>
+            <circle cx="1650" cy="290" r="12" fill="#dfb76c"/>
+            <!-- Wooden Joint Neck -->
+            <rect x="1600" y="390" width="40" height="30" rx="8" fill="#5c4033" stroke="#dfb76c" stroke-width="4"/>
+            <!-- Torso -->
+            <polygon points="1490,420 1750,420 1710,700 1530,700" fill="#3d2616" stroke="#dfb76c" stroke-width="8"/>
+            <!-- Yantra Mark on Chest -->
+            <circle cx="1620" cy="540" r="40" fill="none" stroke="#dfb76c" stroke-width="5"/>
+            <polygon points="1620,510 1645,560 1595,560" fill="none" stroke="#dfb76c" stroke-width="4"/>
+            <!-- Arms -->
+            <rect x="1420" y="440" width="55" height="230" rx="25" fill="#3d2616" stroke="#dfb76c" stroke-width="6" transform="rotate(15 1420 440)"/>
+            <rect x="1770" y="440" width="55" height="230" rx="25" fill="#3d2616" stroke="#dfb76c" stroke-width="6" transform="rotate(-15 1770 440)"/>
+            <!-- Legs -->
+            <rect x="1520" y="720" width="50" height="240" rx="20" fill="#3d2616" stroke="#dfb76c" stroke-width="6"/>
+            <rect x="1670" y="700" width="50" height="280" rx="20" fill="#3d2616" stroke="#dfb76c" stroke-width="6"/>
+            
+        </g>
+        <rect x="10" y="1090" width="1060" height="1060" rx="30" fill="none" stroke="#dfb76c" stroke-width="4" stroke-dasharray="16,12" opacity="0.4"/>
+        <text x="540" y="1180" font-family="Arial, sans-serif" font-size="44" font-weight="bold" fill="#dfb76c" text-anchor="middle" letter-spacing="2">
+            KRAHANG — ATTACK (เงื้อจ้วง)
+        </text>
+        <text x="540" y="1240" font-family="Arial, sans-serif" font-size="32" fill="#aaaaaa" text-anchor="middle">
+            (หุ่นพยนต์ไม้จำลอง 1080p)
+        </text>
+        
+        <g opacity="1.0">
+            <!-- Head -->
+            <circle cx="540" cy="1380" r="90" fill="#3d2616" stroke="#dfb76c" stroke-width="8"/>
+            <circle cx="510" cy="1370" r="12" fill="#dfb76c"/>
+            <circle cx="570" cy="1370" r="12" fill="#dfb76c"/>
+            <!-- Wooden Joint Neck -->
+            <rect x="520" y="1470" width="40" height="30" rx="8" fill="#5c4033" stroke="#dfb76c" stroke-width="4"/>
+            <!-- Torso -->
+            <polygon points="410,1500 670,1500 630,1780 450,1780" fill="#3d2616" stroke="#dfb76c" stroke-width="8"/>
+            <!-- Yantra Mark on Chest -->
+            <circle cx="540" cy="1620" r="40" fill="none" stroke="#dfb76c" stroke-width="5"/>
+            <polygon points="540,1590 565,1640 515,1640" fill="none" stroke="#dfb76c" stroke-width="4"/>
+            <!-- Arms -->
+            <rect x="340" y="1520" width="55" height="230" rx="25" fill="#3d2616" stroke="#dfb76c" stroke-width="6" transform="rotate(15 340 1520)"/>
+            <rect x="690" y="1520" width="55" height="230" rx="25" fill="#3d2616" stroke="#dfb76c" stroke-width="6" transform="rotate(-15 690 1520)"/>
+            <!-- Legs -->
+            <rect x="420" y="1790" width="50" height="250" rx="20" fill="#3d2616" stroke="#dfb76c" stroke-width="6"/>
+            <rect x="610" y="1790" width="50" height="250" rx="20" fill="#3d2616" stroke="#dfb76c" stroke-width="6"/>
+            
+            <polygon points="690,1540 820,1480 780,1590" fill="#dfb76c" opacity="0.9"/>
+            <text x="770" y="1460" font-family="sans-serif" font-size="28" fill="#dfb76c" font-weight="bold">SLASH!</text>
+            
+        </g>
+        <rect x="1090" y="1090" width="1060" height="1060" rx="30" fill="none" stroke="#dfb76c" stroke-width="4" stroke-dasharray="16,12" opacity="0.4"/>
+        <text x="1620" y="1180" font-family="Arial, sans-serif" font-size="44" font-weight="bold" fill="#dfb76c" text-anchor="middle" letter-spacing="2">
+            KRAHANG — DEATH (สลายวิญญาณ)
+        </text>
+        <text x="1620" y="1240" font-family="Arial, sans-serif" font-size="32" fill="#aaaaaa" text-anchor="middle">
+            (หุ่นพยนต์ไม้จำลอง 1080p)
+        </text>
+        
+        <g opacity="0.5">
+            <!-- Head -->
+            <circle cx="1620" cy="1380" r="90" fill="#3d2616" stroke="#dfb76c" stroke-width="8"/>
+            <circle cx="1590" cy="1370" r="12" fill="#dfb76c"/>
+            <circle cx="1650" cy="1370" r="12" fill="#dfb76c"/>
+            <!-- Wooden Joint Neck -->
+            <rect x="1600" y="1470" width="40" height="30" rx="8" fill="#5c4033" stroke="#dfb76c" stroke-width="4"/>
+            <!-- Torso -->
+            <polygon points="1490,1500 1750,1500 1710,1780 1530,1780" fill="#3d2616" stroke="#dfb76c" stroke-width="8"/>
+            <!-- Yantra Mark on Chest -->
+            <circle cx="1620" cy="1620" r="40" fill="none" stroke="#dfb76c" stroke-width="5"/>
+            <polygon points="1620,1590 1645,1640 1595,1640" fill="none" stroke="#dfb76c" stroke-width="4"/>
+            <!-- Arms -->
+            <rect x="1420" y="1520" width="55" height="230" rx="25" fill="#3d2616" stroke="#dfb76c" stroke-width="6" transform="rotate(15 1420 1520)"/>
+            <rect x="1770" y="1520" width="55" height="230" rx="25" fill="#3d2616" stroke="#dfb76c" stroke-width="6" transform="rotate(-15 1770 1520)"/>
+            <!-- Legs -->
+            <rect x="1540" y="1810" width="50" height="220" rx="20" fill="#3d2616" stroke="#dfb76c" stroke-width="6" opacity="0.5"/>
+            <rect x="1650" y="1810" width="50" height="220" rx="20" fill="#3d2616" stroke="#dfb76c" stroke-width="6" opacity="0.5"/>
+            
+            <circle cx="1620" cy="1520" r="220" fill="none" stroke="#dfb76c" stroke-width="4" stroke-dasharray="12,12" opacity="0.6"/>
+            <text x="1620" y="1540" font-family="sans-serif" font-size="36" fill="#dfb76c" text-anchor="middle" font-weight="bold">SOUL DISSOLVE</text>
+            
+        </g>
+        
+</svg>

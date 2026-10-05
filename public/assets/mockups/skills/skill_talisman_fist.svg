@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" width="1080" height="1080">
+    <defs>
+        <radialGradient id="goldGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffeaa7" stop-opacity="0.8"/>
+            <stop offset="70%" stop-color="#ffb703" stop-opacity="0.3"/>
+            <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+        </radialGradient>
+    </defs>
+    <!-- Background Frame -->
+    <rect width="1080" height="1080" fill="#121014"/>
+    <rect x="40" y="40" width="1000" height="1000" rx="60" fill="#1e1814" stroke="#c29947" stroke-width="16"/>
+    <!-- Outer Glow -->
+    <circle cx="540" cy="540" r="420" fill="url(#goldGlow)"/>
+    <!-- Sacred Yantra Geometric Frame -->
+    <polygon points="540,160 880,540 540,920 200,540" fill="none" stroke="#dfb76c" stroke-width="12"/>
+    <circle cx="540" cy="540" r="320" fill="none" stroke="#ffb703" stroke-width="10" stroke-dasharray="24,16"/>
+    <!-- Golden Fist Symbol -->
+    <rect x="440" y="360" width="200" height="340" rx="70" fill="#c29947" stroke="#ffeaa7" stroke-width="14"/>
+    <rect x="360" y="440" width="120" height="180" rx="40" fill="#dfb76c" stroke="#ffeaa7" stroke-width="10"/>
+    <text x="540" y="990" font-family="Arial, sans-serif" font-size="48" font-weight="bold" fill="#dfb76c" text-anchor="middle" letter-spacing="4">
+        หมัดพันยันต์ (TALISMAN FIST)
+    </text>
+</svg>
