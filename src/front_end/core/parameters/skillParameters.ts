@@ -3,14 +3,31 @@
  * 1 ไฟล์ = 1 หมวดหมู่: ปราศจากการใส่ตัวเลขลอยๆ (No Magic Numbers)
  */
 export const SKILL_PARAMS = {
+  // จุดจองพื้นที่ของอวัยวะและเครื่องรางรอบกาย (อ้างอิงตำแหน่งจริงจาก Bounding Box / Hitbox)
+  // ไม่มีการ Flip ตามตัวละคร — อาวุธเป็นอิสระต่อบุคคล
+  SOCKETS: {
+    // หมัดพันยันต์ (ลอยประจำการที่ไหล่ซ้ายและไหล่ขวา)
+    FIST_LEFT: {
+      OFFSET_X_RATIO: -0.55, // เยื้องซ้ายเทียบกับความกว้าง Hitbox
+      OFFSET_Y_RATIO: -0.28, // อยู่ระดับหัวไหล่
+    },
+    FIST_RIGHT: {
+      OFFSET_X_RATIO: 0.55,  // เยื้องขวาเทียบกับความกว้าง Hitbox
+      OFFSET_Y_RATIO: -0.28, // อยู่ระดับหัวไหล่
+    },
+    // การลอยหายใจเบาๆ (Bobbing floating motion)
+    BOB_AMPLITUDE: 6,
+    BOB_SPEED_RAD: 0.003,
+  },
+
   // สเกลและการจัดระยะกระสุน/เอฟเฟกต์หมัดอาคม (Talisman Fist / Melee VFX)
   MELEE_FIST: {
-    VISUAL_SCALE: 0.22,
-    OFFSET_FORWARD: 65, // ระยะเยื้องไปข้างหน้าทิศที่ตัวละครหัน (px)
-    OFFSET_Y: -20,      // ระยะเยื้องแนวตั้งให้อยู่ระดับอก/กำปั้น (px)
-    FADE_OUT_DURATION_MS: 120, // ระยะเวลาจางหายหลังชกเสร็จ
+    VISUAL_SCALE: 0.20,
+    IDLE_SCALE: 0.16,   // ขนาดตอนลอยอยู่ตรงไหล่
+    FADE_OUT_DURATION_MS: 160, // ระยะเวลาจางหายหลังชกเสร็จ
     ALPHA: 0.95,
     DEPTH: 15, // แสดงอยู่หน้าตัวละคร
+    PUNCH_DISTANCE: 140, // ระยะหมัดพุ่งชกออกไป (px)
   },
 
   // อาวุธลอย/หมุนโคจรรอบตัว (Orbital / Floating Weapons)

@@ -174,4 +174,31 @@ export class PlayerEntity extends Phaser.Physics.Arcade.Sprite {
   public setMoveSpeed(speed: number): void {
     this.moveSpeed = speed
   }
+
+  /**
+   * Returns current center coordinates of the player's physical hitbox in world space.
+   * Crucial for Socket System: Weapons anchor strictly to hitbox, independent of player facing flip.
+   */
+  public getHitboxCenter(): { x: number; y: number } {
+    if (this.body) {
+      return {
+        x: this.body.center.x,
+        y: this.body.center.y,
+      }
+    }
+    return { x: this.x, y: this.y }
+  }
+
+  /**
+   * Returns current scaled width and height of the hitbox.
+   */
+  public getHitboxSize(): { width: number; height: number } {
+    if (this.body) {
+      return {
+        width: this.body.width,
+        height: this.body.height,
+      }
+    }
+    return { width: 60, height: 120 }
+  }
 }
