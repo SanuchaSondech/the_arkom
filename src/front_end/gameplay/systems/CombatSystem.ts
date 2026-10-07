@@ -74,11 +74,11 @@ export class CombatSystem {
         if (!enemy.active || enemy.isDying) continue
 
         // ตรวจสอบว่าศัตรูตัวนี้เคยโดนหมัดจังหวะนี้ไปแล้วหรือยัง (ป้องกันโดนซ้ำทุกเฟรมใน 1 หมัด)
-        if (proj.hitTargets.has(enemy.enemyId)) continue
+        if (proj.hitTargets.has(enemy.instanceId)) continue
 
         // ตรวจสอบการ Overlap ระหว่าง Hitbox จริงของหมัดและตัวศัตรู
         if (this.scene.physics.overlap(proj, enemy)) {
-          proj.hitTargets.add(enemy.enemyId)
+          proj.hitTargets.add(enemy.instanceId)
           this.applyPlayerStrike(proj.skillId, enemy, proj.x, proj.y)
         }
       }

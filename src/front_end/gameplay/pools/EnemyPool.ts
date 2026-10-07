@@ -13,6 +13,16 @@ import { EnemyEntity } from '../entities/EnemyEntity'
  * - นำ Entity เดิมกลับมาหมุนเวียนใช้ใหม่ ไม่มีการ new หรือ destroy() ระหว่างเล่น
  * - ดึงสเตตัสที่ผ่านการคำนวณตาม Wave จาก CombatService.getEnemyStats()
  */
+const ENEMY_ASSET_MAP: Record<number, { textureKey: string; animPrefix: string }> = {
+  1: { textureKey: TEXTURE_KEYS.ENEMY_PHRAI, animPrefix: 'phrai' },
+  2: { textureKey: TEXTURE_KEYS.ENEMY_KRAHANG, animPrefix: 'krahang' },
+  3: { textureKey: TEXTURE_KEYS.ENEMY_POB, animPrefix: 'pob' },
+  4: { textureKey: TEXTURE_KEYS.ENEMY_BAMBOO_BULL, animPrefix: 'bamboo_bull' },
+  5: { textureKey: TEXTURE_KEYS.ENEMY_KRASUE, animPrefix: 'krasue' },
+  6: { textureKey: TEXTURE_KEYS.ENEMY_PRET, animPrefix: 'pret' },
+}
+const DEFAULT_ENEMY_ASSET = ENEMY_ASSET_MAP[1]
+
 export class EnemyPool {
   private pool: EnemyEntity[] = []
   private scene: Phaser.Scene
@@ -76,25 +86,10 @@ export class EnemyPool {
   }
 
   /**
-   * แปลง enemyId เป็น Texture Key และ Animation Prefix
+   * แปลง enemyId เป็น Texture Key และ Animation Prefix (Zero Allocation)
    */
   private resolveAssetInfo(enemyId: number): { textureKey: string; animPrefix: string } {
-    switch (enemyId) {
-      case 1:
-        return { textureKey: TEXTURE_KEYS.ENEMY_PHRAI, animPrefix: 'phrai' }
-      case 2:
-        return { textureKey: TEXTURE_KEYS.ENEMY_KRAHANG, animPrefix: 'krahang' }
-      case 3:
-        return { textureKey: TEXTURE_KEYS.ENEMY_POB, animPrefix: 'pob' }
-      case 4:
-        return { textureKey: TEXTURE_KEYS.ENEMY_BAMBOO_BULL, animPrefix: 'bamboo_bull' }
-      case 5:
-        return { textureKey: TEXTURE_KEYS.ENEMY_KRASUE, animPrefix: 'krasue' }
-      case 6:
-        return { textureKey: TEXTURE_KEYS.ENEMY_PRET, animPrefix: 'pret' }
-      default:
-        return { textureKey: TEXTURE_KEYS.ENEMY_PHRAI, animPrefix: 'phrai' }
-    }
+    return ENEMY_ASSET_MAP[enemyId] ?? DEFAULT_ENEMY_ASSET
   }
 
   /**

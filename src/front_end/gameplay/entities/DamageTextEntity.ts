@@ -60,14 +60,9 @@ export class DamageTextEntity extends Phaser.GameObjects.Text {
     const stroke = customConfig?.strokeColor ?? p.STROKE_COLOR
     const strokeThickness = customConfig?.strokeThickness ?? (isCritical ? p.CRIT_STROKE_THICKNESS : p.NORMAL_STROKE_THICKNESS)
 
-    this.setStyle({
-      fontFamily: 'Arial, sans-serif',
-      fontSize: `${fontSize}px`,
-      fontStyle: 'bold',
-      color,
-      stroke,
-      strokeThickness,
-    })
+    this.setFontSize(fontSize)
+    this.setColor(color)
+    this.setStroke(stroke, strokeThickness)
 
     this.maxDuration = customConfig?.durationMs ?? (isCritical ? p.CRIT_DURATION_MS : p.DURATION_MS)
     this.timer = 0

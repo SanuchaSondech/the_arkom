@@ -13,7 +13,10 @@ import { getTextureSilhouetteBounds } from '../../core/layout/silhouetteBounds'
  * - Hitbox คำนวณจากเนื้อตัวจริง (getTextureSilhouetteBounds) ไม่ครอบ 1080x1080 ว่างเปล่า
  * - มี Universal Red Tint Flash (80–100ms) และแรงผลัก Knockback เมื่อโดนโจมตี
  */
+let nextEnemyInstanceId = 1
+
 export class EnemyEntity extends Phaser.Physics.Arcade.Sprite {
+  public readonly instanceId: number = nextEnemyInstanceId++
   public enemyId: number = 0
   public animPrefix: string = 'phrai'
   public maxHp: number = 100
