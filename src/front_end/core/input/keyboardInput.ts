@@ -1,23 +1,5 @@
 import Phaser from 'phaser'
-import type { InputState } from '../../../types'
-
-
-interface CustomKeys {
-  W: Phaser.Input.Keyboard.Key
-  A: Phaser.Input.Keyboard.Key
-  S: Phaser.Input.Keyboard.Key
-  D: Phaser.Input.Keyboard.Key
-  J: Phaser.Input.Keyboard.Key
-  T: Phaser.Input.Keyboard.Key
-  B: Phaser.Input.Keyboard.Key
-  H: Phaser.Input.Keyboard.Key
-  C: Phaser.Input.Keyboard.Key
-  ESC: Phaser.Input.Keyboard.Key
-  P: Phaser.Input.Keyboard.Key
-  SPACE: Phaser.Input.Keyboard.Key
-  N: Phaser.Input.Keyboard.Key
-  K: Phaser.Input.Keyboard.Key
-}
+import type { InputState, CustomKeys } from '../../../types'
 
 /**
  * KeyboardInput — รับและแปลงอินพุตจากแป้นพิมพ์ (Keyboard) เป็น Action กลาง

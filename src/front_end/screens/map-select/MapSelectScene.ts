@@ -1,5 +1,5 @@
 import Phaser from 'phaser'
-import { SceneKey } from '../../app/sceneKeys'
+import { SceneKey } from '../../../types'
 import { CharacterService, MapService } from '../../../back_end/services'
 
 

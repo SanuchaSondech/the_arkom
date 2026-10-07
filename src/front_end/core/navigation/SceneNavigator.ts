@@ -1,6 +1,5 @@
 import Phaser from 'phaser'
-import { SceneKey } from '../../app/sceneKeys'
-import type { SceneParams } from './navigationTypes'
+import { SceneKey, type SceneParams } from '../../../types'
 
 /**
  * SceneNavigator — ตัวจัดการเปลี่ยนหน้าจอ (Navigation Facade)

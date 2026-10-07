@@ -1,5 +1,5 @@
 import Phaser from 'phaser'
-import { SceneKey } from '../../app/sceneKeys'
+import { SceneKey } from '../../../types'
 import { TEXTURE_KEYS } from '../../core/assetPaths'
 import { DISPLAY_PARAMS, WORLD_PARAMS } from '../../core/parameters'
 import { GameService } from '../../../back_end/services'

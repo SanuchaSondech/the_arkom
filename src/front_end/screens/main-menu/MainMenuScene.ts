@@ -1,5 +1,5 @@
 import Phaser from 'phaser'
-import { SceneKey } from '../../app/sceneKeys'
+import { SceneKey } from '../../../types'
 import { GameService } from '../../../back_end/services'
 
 import { SceneNavigator } from '../../core/navigation/SceneNavigator'

@@ -8,8 +8,6 @@ import { PlayerEntity } from '../entities/PlayerEntity'
 import { ProjectilePool } from '../pools/ProjectilePool'
 import { TalismanFistAnimation } from '../animations'
 
-export type { SocketWeapon }
-
 
 
 /**

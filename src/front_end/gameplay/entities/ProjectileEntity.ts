@@ -2,8 +2,6 @@ import Phaser from 'phaser'
 import type { ProjectileConfig } from '../../../types'
 import { getTextureSilhouetteBounds } from '../../core/layout/silhouetteBounds'
 
-export type { ProjectileConfig }
-
 /**
  * ProjectileEntity — Visual entity for melee strikes, bullets, and floating talismans.
  * Conforms to Zero-GC and Object Pooling rules (re-used via activate/deactivate).

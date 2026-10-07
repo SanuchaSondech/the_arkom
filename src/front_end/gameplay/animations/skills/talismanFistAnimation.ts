@@ -2,10 +2,6 @@ import Phaser from 'phaser'
 import type { PunchAnimationConfig } from '../../../../types'
 import { SKILL_PARAMS } from '../../../core/parameters'
 
-export type { PunchAnimationConfig }
-
-
-
 /**
  * TalismanFistAnimation — จัดการแอนิเมชันของสกิลหมัดพันยันต์โดยเฉพาะ
  * - คุมการหมุน 360 องศา, ความเร่งการพุ่ง (Ease Out), การขยาย Shockwave
