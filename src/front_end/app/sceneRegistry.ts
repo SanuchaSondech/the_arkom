@@ -4,6 +4,7 @@ import { MainMenuScene } from '../screens/main-menu/MainMenuScene'
 import { CharSelectScene } from '../screens/char-select/CharSelectScene'
 import { MapSelectScene } from '../screens/map-select/MapSelectScene'
 import { RunScene } from '../screens/run/RunScene'
+import { HudScene } from '../screens/run/hud/HudScene'
 
 /**
  * sceneRegistry — รวบรวม Scene Class ทั้งหมดที่จะลงทะเบียนใน Phaser.Game
@@ -15,4 +16,6 @@ export const SCENE_REGISTRY: (new () => Phaser.Scene)[] = [
   CharSelectScene,
   MapSelectScene,
   RunScene,
+  HudScene,
 ]
+

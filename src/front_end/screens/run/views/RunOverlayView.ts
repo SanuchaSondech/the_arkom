@@ -27,91 +27,86 @@ export class RunOverlayView extends Phaser.GameObjects.Container {
 
     const p = UI_PARAMS.RUN_HUD
 
-    // 1. แผงพื้นหลังหัวข้อ
+    // 1. แผงพื้นหลังแถบล่าง (Bottom Debug & Guide Bar)
+    const bottomPanelY = 1030
     const infoPanel = scene.add.rectangle(
       DISPLAY_PARAMS.CENTER_X,
-      p.INFO_PANEL.Y,
-      p.INFO_PANEL.WIDTH,
-      p.INFO_PANEL.HEIGHT,
+      bottomPanelY,
+      DISPLAY_PARAMS.GAME_WIDTH - 60,
+      80,
       THEME_COLORS.PANEL_BG,
-      p.INFO_PANEL.ALPHA
+      0.9
     )
-    infoPanel.setStrokeStyle(p.INFO_PANEL.STROKE_WIDTH, THEME_COLORS.GOLD_BASE)
+    infoPanel.setStrokeStyle(1.5, THEME_COLORS.PANEL_BORDER)
     this.add(infoPanel)
 
-    // 2. ข้อความหัวข้อ
-    const title = scene.add.text(
-      DISPLAY_PARAMS.CENTER_X,
-      p.TEXT_Y.TITLE,
-      '⚡ เฟส 4: ระบบเวฟ, สปอนศัตรู & การต่อสู้ (Combat & Enemy Spawning Loop)',
-      { ...TYPOGRAPHY.HEADER, fontSize: '22px', color: THEME_COLORS.TEXT_GOLD }
-    ).setOrigin(0.5)
-    this.add(title)
-
-    // 3. คำแนะนำปุ่มกด
+    // 2. คำแนะนำปุ่มกด
     const guide = scene.add.text(
       DISPLAY_PARAMS.CENTER_X,
-      p.TEXT_Y.GUIDE,
-      '[WASD] เดิน | [คลิก/J] ชก | [T] ออโต้ | [N] สปอนผี | [K] เปิด/ปิดเวฟ | [B] Hitbox | [H, C] โดนตี',
-      { ...TYPOGRAPHY.BODY, fontSize: '15px', color: THEME_COLORS.TEXT_PRIMARY }
+      bottomPanelY - 18,
+      '[WASD] เดิน | [คลิก/J] ชก | [T] ออโต้ | [N] สปอนผี | [K] เวฟ | [B] Hitbox | [H, C] ทดสอบโดนดาเมจ',
+      { ...TYPOGRAPHY.BODY, fontSize: '14px', color: THEME_COLORS.TEXT_PRIMARY }
     ).setOrigin(0.5)
     this.add(guide)
 
-    // 4. ข้อความสถานะเรียลไทม์
+    // 3. ข้อความสถานะเรียลไทม์
     this.statusText = scene.add.text(
       DISPLAY_PARAMS.CENTER_X,
-      p.TEXT_Y.STATUS,
+      bottomPanelY + 14,
       'กำลังเตรียมพร้อม...',
       TYPOGRAPHY.BODY_MUTED
     ).setOrigin(0.5)
     this.add(this.statusText)
 
-    // 5. ปุ่มเปิด/ปิดเวฟ (มุมบนซ้าย)
+    // 4. ปุ่มเปิด/ปิดเวฟ (แถบล่างซ้าย)
     this.waveBtn = new TactileButton(
       scene,
-      155,
-      50,
+      140,
+      bottomPanelY,
       '🌊 เวฟ: เปิด (K)',
       () => {
         const isEnabled = onToggleWave()
         this.setWaveButtonState(isEnabled)
       },
       {
-        width: 190,
-        height: 40,
+        width: 170,
+        height: 38,
         borderColor: THEME_COLORS.GOLD_BASE,
+        fontSize: '13px',
       }
     )
     this.waveBtn.setScrollFactor(0)
     this.waveBtn.setDepth(UI_PARAMS.RUN_HUD.DEPTH + 1)
 
-    // 6. ปุ่มสปอนศัตรูทดสอบ (มุมบนซ้าย)
+    // 5. ปุ่มสปอนศัตรูทดสอบ (แถบล่างซ้าย)
     this.spawnBtn = new TactileButton(
       scene,
-      155,
-      98,
-      '👻 +สปอนผี (N)',
+      325,
+      bottomPanelY,
+      '👻 +ผี (N)',
       onSpawnEnemy,
       {
-        width: 190,
-        height: 40,
+        width: 140,
+        height: 38,
         borderColor: THEME_COLORS.GOLD_BASE,
+        fontSize: '13px',
       }
     )
     this.spawnBtn.setScrollFactor(0)
     this.spawnBtn.setDepth(UI_PARAMS.RUN_HUD.DEPTH + 1)
 
-    // 7. ปุ่มกลับสู่เมนูหลัก (มุมบนขวา)
+    // 6. ปุ่มกลับสู่เมนูหลัก (แถบล่างขวา)
     const backBtn = new TactileButton(
       scene,
-      DISPLAY_PARAMS.GAME_WIDTH - p.BACK_BUTTON.OFFSET_RIGHT,
-      p.BACK_BUTTON.Y,
+      DISPLAY_PARAMS.GAME_WIDTH - 130,
+      bottomPanelY,
       'กลับเมนูหลัก',
       onBackToMenu,
       {
-        width: p.BACK_BUTTON.WIDTH,
-        height: p.BACK_BUTTON.HEIGHT,
+        width: 160,
+        height: 38,
         borderColor: THEME_COLORS.PANEL_BORDER,
+        fontSize: '13px',
       }
     )
     backBtn.setScrollFactor(0)

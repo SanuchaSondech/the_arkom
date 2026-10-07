@@ -51,6 +51,55 @@ export const UI_PARAMS = {
     },
   },
 
+  // หน้าจอสนามรบ HUD (In-Game HUD & Ghost Bar)
+  HUD: {
+    DEPTH: 500,
+    PADDING: {
+      X: 32,
+      Y: 24,
+    },
+    HP_BAR: {
+      WIDTH: 360,
+      HEIGHT: 26,
+      BORDER_WIDTH: 2,
+      GHOST_DELAY_MS: 300,
+      GHOST_DURATION_MS: 400,
+      LOW_HP_THRESHOLD: 0.25,
+      PULSE_DURATION_MS: 450,
+      FILL_COLOR: 0xa4161a,
+      GHOST_COLOR: 0xf77f00,
+      BG_COLOR: 0x141017,
+      BORDER_COLOR: 0xc29947,
+    },
+    EXP_BAR: {
+      WIDTH: 360,
+      HEIGHT: 12,
+      BORDER_WIDTH: 1.5,
+      FILL_COLOR: 0x2ec4b6,
+      DEBT_COLOR: 0x7209b7,
+      BG_COLOR: 0x141017,
+      BORDER_COLOR: 0x52b788,
+    },
+    WAVE_TRACKER: {
+      WIDTH: 260,
+      HEIGHT: 54,
+      BORDER_WIDTH: 2,
+      BG_ALPHA: 0.9,
+    },
+    GOLD_COUNTER: {
+      WIDTH: 140,
+      HEIGHT: 44,
+      BORDER_WIDTH: 2,
+      OFFSET_RIGHT: 120,
+    },
+    PAUSE_BUTTON: {
+      WIDTH: 52,
+      HEIGHT: 44,
+      BORDER_WIDTH: 2,
+      OFFSET_RIGHT: 40,
+    },
+  },
+
   // หน้าจอสนามรบ HUD (Run Scene HUD Overlay)
   RUN_HUD: {
     DEPTH: 1000,
@@ -79,3 +128,4 @@ export const UI_PARAMS = {
     },
   },
 } as const
+

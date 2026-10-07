@@ -34,3 +34,41 @@ export interface SilhouetteBounds {
   bottomY?: number
 }
 
+/**
+ * 🩸 GhostBarOptions — ตัวเลือกสำหรับคอมโพเนนต์หลอดเลือด 2 ชั้น (Ghost Damage Bar)
+ * 
+ * ความหมาย: ค่ากำหนดขนาด สี และระยะเวลาหน่วงของแถบเลือดและแถบ Ghost Bar
+ * การนำไปใช้: GhostBar ใน ui-kit/feedback/
+ */
+export interface GhostBarOptions {
+  width: number
+  height: number
+  fillColor?: number
+  ghostColor?: number
+  bgColor?: number
+  borderColor?: number
+  borderWidth?: number
+  ghostDelayMs?: number
+  ghostDurationMs?: number
+  lowHpThreshold?: number
+  showText?: boolean
+  label?: string
+}
+
+/**
+ * 🔮 ExpBarOptions — ตัวเลือกสำหรับคอมโพเนนต์หลอด EXP และแถบหนี้ติดลบ
+ * 
+ * ความหมาย: ค่ากำหนดขนาด สี และการแสดงผลหลอดวิญญาณ EXP
+ * การนำไปใช้: ExpBar ใน ui-kit/feedback/
+ */
+export interface ExpBarOptions {
+  width: number
+  height: number
+  fillColor?: number
+  debtColor?: number
+  bgColor?: number
+  borderColor?: number
+  borderWidth?: number
+  showText?: boolean
+}
+

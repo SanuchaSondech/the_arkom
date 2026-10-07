@@ -131,7 +131,7 @@ export class RunScene extends Phaser.Scene {
         const spawned = this.spawnSystem.spawnTestEnemy()
         if (spawned) {
           this.overlayView.showNotification(
-            `👻 สปอนศัตรูทดสอบ (ID: ${spawned.enemyId} - ${spawned.animPrefix})`
+            `👻 สปอน: ${spawned.animPrefix} (เลือด: ${spawned.currentHp}/${spawned.maxHp})`
           )
         }
       }
@@ -140,8 +140,12 @@ export class RunScene extends Phaser.Scene {
     // 9. ติดตั้งระบบรับ Input รวมศูนย์ (InputManager)
     this.inputManager = new InputManager(this)
 
+    // 10. เริ่มต้นฉาก HUD ควบคู่กัน (Parallel In-Game HUD บนกล้องแยก)
+    this.scene.launch(SceneKey.HUD)
+
     // ล้าง Event Listeners เมื่อฉากปิดตัวลง
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.scene.stop(SceneKey.HUD)
       this.inputManager.destroy()
       this.skillSystem.destroy()
       this.spawnSystem.destroy()
@@ -221,7 +225,7 @@ export class RunScene extends Phaser.Scene {
       const spawned = this.spawnSystem.spawnTestEnemy()
       if (spawned) {
         this.overlayView.showNotification(
-          `👻 สปอนศัตรูทดสอบ (ID: ${spawned.enemyId} - ${spawned.animPrefix})`
+          `👻 สปอน: ${spawned.animPrefix} (เลือด: ${spawned.currentHp}/${spawned.maxHp})`
         )
       }
     }
@@ -246,16 +250,14 @@ export class RunScene extends Phaser.Scene {
     this.spawnSystem.update(delta)
     this.combatSystem.update(delta)
 
-    // 12. ซิงค์ข้อมูลแสดงผลบน Overlay
-    const hud = GameService.getHudState()
+    // 12. ซิงค์ข้อมูลสถานะดีบักแถบล่าง
     const aliveEnemies = this.spawnSystem.enemyPool.getAliveCount()
     const autoStatus = this.skillSystem.isAutoAttackEnabled ? '⚡ ออโต้: เปิด' : '🛑 ออโต้: ปิด'
     const waveStatus = this.spawnSystem.isSpawningEnabled ? '🌊 เวฟ: เดิน' : '🛑 เวฟ: หยุด'
     const hitboxStatus = this.isDebugPhysics ? '🟩 เปิด' : '⬛ ปิด'
-    const remSec = Math.ceil(hud.waveRemainingSec)
 
     this.overlayView.updateStatus(
-      `HP: ${hud.hp}/${hud.maxHp} | Wave: ${hud.wave} (${remSec}s) | ${waveStatus} | ผีบนจอ: ${aliveEnemies} ตัว | Lv.${hud.level} (XP: ${hud.xp}/${hud.xpNeeded}) | ${autoStatus} | Hitbox: ${hitboxStatus}`
+      `${waveStatus} | ผีบนจอ: ${aliveEnemies} ตัว | ${autoStatus} | กล่องชน: ${hitboxStatus}`
     )
   }
 }

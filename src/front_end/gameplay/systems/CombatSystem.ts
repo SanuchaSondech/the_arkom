@@ -100,6 +100,8 @@ export class CombatSystem {
 
     const damage = hitResult.damage.finalDamage
     const isCrit = hitResult.damage.isCritical
+    const prevHp = enemy.currentHp
+    const maxHp = enemy.maxHp
 
     // 2. คำนวณมุมผลัก Knockback ออกจากจุดชก
     const knockbackAngle = Phaser.Math.Angle.Between(
@@ -111,6 +113,11 @@ export class CombatSystem {
 
     // 3. มอนสเตอร์รับดาเมจ แสดง Red Flash และกระเด็น
     const isKilled = enemy.takeHit(damage, isCrit, knockbackAngle)
+
+    console.log(
+      `%c[CombatSystem] 👊 กล้าหาญโจมตี (Skill #${skillId}) ➔ ผี #${enemy.instanceId} (${enemy.animPrefix}, ID: ${enemy.enemyId}) | ดาเมจที่กล้าหาญทำ: ${damage} (Crit: ${isCrit}) | เลือดผีก่อนโดน: ${prevHp}/${maxHp} | เลือดผีหลังโดน: ${enemy.currentHp}/${maxHp} | ตาย: ${isKilled ? '💀 ตายแล้ว' : '❤️ ยังรอด'}`,
+      'color: #f39c12; font-weight: bold; background: #1a1a1a; padding: 2px 6px; border-radius: 4px;'
+    )
 
     // 4. สปอนตัวเลขดาเมจลอย (Floating Damage Text)
     this.damageTextPool.spawn(enemy.x, enemy.y - 30, damage, isCrit)

@@ -37,8 +37,8 @@ export function toBaseStats(classData: ClassMasterData): CharacterStats {
     range:           classData.range,
     cooldown:        classData.cooldown,
     speed:           classData.speed,
-    critical_chance: classData.critical_chance,
-    critical_damage: classData.critical_damage,
+    critical_chance: classData.critical_chance / 100,
+    critical_damage: classData.critical_damage / 100,
     luck:            classData.luck,
     pickup_radius:   classData.pickup_radius,
   }
@@ -57,9 +57,15 @@ export function toItemModifiers(
 
   for (const effect of effects) {
     if (!(effect.statName in reference)) continue
+    let value = effect.value
+    if (effect.statName === 'critical_chance' || effect.statName === 'critical_damage') {
+      if (!effect.is_percent) {
+        value = effect.value / 100
+      }
+    }
     modifiers.push({
       stat: effect.statName as StatKey,
-      value: effect.value,
+      value,
       mode: effect.is_percent ? 'percent' : 'flat',
     })
   }

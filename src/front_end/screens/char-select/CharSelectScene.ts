@@ -148,8 +148,8 @@ export class CharSelectScene extends Phaser.Scene {
         `พลังโจมตีอาคม (Arkom ATK): ${stats.arkom_attack}`,
         `พลังป้องกัน (Defense): ${stats.defense}`,
         `ความเร็วการเคลื่อนที่ (Speed): ${stats.speed}`,
-        `โอกาสคริติคอล (Crit Chance): ${stats.critical_chance}%`,
-        `ความแรงคริติคอล (Crit Damage): ${stats.critical_damage}%`,
+        `โอกาสคริติคอล (Crit Chance): ${Math.round(stats.critical_chance * 100)}%`,
+        `ความแรงคริติคอล (Crit Damage): ${Math.round(stats.critical_damage * 100)}%`,
       ])
     }
   }

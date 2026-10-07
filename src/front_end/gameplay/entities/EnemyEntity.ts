@@ -138,7 +138,13 @@ export class EnemyEntity extends Phaser.Physics.Arcade.Sprite {
   ): boolean {
     if (!this.active || this.isDying) return false
 
+    const hpBefore = this.currentHp
     this.currentHp -= damage
+
+    console.log(
+      `%c[EnemyEntity] 🩸 ผี #${this.instanceId} (${this.animPrefix}, ID: ${this.enemyId}) ได้รับดาเมจ: ${damage} | เลือด: ${hpBefore} ➔ ${Math.max(0, this.currentHp)}/${this.maxHp}${this.currentHp <= 0 ? ' 💀 [ตาย!]' : ''}`,
+      'color: #e74c3c; font-weight: bold; background: #2c1010; padding: 2px 6px; border-radius: 4px;'
+    )
 
     // 1. Universal Red Tint Flash (90ms)
     this.triggerRedFlash()

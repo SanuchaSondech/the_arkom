@@ -21,7 +21,7 @@ export class SpawnSystem {
   private currentWaveNumber: number = 0
   private spawnPlans: SpawnPlanState[] = []
   public isSpawningEnabled: boolean = true
-  private testEnemyCycle: number = 1
+  private testEnemyCycle: number = 4
 
   constructor(scene: Phaser.Scene, player: PlayerEntity) {
     this.scene = scene
