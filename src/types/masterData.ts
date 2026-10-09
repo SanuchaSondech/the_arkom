@@ -48,6 +48,7 @@ export interface SkillMasterData {
   id: number
   name: string
   description: string
+  level_descriptions?: Record<string, string>
   image_path?: string
   bullet_id: number
   skill_effect_id?: number

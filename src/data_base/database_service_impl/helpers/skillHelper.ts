@@ -41,8 +41,14 @@ export function buildSkillDetail(
     }
   })
 
+  // หากมีการระบุเลเวล และมีคำอธิบายเฉพาะเลเวลนั้น ให้ใช้คำอธิบายของเลเวลนั้น มิฉะนั้นใช้คำอธิบายภาพรวมพื้นฐาน
+  const description = (level && skill.level_descriptions?.[String(level)])
+    ? skill.level_descriptions[String(level)]
+    : skill.description
+
   return {
     ...skill,
+    description,
     level,
     bullet,
     types,
