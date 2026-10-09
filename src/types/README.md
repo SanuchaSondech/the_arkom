@@ -1,27 +1,21 @@
-# 🏷️ Shared Types Layer (`src/types/`)
+# Shared Types Layer (`src/types/`)
 
-โฟลเดอร์นี้คือ **ศูนย์กลางมาตรฐานการประกาศประเภทข้อมูล (Types / Interfaces)** ที่ใช้งานร่วมกันในทุกสถาปัตยกรรมของโปรเจกต์ (`front_end`, `back_end`, `data_base`)
-
----
-
-## 📌 กฎมาตรฐานการใช้งาน
-
-1. **Single Source of Truth:**
-   * ประเภทข้อมูลใดก็ตามที่มีการเรียกใช้งานมากกว่า 1 Layer ให้ประกาศไว้ที่โฟลเดอร์นี้เสมอ ป้องกันการประกาศ Type ซ้ำซ้อน
-2. **JSDoc Header Comments:**
-   * เขียน JSDoc Comment สั้นๆ กระชับเฉพาะที่หัวข้อของแต่ละ Interface/Type อธิบาย **"ความหมาย"** และ **"การนำไปใช้"**
-3. **Central Re-export (`index.ts`):**
-   * Re-export ทุกหมวดหมู่ไฟล์ใน `index.ts` เพื่อให้ทุกไฟล์ในโปรเจกต์สามารถ Import ไปใช้งานได้สะดวกผ่าน:
-     ```typescript
-     import { CharacterStats, PermanentSaveData } from 'src/types'
-     ```
-
----
-
-## 📂 โครงสร้างไฟล์ในปัจจุบัน
-
-- 📄 `character.ts` — ประเภทข้อมูลสเตตัสตัวละครและผลลัพธ์การโจมตี (`CharacterStats`, `HitInfo`)
-- 📄 `masterData.ts` — ประเภทข้อมูล Master Data ที่โหลดจาก JSON (`ClassMasterData`, `EnemyMasterData` ฯลฯ)
-- 📄 `save.ts` — ประเภทข้อมูลระบบเซฟถาวรและออโต้เซฟค้างด่าน (`PermanentSaveData`, `ActiveRunSnapshot` ฯลฯ)
-- 📄 `session.ts` — ประเภทข้อมูลการตั้งค่าเริ่มต้นรอบการเล่น (`InitialSessionConfig`)
-- 📄 `index.ts` — จุด Re-export ศูนย์รวมสำหรับ Import เข้าใช้งาน
+- หน้าที่: ศูนย์กลางการประกาศประเภทข้อมูลและ Interface กลางที่ใช้งานร่วมกันทุก Layer ห้ามมี Logic
+- รับเข้า: ไม่มี (เป็น Leaf Layer ล่างสุดของระบบ)
+- ใช้ที่: `src/data_base/`, `src/back_end/`, `src/front_end/`
+- สมาชิก:
+  - `character.ts`: ประเภทข้อมูลตัวละคร สเตตัส และ HitInfo
+  - `combat.ts`: ประเภทข้อมูลการต่อสู้ การชน และดาเมจ
+  - `enemy.ts`: ประเภทข้อมูลศัตรู มอนสเตอร์ และสถานะการเกิด
+  - `index.ts`: จุด Re-export รวมของทั้งโฟลเดอร์
+  - `input.ts`: ประเภทข้อมูล InputState และการควบคุม
+  - `item.ts`: ประเภทข้อมูลไอเทม เครื่องราง และระดับความหายาก
+  - `map.ts`: ประเภทข้อมูลแผนที่ ขนาดฉาก และพิกัด
+  - `masterData.ts`: ประเภทข้อมูลดิบจาก JSON ทั้งหมด
+  - `navigation.ts`: ประเภทข้อมูลฉาก SceneKey และพารามิเตอร์การเปลี่ยนฉาก
+  - `save.ts`: ประเภทข้อมูลการเซฟถาวร และ ActiveRunSnapshot
+  - `session.ts`: ประเภทข้อมูล In-Memory Game Session
+  - `skill.ts`: ประเภทข้อมูลสกิล ISkillHandler และ ProjectileConfig
+  - `sprite.ts`: ประเภทข้อมูล SpriteSheetConfig
+  - `ui.ts`: ประเภทข้อมูลส่วนติดต่อผู้ใช้และธีม
+  - `wave.ts`: ประเภทข้อมูล Wave และตารางเวลาศัตรู

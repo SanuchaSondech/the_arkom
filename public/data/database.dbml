@@ -82,6 +82,7 @@ Table skill {
   id int [pk, increment]
   name varchar [not null]
   description varchar
+  level_descriptions json [note: 'Map ของคำอธิบายรายเลเวล เช่น {"1": "...", "2": "..."}']
   image_path varchar
   bullet_id int [ref: > bullet.id]
   skill_effect_id int [ref: > skill_effect.id, note: 'nullable']

@@ -1,13 +1,35 @@
-# Core Project Rules for Arkom
+# Mandatory Project Rules for Arkom
+
+เอกสารนี้รวบรวม "กฎเหล็กและข้อห้ามเด็ดขาด" (Strict Constraints) สำหรับทุกคนและ AI ทุกตัวที่ทำงานในโปรเจกต์นี้ ฝ่าฝืนไม่ได้เด็ดขาด
+
+---
 
 ## 1. No Emojis Rule (กฎเหล็กห้ามใช้อิโมจิ)
-- ห้ามใส่อิโมจิ (No Emojis) ในเนื้อหาโค้ด, UI Text, คำอธิบายสกิล, ข้อความในเกม, Data JSON, หรือการตอบกลับบทสนทนาเด็ดขาด
-- ใช้สัญลักษณ์ข้อความหรือตัวอักษรธรรมดาแทนเสมอ
+- ห้ามใส่อิโมจิเด็ดขาดในโค้ด, UI Text, คำอธิบายสกิล, ข้อความในเกม, Data JSON, คอมเมนต์ หรือการตอบกลับบทสนทนา
+- ให้ใช้ข้อความภาษาไทย/อังกฤษ หรือสัญลักษณ์ตัวอักษรธรรมดาเท่านั้น
 
-## 2. Clean Architecture & Engine Agnostic
-- ห้ามเขียน interface หรือ type ใน src/front_end/ (ต้องรวมศูนย์ไว้ที่ src/types/ หรือ database_services)
-- Back-end ต้องไม่ขึ้นกับเอนจิน Phaser (Engine-Agnostic)
+## 2. Git Safety Rule (ความปลอดภัยในการใช้ Git)
+- ห้ามสั่ง `git commit` หรือ `git push` เองโดยเด็ดขาดจนกว่าผู้ใช้จะพิมพ์สั่งอนุญาตชัดเจน
+- ทำงานบน branch ที่ผู้ใช้ระบุเท่านั้น (ปัจจุบันคือ `prototype-gameplay`)
 
-## 3. Zero-GC & 120 FPS
-- ไม่สร้างอ็อบเจกต์ใหม่ในลูป update()
-- ใช้ Object Pooling สำหรับกระสุน, ศัตรู, และตัวเลขดาเมจ
+## 3. Browser & Subagent Safety Rule (กฎการประหยัดโทเค็น)
+- ห้ามเรียกใช้ browser subagent หรือเครื่องมือเปิดเบราว์เซอร์อัตโนมัติเองเด็ดขาด เว้นแต่ผู้ใช้จะออกคำสั่งชัดเจน เพื่อป้องกันการสิ้นเปลืองโทเค็น
+
+## 4. Architectural Boundaries (ขอบเขตสถาปัตยกรรม 3 ชั้น)
+- ทิศทางอ้างอิงเป็นทิศทางเดียว: `front_end -> back_end -> data_base -> types`
+- ห้ามประกาศ `interface` หรือ `type` ใน `src/front_end/` เด็ดขาด ทุก Type ต้องรวมศูนย์ที่ `src/types/`
+- ห้ามแก้ไขไฟล์ใน `src/back_end/` หรือ `src/data_base/` หรือแก้ Master Data JSON โดยไม่ได้รับอนุญาตและวางแผนล่วงหน้า
+- Back-end ต้องเป็น Engine-Agnostic ไม่ผูกติดกับ Phaser
+- Front-end ห้ามคิดสูตรดาเมจ เลือด หรือแก้ State เองเด็ดขาด ต้องคำนวณผ่าน Back-End Service เสมอ
+
+## 5. Performance & Zero-GC Rule (มาตรฐาน 120 FPS)
+- ห้ามสร้าง Object ใหม่ (`new Object()`, `new Array()`, `new Vector2()`) ในลูป `update()` ประจำเฟรม
+- ใช้ Object Pooling สำหรับ Entity ที่เกิด-ดับบ่อย (กระสุน, ศัตรู, EXP Gem, ตัวเลขดาเมจ) ด้วยการ `setActive(false).setVisible(false)` ห้ามสั่ง `destroy()` ระหว่างเล่นเกม
+- ห้ามใช้ $O(N)$ ใน Game Loop (`find`, `filter`) ต้อง Query ผ่าน $O(1)$ Hash Map เท่านั้น
+
+## 6. Build Verification Rule (การตรวจรับงาน)
+- ทุกครั้งหลังแก้ไขโค้ด ต้องรัน `npm run build` ตรวจสอบให้แน่ใจว่าผ่าน 100% ไม่มี TypeScript error หรือ Lint error ก่อนส่งมอบงาน
+
+## 7. Synchronize Documentation Rule (การอัปเดตเอกสารคู่ขนาน)
+- หากมีการแก้ไข เพิ่ม หรือลบไฟล์ใดๆ ในโปรเจกต์ จะต้องอัปเดตไฟล์ README.md ประจำโฟลเดอร์ที่เป็นเจ้าของไฟล์นั้นๆ ให้ตรงกับความเป็นจริงเสมอ
+- หากมีการเปลี่ยนแปลงการ Import (รับเข้า) หรือการส่งออกไปใช้งาน (ใช้ที่) ต้องอัปเดตทั้งฝั่งต้นทางและปลายทางให้สอดคล้องกันทันที

@@ -1,7 +1,10 @@
-# gameplay/systems/
+# Gameplay Systems Orchestration (`src/front_end/gameplay/systems/`)
 
-แต่ละ system รับ context ที่จำเป็น มี `update(dt)` ที่ O(1) ต่อ entity และไม่ alloc
-- SpawnSystem: ทำตาม `WaveEvent` + `getSpawnPlan()`
-- CombatSystem: ตรวจชน → ส่ง "ใครตีใคร" ให้ `CombatService` → แสดงผลลัพธ์
-- SkillSystem: ยิงสกิลตามคูลดาวน์จาก `SkillService`
-- PickupSystem: ดูด EXP/ทอง/หีบ → `GameService.onEnemyKilled()` ผลลัพธ์
+- หน้าที่: ระบบประมวลผลหลักระดับเฟรมภายใน RunScene ทำหน้าที่ประสานงานระหว่าง Pools, Entities และ Back-End
+- รับเข้า: `src/types/`, `src/front_end/gameplay/skills/`, `src/front_end/gameplay/pools/`, `src/back_end/services/`
+- ใช้ที่: `src/front_end/screens/run/RunScene.ts`
+- สมาชิก:
+  - `SkillSystem.ts`: Dispatcher รับช่วงเวลาคูลดาวน์จาก Back-End และกระจายคำสั่งร่ายไปที่ Skill Handlers
+  - `CombatSystem.ts`: ตรวจสอบการซ้อนทับ (Overlap) ส่งคำนวณดาเมจให้ CombatService แสดงตัวเลขดาเมจลอยและดรอป EXP
+  - `SpawnSystem.ts`: จัดการตัวจับเวลาการเกิดของมอนสเตอร์ลูกน้องและบอสตามตาราง Wave
+  - `index.ts`: จุด Re-export สำหรับ Systems ทั้งหมด

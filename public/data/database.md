@@ -146,7 +146,8 @@
 |--------|------|-------------|
 | id | INT (PK) | |
 | name | VARCHAR | ชื่อทักษะ |
-| description | VARCHAR | คำอธิบาย |
+| description | VARCHAR | คำอธิบายภาพรวมพื้นฐาน |
+| level_descriptions | JSON | Map ของคำอธิบายรายเลเวล เช่น {"1": "...", "2": "..."} (nullable) |
 | image_path | VARCHAR | |
 | bullet_id | INT (FK → bullet) | กระสุนที่ใช้ |
 | skill_effect_id | INT (FK → skill_effect, **nullable**) | เอฟเฟกต์เมื่อกระสุนถูก (null = ไม่มี) |

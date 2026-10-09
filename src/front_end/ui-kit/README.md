@@ -1,14 +1,11 @@
-# ui-kit/ — ชิ้นส่วน UI ที่ไม่รู้จักเกม
+# Canvas-Native UI Kit (`src/front_end/ui-kit/`)
 
-รับแค่ข้อมูลธรรมดา (ตัวเลข/ข้อความ/callback) ห้าม import `core/backend`, DTO ของเกม หรือ screens
-ต้องใช้ซ้ำได้ทุกหน้า และเป็นที่เดียวที่กำหนดหน้าตา (ผูกกับ Figma Components/Variables)
-
-| โฟลเดอร์ | เนื้อหา |
-| :-- | :-- |
-| `theme/` | tokens (สี/ระยะ/ขนาด), typography (stroke+shadow), assetKeys |
-| `primitives/` | Panel (NineSlice), Label, Icon, Divider |
-| `controls/` | TactileButton, Toggle, Slider, TabBar |
-| `feedback/` | GhostBar (หลอด 2 ชั้น), Toast, Tooltip |
-| `containers/` | AnchorContainer, ModalFrame, CardGrid |
-
-สไตล์: Dark Fantasy ไทย — ห้ามหน้าตาแบบเว็บ (ดู skill `game-ui-design`)
+- หน้าที่: ชิ้นส่วนและคอมโพเนนต์ส่วนติดต่อผู้ใช้สไตล์ Dark Fantasy ไสยศาสตร์ไทย ทำงานบน Canvas แท้ (ไม่ใช่ HTML/CSS)
+- รับเข้า: `src/types/`, `src/front_end/core/parameters/uiParameters.ts`
+- ใช้ที่: `src/front_end/screens/`
+- สมาชิก:
+  - `theme/`: ค่าโทนสี (tokens.ts) และสไตล์ตัวอักษรไทย (typography.ts)
+  - `controls/`: TactileButton ปุ่มกดมีสัมผัสเด้งสปริงและเสียงตอบสนอง
+  - `feedback/`: GhostBar (หลอดเลือดสองชั้นรูดตาม), ExpBar (หลอดค่าประสบการณ์รองรับหนี้ติดลบ)
+  - `containers/`: กรอบหน้าต่าง ลวดลายขอบทอง และพื้นหลังโปร่งแสง
+  - `primitives/`: รูปทรงเรขาคณิตพื้นฐานพร้อมเส้นขอบอาคม
