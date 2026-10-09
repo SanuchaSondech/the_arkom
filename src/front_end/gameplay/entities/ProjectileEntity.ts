@@ -9,6 +9,7 @@ import { getTextureSilhouetteBounds } from '../../core/layout/silhouetteBounds'
 export class ProjectileEntity extends Phaser.Physics.Arcade.Sprite {
   public skillId: number = 0
   public currentDamage: number = 0
+  public damageMultiplier: number = 1.0
   public readonly hitTargets: Set<number> = new Set()
   private lifespanTimer: number = 0
   private maxLifespan: number = 0
@@ -65,6 +66,7 @@ export class ProjectileEntity extends Phaser.Physics.Arcade.Sprite {
 
     this.skillId = skillId
     this.currentDamage = config.damage
+    this.damageMultiplier = config.damageMultiplier ?? 1.0
     this.maxLifespan = config.lifespanMs
     this.lifespanTimer = 0
 

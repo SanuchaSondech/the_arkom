@@ -63,6 +63,7 @@ export class InputManager {
     this.state.isDebugCritHitPressed = false
     this.state.isSpawnEnemyPressed = false
     this.state.isToggleWavePressed = false
+    this.state.isDebugLevelUpPressed = false
     this.state.isPointerDown = false
     this.state.pointerWorldX = undefined
     this.state.pointerWorldY = undefined

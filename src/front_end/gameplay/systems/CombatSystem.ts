@@ -79,7 +79,7 @@ export class CombatSystem {
         // ตรวจสอบการ Overlap ระหว่าง Hitbox จริงของหมัดและตัวศัตรู
         if (this.scene.physics.overlap(proj, enemy)) {
           proj.hitTargets.add(enemy.instanceId)
-          this.applyPlayerStrike(proj.skillId, enemy, proj.x, proj.y)
+          this.applyPlayerStrike(proj.skillId, enemy, proj.x, proj.y, proj.damageMultiplier)
         }
       }
     }
@@ -92,13 +92,16 @@ export class CombatSystem {
     skillId: number,
     enemy: import('../entities/EnemyEntity').EnemyEntity,
     strikeSourceX: number,
-    strikeSourceY: number
+    strikeSourceY: number,
+    damageMultiplier: number = 1.0
   ): void {
     // 1. ส่งคำขอคำนวณไปยัง Back-End CombatService
     const hitResult = CombatService.processPlayerHit(skillId, enemy.enemyId)
     if (!hitResult) return
 
-    const damage = hitResult.damage.finalDamage
+    // นำดาเมจจริงจาก Back-End มาคูณด้วยตัวคูณจังหวะคอมโบของสกิล (เช่น หมัดซ้าย 100%, หมัดขวา 50%)
+    const rawDamage = hitResult.damage.finalDamage * damageMultiplier
+    const damage = Math.max(1, Math.round(rawDamage))
     const isCrit = hitResult.damage.isCritical
     const prevHp = enemy.currentHp
     const maxHp = enemy.maxHp
@@ -129,6 +132,11 @@ export class CombatSystem {
 
       // ดรอปดวงวิญญาณ EXP บนพื้น
       this.expGemPool.spawn(enemy.x, enemy.y, droppedXp)
+
+      // ตรวจสอบว่าเลเวลอัปหรือไม่ หากเลเวลอัป ส่ง Event แจ้งเตือน RunScene
+      if (killResult && killResult.levelUps > 0) {
+        this.scene.events.emit('LEVEL_UP', { pendingLevels: killResult.levelUps })
+      }
     }
   }
 

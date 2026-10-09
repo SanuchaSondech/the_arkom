@@ -14,7 +14,7 @@ export class KeyboardInput {
   constructor(scene: Phaser.Scene) {
     if (scene.input.keyboard) {
       this.cursors = scene.input.keyboard.createCursorKeys()
-      this.keys = scene.input.keyboard.addKeys('W,A,S,D,J,T,B,H,C,ESC,P,SPACE,N,K') as CustomKeys
+      this.keys = scene.input.keyboard.addKeys('W,A,S,D,J,T,B,H,C,ESC,P,SPACE,N,K,U') as CustomKeys
     }
   }
 
@@ -68,6 +68,9 @@ export class KeyboardInput {
       }
       if (Phaser.Input.Keyboard.JustDown(this.keys.K)) {
         state.isToggleWavePressed = true
+      }
+      if (Phaser.Input.Keyboard.JustDown(this.keys.U)) {
+        state.isDebugLevelUpPressed = true
       }
       if (Phaser.Input.Keyboard.JustDown(this.keys.ESC) || Phaser.Input.Keyboard.JustDown(this.keys.P)) {
         state.isPausePressed = true

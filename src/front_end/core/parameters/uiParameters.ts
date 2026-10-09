@@ -98,6 +98,12 @@ export const UI_PARAMS = {
       BORDER_WIDTH: 2,
       OFFSET_RIGHT: 40,
     },
+    BOSS_HP_BAR: {
+      WIDTH: 800,
+      HEIGHT: 28,
+      BORDER_WIDTH: 2,
+      BOTTOM_MARGIN: 40,
+    },
   },
 
   // หน้าจอสนามรบ HUD (Run Scene HUD Overlay)
@@ -125,6 +131,37 @@ export const UI_PARAMS = {
       SPAWN_Y: 160,
       TARGET_Y: 135,
       DURATION_MS: 1200,
+    },
+  },
+
+  // หน้าต่างเลเวลอัปและการ์ดสกิล (Level-Up Cards Modal)
+  LEVEL_UP: {
+    DEPTH: 2000,
+    VIGNETTE_ALPHA: 0.82,
+    CARD: {
+      WIDTH: 240,
+      HEIGHT: 380,
+      SPACING_X: 270,
+      Y: 460,
+      BORDER_WIDTH: 2.5,
+      SCALE_HOVER: 1.05,
+      STAGGER_DELAY_MS: 85,
+      TWEEN_SPRING_MS: 480,
+    },
+    DETAIL_MODAL: {
+      WIDTH: 1040,
+      HEIGHT: 520,
+      LEFT_CARD_WIDTH: 320,
+      LEFT_CARD_HEIGHT: 440,
+      RIGHT_BOX_WIDTH: 640,
+      RIGHT_BOX_HEIGHT: 320,
+      BORDER_WIDTH: 3,
+    },
+    BUTTONS: {
+      REROLL_WIDTH: 240,
+      SKIP_WIDTH: 240,
+      HEIGHT: 54,
+      BOTTOM_OFFSET_Y: 130,
     },
   },
 } as const

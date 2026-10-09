@@ -79,39 +79,49 @@ export class HudScene extends Phaser.Scene {
     this.playerContainer = this.add.container(p.X, p.Y)
 
     // กรอบพื้นหลังแผง
-    const panelBg = this.add.rectangle(0, 0, 460, 68, THEME_COLORS.PANEL_BG, 0.88)
+    const panelBg = this.add.rectangle(0, 0, 460, 78, THEME_COLORS.PANEL_BG, 0.88)
     panelBg.setOrigin(0, 0)
     panelBg.setStrokeStyle(1.5, THEME_COLORS.PANEL_BORDER)
     this.playerContainer.add(panelBg)
 
     // กรอบรูปตัวละคร (Portrait Frame)
-    const portraitFrame = this.add.rectangle(8, 8, 52, 52, THEME_COLORS.PANEL_BG_LIGHT)
+    const portraitFrame = this.add.rectangle(8, 8, 56, 56, THEME_COLORS.PANEL_BG_LIGHT)
     portraitFrame.setOrigin(0, 0)
     portraitFrame.setStrokeStyle(2, THEME_COLORS.GOLD_BASE)
     this.playerContainer.add(portraitFrame)
 
     // รูปตัวละครกล้าหาญ
     if (this.textures.exists(TEXTURE_KEYS.CHAR_KLAHAN_PREVIEW)) {
-      const portrait = this.add.image(34, 34, TEXTURE_KEYS.CHAR_KLAHAN_PREVIEW)
-      portrait.setDisplaySize(48, 48)
+      const portrait = this.add.image(36, 36, TEXTURE_KEYS.CHAR_KLAHAN_PREVIEW)
+      portrait.setDisplaySize(52, 52)
       this.playerContainer.add(portrait)
     }
 
-    // ป้ายเลเวล (Level Badge)
-    const badgeBg = this.add.rectangle(34, 58, 42, 16, THEME_COLORS.GOLD_DARK)
+    // ป้ายเลเวล (Level Badge) อยู่มุมล่างของรูป
+    const badgeBg = this.add.rectangle(36, 66, 46, 16, THEME_COLORS.GOLD_DARK)
     badgeBg.setStrokeStyle(1, THEME_COLORS.GOLD_BRIGHT)
     this.playerContainer.add(badgeBg)
 
-    this.levelBadgeText = this.add.text(34, 58, 'Lv. 1', {
+    this.levelBadgeText = this.add.text(36, 66, 'Lv. 1', {
       ...TYPOGRAPHY.BODY,
-      fontSize: '10px',
+      fontSize: '11px',
       fontStyle: 'bold',
       color: THEME_COLORS.TEXT_GOLD,
     }).setOrigin(0.5)
     this.playerContainer.add(this.levelBadgeText)
 
+    // ชื่อตัวละคร (ตรงตาม Figma Wireframe 152118)
+    const playerNameText = this.add.text(76, 10, 'กล้าหาญ', {
+      ...TYPOGRAPHY.HEADER,
+      fontSize: '14px',
+      color: THEME_COLORS.TEXT_GOLD,
+      stroke: THEME_COLORS.TEXT_STROKE,
+      strokeThickness: 2,
+    })
+    this.playerContainer.add(playerNameText)
+
     // หลอดเลือด 2 ชั้น (GhostBar)
-    this.ghostBar = new GhostBar(this, 72, 22, {
+    this.ghostBar = new GhostBar(this, 74, 32, {
       width: UI_PARAMS.HUD.HP_BAR.WIDTH,
       height: UI_PARAMS.HUD.HP_BAR.HEIGHT,
       showText: true,
@@ -119,7 +129,7 @@ export class HudScene extends Phaser.Scene {
     this.playerContainer.add(this.ghostBar)
 
     // หลอด EXP (ExpBar)
-    this.expBar = new ExpBar(this, 72, 48, {
+    this.expBar = new ExpBar(this, 74, 58, {
       width: UI_PARAMS.HUD.EXP_BAR.WIDTH,
       height: UI_PARAMS.HUD.EXP_BAR.HEIGHT,
       showText: true,

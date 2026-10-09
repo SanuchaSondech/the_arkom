@@ -27,6 +27,8 @@ export interface InputState {
   isSpawnEnemyPressed?: boolean
   /** กดเปิด/ปิดเวฟสปอนหรือไม่ (ปุ่ม K) */
   isToggleWavePressed?: boolean
+  /** กดทดสอบเปิดหน้าต่างเลเวลอัปทันทีหรือไม่ (ปุ่ม U) */
+  isDebugLevelUpPressed?: boolean
   /** พิกัด Pointer ใน World พิกเซล (ถ้ามีการคลิก/แตะ) */
   pointerWorldX?: number
   pointerWorldY?: number
@@ -55,5 +57,6 @@ export interface CustomKeys {
   SPACE: Phaser.Input.Keyboard.Key
   N: Phaser.Input.Keyboard.Key
   K: Phaser.Input.Keyboard.Key
+  U: Phaser.Input.Keyboard.Key
 }
 

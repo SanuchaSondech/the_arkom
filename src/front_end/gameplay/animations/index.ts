@@ -4,7 +4,6 @@
  * 1 ไฟล์ = 1 ชิ้นงาน สะดวกต่อการขยายและ import ไปใช้งาน
  */
 export * from './characters'
-export * from './skills'
 export * from './enemies'
 export * from './items'
 

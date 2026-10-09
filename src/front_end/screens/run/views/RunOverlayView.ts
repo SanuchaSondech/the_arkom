@@ -44,8 +44,8 @@ export class RunOverlayView extends Phaser.GameObjects.Container {
     const guide = scene.add.text(
       DISPLAY_PARAMS.CENTER_X,
       bottomPanelY - 18,
-      '[WASD] เดิน | [คลิก/J] ชก | [T] ออโต้ | [N] สปอนผี | [K] เวฟ | [B] Hitbox | [H, C] ทดสอบโดนดาเมจ',
-      { ...TYPOGRAPHY.BODY, fontSize: '14px', color: THEME_COLORS.TEXT_PRIMARY }
+      '[WASD] เดิน | [คลิก/J] ชก | [T] ออโต้ | [N] สปอนผี | [K] เวฟ | [U] เลเวลอัป | [B] Hitbox | [H, C] รับดาเมจ',
+      { ...TYPOGRAPHY.BODY, fontSize: '13px', color: THEME_COLORS.TEXT_PRIMARY }
     ).setOrigin(0.5)
     this.add(guide)
 

@@ -72,3 +72,29 @@ export interface ExpBarOptions {
   showText?: boolean
 }
 
+/**
+ * 🃏 LevelUpCardViewData — ข้อมูลสำหรับการ์ดแสดงผลในหน้าเลเวลอัป
+ */
+export interface LevelUpCardViewData {
+  id: number | string
+  title: string
+  subtitle: string
+  description: string
+  iconKey?: string
+  levelText: string
+  isMaxLevel?: boolean
+  kind: 'skill' | 'heal' | 'gold'
+  rawSkillId?: number
+}
+
+/**
+ * 🎴 LevelUpModalOptions — ตัวเลือกสำหรับหน้าต่าง Level-Up Modal
+ */
+export interface LevelUpModalOptions {
+  onCardSelected?: (skillId: number) => void
+  onFallbackSelected?: (kind: 'heal' | 'gold') => void
+  onReroll?: () => void
+  onSkip?: () => void
+  onClose?: () => void
+}
+

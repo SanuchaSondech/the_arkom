@@ -93,6 +93,31 @@ export interface ProjectileConfig {
   duration?: number
   alpha?: number
   isCrit?: boolean
+  damageMultiplier?: number
 }
+
+/**
+ * 🎯 SkillExecutionContext — ข้อมูลบริบทที่ส่งให้สกิลนำไปใช้ร่าย (Execute)
+ */
+export interface SkillExecutionContext {
+  targetX?: number
+  targetY?: number
+  level: number
+}
+
+/**
+ * 🥋 ISkillHandler — อินเทอร์เฟซมาตรฐานสำหรับสกิลทุกตัว (1 สกิล = 1 คลาส)
+ * ควบคุมทั้งพฤติกรรมการปล่อย การแสดงผล และแอนิเมชันของตัวเองอย่างเบ็ดเสร็จ
+ */
+export interface ISkillHandler {
+  readonly skillId: number
+  /** อัปเดตพิกัด/ตำแหน่งของอาวุธประจำตัวหรือเอฟเฟกต์ตามตัวละครในแต่ละเฟรม (Zero-GC) */
+  update(deltaMs: number): void
+  /** คำสั่งปล่อยสกิลตามบริบทและเลเวล */
+  cast(context: SkillExecutionContext): void
+  /** ทำลายหรือทำความสะอาดวัตถุเมื่อจบฉาก */
+  destroy(): void
+}
+
 
 

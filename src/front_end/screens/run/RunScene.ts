@@ -143,14 +143,30 @@ export class RunScene extends Phaser.Scene {
     // 10. เริ่มต้นฉาก HUD ควบคู่กัน (Parallel In-Game HUD บนกล้องแยก)
     this.scene.launch(SceneKey.HUD)
 
+    // 11. ดักฟัง Event เลเวลอัป เพื่อหยุดเกมและเปิด LevelUpModal
+    this.events.on('LEVEL_UP', (data?: { pendingLevels?: number }) => {
+      this.openLevelUpModal(data?.pendingLevels ?? 1)
+    })
+
     // ล้าง Event Listeners เมื่อฉากปิดตัวลง
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.events.off('LEVEL_UP')
       this.scene.stop(SceneKey.HUD)
+      this.scene.stop(SceneKey.LEVEL_UP)
       this.inputManager.destroy()
       this.skillSystem.destroy()
       this.spawnSystem.destroy()
       this.combatSystem.destroy()
     })
+  }
+
+  /**
+   * หยุดเกมชั่วคราวและเปิดหน้าต่าง LevelUpModal
+   */
+  public openLevelUpModal(pendingLevels: number = 1): void {
+    this.scene.pause(SceneKey.RUN)
+    this.scene.launch(SceneKey.LEVEL_UP, { pendingLevels })
+    this.overlayView.showNotification('✦ สำเร็จวิชาอาคม! (LEVEL UP!) ✦')
   }
 
   private toggleHitboxDebug(): void {
@@ -245,7 +261,12 @@ export class RunScene extends Phaser.Scene {
       this.overlayView.showNotification('⚡ โดนคริติคอล! (White Flash 40ms -> Red Flash 80ms)')
     }
 
-    // 11. อัปเดตระบบเกมเพลย์ตามลำดับ (120 FPS Zero-GC)
+    // 11. Action: ทดสอบเปิดหน้าต่างเลเวลอัปทันที (ปุ่ม U)
+    if (input.isDebugLevelUpPressed) {
+      this.openLevelUpModal(1)
+    }
+
+    // 12. อัปเดตระบบเกมเพลย์ตามลำดับ (120 FPS Zero-GC)
     this.skillSystem.update(delta)
     this.spawnSystem.update(delta)
     this.combatSystem.update(delta)
