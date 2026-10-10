@@ -197,7 +197,9 @@ export function buildSpawnPlan(wave: DetailedWaveDTO | null, waveNumber: number)
 export function findWaveBoss(wave: DetailedWaveDTO | null): DetailedEnemyDTO | null {
   if (!wave) return null
   const entry = wave.enemies.find((e) => e.enemy && isBoss(e.enemy))
-  return entry?.enemy ?? null
+  if (entry?.enemy) return entry.enemy
+  const allBosses = MasterDataManager.enemies.getAll().filter((e) => isBoss(e))
+  return allBosses[0] ?? null
 }
 
 /**

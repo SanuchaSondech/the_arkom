@@ -9,7 +9,7 @@ import { TactileButton } from '../../../ui-kit/controls/TactileButton'
 import { GhostBar, ExpBar } from '../../../ui-kit/feedback'
 
 /**
- * 👑 HudScene — ฉากแสดงผลส่วนติดต่อผู้ใช้ในเกม (In-Game HUD Overlay)
+ * HudScene — ฉากแสดงผลส่วนติดต่อผู้ใช้ในเกม (In-Game HUD Overlay)
  * 
  * ยึดมั่นตามกฎ Clean Architecture และ Zero-GC (120 FPS):
  * - รันบนกล้องแยกอิสระจาก RunScene (ไม่โดน Screen Shake รบกวน)
@@ -33,6 +33,14 @@ export class HudScene extends Phaser.Scene {
   private goldContainer!: Phaser.GameObjects.Container
   private goldText!: Phaser.GameObjects.Text
   private pauseBtn!: TactileButton
+
+  // Bottom-Center: Boss HP Bar
+  private bossContainer!: Phaser.GameObjects.Container
+  private bossGhostBar!: GhostBar
+  private bossNameText!: Phaser.GameObjects.Text
+  private isBossBarVisible: boolean = false
+  private cachedBossHp: number = -1
+  private cachedBossMaxHp: number = -1
 
   // Cache สำหรับ Dirty-Check (Zero-GC)
   private cachedHp: number = -1
@@ -62,7 +70,10 @@ export class HudScene extends Phaser.Scene {
     // 3. ตัวนับเงินและปุ่มหยุดพัก (Top-Right Anchor)
     this.createRightPanel(width)
 
-    // 4. รองรับการปรับขนาดหน้าจออัตโนมัติ (Responsive Layout)
+    // 4. แผงเลือดบอสขนาดยาวขอบล่างจอ (Bottom-Center Anchor)
+    this.createBossPanel(width, this.scale.height)
+
+    // 5. รองรับการปรับขนาดหน้าจออัตโนมัติ (Responsive Layout)
     this.scale.on('resize', this.handleResize, this)
 
     // ล้าง Event เมื่อปิดฉาก
@@ -72,7 +83,7 @@ export class HudScene extends Phaser.Scene {
   }
 
   /**
-   * 👤 สร้างแผงสถานะผู้เล่น (Top-Left)
+   * สร้างแผงสถานะผู้เล่น (Top-Left)
    */
   private createPlayerPanel(): void {
     const p = UI_PARAMS.HUD.PADDING
@@ -138,7 +149,7 @@ export class HudScene extends Phaser.Scene {
   }
 
   /**
-   * 🌊 สร้างป้ายติดตาม Wave และเวลานับถอยหลัง (Top-Center)
+   * สร้างป้ายติดตาม Wave และเวลานับถอยหลัง (Top-Center)
    */
   private createWaveTracker(centerX: number): void {
     const p = UI_PARAMS.HUD
@@ -161,7 +172,7 @@ export class HudScene extends Phaser.Scene {
     this.waveContainer.add(this.waveTitleText)
 
     // ตัวนับเวลาถอยหลัง
-    this.waveTimerText = this.add.text(0, 36, '⏱ 01:00', {
+    this.waveTimerText = this.add.text(0, 36, '01:00', {
       ...TYPOGRAPHY.BODY,
       fontSize: '14px',
       fontStyle: 'bold',
@@ -173,27 +184,27 @@ export class HudScene extends Phaser.Scene {
   }
 
   /**
-   * 💰 สร้างแผงตัวนับเงินและปุ่มหยุดพัก (Top-Right)
+   * สร้างแผงตัวนับเงินและปุ่มหยุดพัก (Top-Right)
    */
   private createRightPanel(screenWidth: number): void {
     const p = UI_PARAMS.HUD
     const rightMargin = p.PADDING.X
 
     // 1. แผงนับเงินอาคม (Run Gold)
-    const goldX = screenWidth - rightMargin - p.GOLD_COUNTER.WIDTH - p.PAUSE_BUTTON.WIDTH - 12
+    const goldX = screenWidth - rightMargin - p.GOLD_COUNTER.WIDTH - p.PAUSE_BUTTON.WIDTH - p.GOLD_COUNTER.SPACING_TO_PAUSE
     this.goldContainer = this.add.container(goldX, p.PADDING.Y)
 
-    const goldPlate = this.add.rectangle(0, 0, p.GOLD_COUNTER.WIDTH, p.GOLD_COUNTER.HEIGHT, THEME_COLORS.PANEL_BG, 0.88)
+    const goldPlate = this.add.rectangle(0, 0, p.GOLD_COUNTER.WIDTH, p.GOLD_COUNTER.HEIGHT, THEME_COLORS.PANEL_BG, p.GOLD_COUNTER.BG_ALPHA)
     goldPlate.setOrigin(0, 0)
     goldPlate.setStrokeStyle(p.GOLD_COUNTER.BORDER_WIDTH, THEME_COLORS.GOLD_DARK)
     this.goldContainer.add(goldPlate)
 
-    this.goldText = this.add.text(p.GOLD_COUNTER.WIDTH / 2, p.GOLD_COUNTER.HEIGHT / 2, '💰 0', {
+    this.goldText = this.add.text(p.GOLD_COUNTER.WIDTH / 2, p.GOLD_COUNTER.HEIGHT / 2, '0', {
       ...TYPOGRAPHY.HEADER,
-      fontSize: '16px',
+      fontSize: p.GOLD_COUNTER.FONT_SIZE,
       color: THEME_COLORS.TEXT_GOLD,
       stroke: THEME_COLORS.TEXT_STROKE,
-      strokeThickness: 3,
+      strokeThickness: p.GOLD_COUNTER.STROKE_THICKNESS,
     }).setOrigin(0.5)
     this.goldContainer.add(this.goldText)
 
@@ -204,7 +215,7 @@ export class HudScene extends Phaser.Scene {
       this,
       pauseX,
       pauseY,
-      '⏸',
+      '||',
       () => {
         this.handlePauseToggle()
       },
@@ -212,9 +223,71 @@ export class HudScene extends Phaser.Scene {
         width: p.PAUSE_BUTTON.WIDTH,
         height: p.PAUSE_BUTTON.HEIGHT,
         borderColor: THEME_COLORS.GOLD_BASE,
-        fontSize: '18px',
+        fontSize: p.PAUSE_BUTTON.FONT_SIZE,
       }
     )
+  }
+
+  /**
+   * สร้างแผงแสดงเลือดบอสยาวขอบล่างจอ (Bottom-Center Anchor)
+   */
+  private createBossPanel(screenWidth: number, screenHeight: number): void {
+    const cfg = UI_PARAMS.HUD.BOSS_HP_BAR
+    const barWidth = Math.min(cfg.WIDTH, screenWidth - cfg.SCREEN_PADDING_X)
+    const barHeight = cfg.HEIGHT
+    const panelY = screenHeight - cfg.BOTTOM_MARGIN
+
+    this.bossContainer = this.add.container(screenWidth / 2, panelY)
+    this.bossContainer.setDepth(cfg.DEPTH)
+
+    // กรอบหลังแผงบอส
+    const panelBg = this.add.rectangle(0, 0, barWidth + cfg.PANEL_PADDING_X, cfg.PANEL_HEIGHT, THEME_COLORS.PANEL_BG, cfg.PANEL_BG_ALPHA)
+    panelBg.setStrokeStyle(cfg.PANEL_BORDER_WIDTH, THEME_COLORS.BLOOD_DARK)
+    this.bossContainer.add(panelBg)
+
+    // ชื่อบอสตรงกลางเหนือหลอดเลือด
+    this.bossNameText = this.add.text(0, cfg.TITLE_OFFSET_Y, 'พญาเปรตวิญญาณแค้น (BOSS)', {
+      ...TYPOGRAPHY.HEADER,
+      fontSize: cfg.TITLE_FONT_SIZE,
+      color: THEME_COLORS.TEXT_GOLD,
+      stroke: THEME_COLORS.TEXT_STROKE,
+      strokeThickness: cfg.TITLE_STROKE_THICKNESS,
+    }).setOrigin(0.5)
+    this.bossContainer.add(this.bossNameText)
+
+    // หลอดเลือดบอสแบบมี Ghost Bar (สีแดงชาดเลือด / ส้มหน่วง)
+    this.bossGhostBar = new GhostBar(this, -barWidth / 2, cfg.GHOST_OFFSET_Y, {
+      width: barWidth,
+      height: barHeight,
+      fillColor: THEME_COLORS.BLOOD_BASE,
+      ghostColor: cfg.GHOST_COLOR,
+      borderColor: THEME_COLORS.GOLD_BASE,
+      borderWidth: cfg.BORDER_WIDTH,
+      showText: true,
+    })
+    this.bossContainer.add(this.bossGhostBar)
+
+    // การ์ดพอร์ตเทรตบอสขนาดย่อมที่ขอบขวา
+    const portraitX = barWidth / 2 + cfg.PORTRAIT_OFFSET_X
+    const portraitY = 0
+    const portraitFrame = this.add.rectangle(portraitX, portraitY, cfg.PORTRAIT_SIZE, cfg.PORTRAIT_SIZE, THEME_COLORS.PANEL_BG_LIGHT)
+    portraitFrame.setStrokeStyle(cfg.PORTRAIT_BORDER_WIDTH, THEME_COLORS.BLOOD_BASE)
+    this.bossContainer.add(portraitFrame)
+
+    if (this.textures.exists(TEXTURE_KEYS.ENEMY_PRET)) {
+      const portraitImg = this.add.image(portraitX, portraitY, TEXTURE_KEYS.ENEMY_PRET, 0)
+      portraitImg.setDisplaySize(cfg.PORTRAIT_IMAGE_SIZE, cfg.PORTRAIT_IMAGE_SIZE)
+      this.bossContainer.add(portraitImg)
+    } else {
+      const portraitLabel = this.add.text(portraitX, portraitY, 'เปรต', {
+        ...TYPOGRAPHY.BODY,
+        fontSize: cfg.PORTRAIT_FONT_SIZE,
+        color: THEME_COLORS.TEXT_CRIMSON,
+      }).setOrigin(0.5)
+      this.bossContainer.add(portraitLabel)
+    }
+
+    this.bossContainer.setVisible(false)
   }
 
   /**
@@ -225,10 +298,10 @@ export class HudScene extends Phaser.Scene {
     if (runScene) {
       if (runScene.scene.isPaused()) {
         runScene.scene.resume()
-        this.pauseBtn.setText('⏸')
+        this.pauseBtn.setText('||')
       } else {
         runScene.scene.pause()
-        this.pauseBtn.setText('▶')
+        this.pauseBtn.setText('>')
       }
     }
   }
@@ -246,11 +319,15 @@ export class HudScene extends Phaser.Scene {
 
     if (this.goldContainer && this.pauseBtn) {
       const rightMargin = p.PADDING.X
-      const goldX = width - rightMargin - p.GOLD_COUNTER.WIDTH - p.PAUSE_BUTTON.WIDTH - 12
+      const goldX = width - rightMargin - p.GOLD_COUNTER.WIDTH - p.PAUSE_BUTTON.WIDTH - p.GOLD_COUNTER.SPACING_TO_PAUSE
       this.goldContainer.setX(goldX)
 
       const pauseX = width - rightMargin - p.PAUSE_BUTTON.WIDTH / 2
       this.pauseBtn.setPosition(pauseX, p.PADDING.Y + p.PAUSE_BUTTON.HEIGHT / 2)
+    }
+
+    if (this.bossContainer) {
+      this.bossContainer.setPosition(width / 2, gameSize.height - p.BOSS_HP_BAR.BOTTOM_MARGIN)
     }
   }
 
@@ -294,11 +371,11 @@ export class HudScene extends Phaser.Scene {
       this.cachedRemainingSec = roundedSec
       const mins = Math.floor(roundedSec / 60)
       const secs = roundedSec % 60
-      const formatted = `⏱ ${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
+      const formatted = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
       this.waveTimerText.setText(formatted)
 
       // เปลี่ยนสีแดงเตือนเมื่อใกล้หมดเวลา (<= 10 วินาที)
-      if (roundedSec <= 10 && roundedSec > 0) {
+      if (roundedSec <= UI_PARAMS.HUD.WAVE_TRACKER.WARNING_THRESHOLD_SEC && roundedSec > 0) {
         this.waveTimerText.setColor(THEME_COLORS.TEXT_CRIMSON)
       } else {
         this.waveTimerText.setColor(THEME_COLORS.TEXT_PRIMARY)
@@ -308,7 +385,30 @@ export class HudScene extends Phaser.Scene {
     // 6. อัปเดตเงินในรอบการเล่น (Run Gold)
     if (hud.runGold !== this.cachedRunGold) {
       this.cachedRunGold = hud.runGold
-      this.goldText.setText(`💰 ${hud.runGold}`)
+      this.goldText.setText(`${hud.runGold}`)
+    }
+
+    // 7. อัปเดตแถบเลือดบอสขนาดยาว (Boss HP Bar)
+    const runScene = this.scene.get(SceneKey.RUN) as import('../RunScene').RunScene | undefined
+    const boss = runScene?.getActiveBoss()
+    if (boss && boss.active && !boss.isDying) {
+      if (!this.isBossBarVisible) {
+        this.isBossBarVisible = true
+        this.bossContainer.setVisible(true)
+        this.bossNameText.setText(boss.enemyName || 'พญาเปรตวิญญาณแค้น (BOSS)')
+      }
+      if (boss.currentHp !== this.cachedBossHp || boss.maxHp !== this.cachedBossMaxHp) {
+        this.cachedBossHp = boss.currentHp
+        this.cachedBossMaxHp = boss.maxHp
+        this.bossGhostBar.setValue(boss.currentHp, boss.maxHp)
+      }
+    } else {
+      if (this.isBossBarVisible) {
+        this.isBossBarVisible = false
+        this.bossContainer.setVisible(false)
+        this.cachedBossHp = -1
+        this.cachedBossMaxHp = -1
+      }
     }
   }
 }

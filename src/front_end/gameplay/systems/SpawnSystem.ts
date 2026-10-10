@@ -3,20 +3,14 @@ import type { SpawnPlanState } from '../../../types'
 import { WaveService, WaveEventType } from '../../../back_end/services'
 import { ENEMY_PARAMS, WORLD_PARAMS } from '../../core/parameters'
 import { PlayerEntity } from '../entities/PlayerEntity'
+import { EnemyEntity } from '../entities/EnemyEntity'
 import { EnemyPool } from '../pools/EnemyPool'
 
-/**
- * SpawnSystem — จัดการวงจรชีวิต Wave และการเกิดของฝูงผีรอบตัวผู้เล่น
- * 
- * ยึดมั่นตามกฎ Zero-GC และ 120 FPS:
- * - เรียก WaveService.tick(deltaSec, aliveMinions) เพื่อขับเคลื่อน State Machine ของ Wave
- * - ควบคุมอัตราการเกิดและจำนวนสูงสุดบนจอ (maxOnScreen) อย่างเคร่งครัด
- * - ใช้ EnemyPool หมุนเวียน Entity เดิม ไม่มีการสร้าง Object ใหม่ใน Game Loop
- */
 export class SpawnSystem {
   public readonly enemyPool: EnemyPool
   private scene: Phaser.Scene
   private player: PlayerEntity
+  private activeBoss: EnemyEntity | null = null
 
   private currentWaveNumber: number = 0
   private spawnPlans: SpawnPlanState[] = []
@@ -29,6 +23,16 @@ export class SpawnSystem {
     this.enemyPool = new EnemyPool(scene)
 
     this.initWaveSpawnPlan()
+  }
+
+  /**
+   * คืน Entity บอสที่กำลังต่อสู้และยังมีชีวิตอยู่
+   */
+  public getActiveBoss(): EnemyEntity | null {
+    if (this.activeBoss && this.activeBoss.active && !this.activeBoss.isDying) {
+      return this.activeBoss
+    }
+    return null
   }
 
   /**
@@ -47,9 +51,10 @@ export class SpawnSystem {
     this.testEnemyCycle = (this.testEnemyCycle % 4) + 1
 
     const angle = Math.random() * Math.PI * 2
-    const dist = 220
-    const spawnX = Phaser.Math.Clamp(this.player.x + Math.cos(angle) * dist, 60, WORLD_PARAMS.TOTAL_WIDTH - 60)
-    const spawnY = Phaser.Math.Clamp(this.player.y + Math.sin(angle) * dist, 60, WORLD_PARAMS.TOTAL_HEIGHT - 60)
+    const dist = ENEMY_PARAMS.SPAWN.TEST_DISTANCE
+    const pad = ENEMY_PARAMS.SPAWN.TEST_BOUNDS_PADDING
+    const spawnX = Phaser.Math.Clamp(this.player.x + Math.cos(angle) * dist, pad, WORLD_PARAMS.TOTAL_WIDTH - pad)
+    const spawnY = Phaser.Math.Clamp(this.player.y + Math.sin(angle) * dist, pad, WORLD_PARAMS.TOTAL_HEIGHT - pad)
 
     return this.enemyPool.spawn(spawnX, spawnY, targetId)
   }
@@ -116,8 +121,18 @@ export class SpawnSystem {
 
         case WaveEventType.SPAWN_BOSS:
           if (evt.enemy) {
-            this.spawnEnemyAtRandomPos(evt.enemy.id)
+            // สปอนบอสให้อยู่เหนือผู้เล่นตามระยะที่กำหนดในพารามิเตอร์
+            const bossX = this.player.x
+            const bossY = this.player.y + ENEMY_PARAMS.BOSS.SPAWN_OFFSET_Y
+            this.activeBoss = this.enemyPool.spawn(bossX, bossY, evt.enemy.id)
+            if (this.activeBoss) {
+              this.scene.events.emit('BOSS_SPAWNED', this.activeBoss)
+            }
           }
+          break
+
+        case WaveEventType.OPEN_BOSS_CHEST:
+          this.scene.events.emit('OPEN_BOSS_CHEST')
           break
 
         case WaveEventType.WAVE_COMPLETED:

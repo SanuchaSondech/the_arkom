@@ -19,6 +19,9 @@ export class EnemyEntity extends Phaser.Physics.Arcade.Sprite {
   public readonly instanceId: number = nextEnemyInstanceId++
   public enemyId: number = 0
   public animPrefix: string = 'phrai'
+  public kind: 'minion' | 'elite' | 'boss' = 'minion'
+  public isBoss: boolean = false
+  public enemyName: string = ''
   public maxHp: number = 100
   public currentHp: number = 100
   public defense: number = 0
@@ -66,14 +69,18 @@ export class EnemyEntity extends Phaser.Physics.Arcade.Sprite {
   ): void {
     this.setTexture(textureKey)
     this.animPrefix = animPrefix
+    this.kind = (stats.kind as 'minion' | 'elite' | 'boss') || (animPrefix === 'pret' ? 'boss' : 'minion')
+    this.isBoss = this.kind === 'boss' || animPrefix === 'pret'
+    this.enemyName = stats.name || (this.isBoss ? 'พญาเปรตวิญญาณแค้น' : animPrefix)
     this.setPosition(x, y)
     this.setActive(true)
     this.setVisible(true)
     this.setAlpha(1)
     this.clearTint()
 
-    // ตั้งสเกลภาพ
-    const scale = customConfig?.scale ?? ENEMY_PARAMS.VISUAL_SCALE
+    // ตั้งสเกลภาพ (บอสปรับเป็น ENEMY_PARAMS.BOSS.VISUAL_SCALE ให้ร่างสูงใหญ่)
+    const defaultScale = this.isBoss ? ENEMY_PARAMS.BOSS.VISUAL_SCALE : ENEMY_PARAMS.VISUAL_SCALE
+    const scale = customConfig?.scale ?? defaultScale
     this.setScale(scale)
 
     // สเตตัสศัตรู
@@ -99,10 +106,14 @@ export class EnemyEntity extends Phaser.Physics.Arcade.Sprite {
       this.setupAccurateHitbox(textureKey)
     }
 
-    // เล่นท่าเดินวนลูป
-    const walkAnimKey = ANIMATION_KEYS.MINION_WALK(animPrefix)
-    if (this.scene.anims.exists(walkAnimKey)) {
-      this.play(walkAnimKey)
+    // เล่นท่าเดินหรือท่ายืนวนลูป
+    const walkOrIdleKey = this.isBoss
+      ? ANIMATION_KEYS.BOSS_IDLE(animPrefix)
+      : ANIMATION_KEYS.MINION_WALK(animPrefix)
+    if (this.scene.anims.exists(walkOrIdleKey)) {
+      this.play(walkOrIdleKey)
+    } else if (this.scene.anims.exists(ANIMATION_KEYS.MINION_WALK(animPrefix))) {
+      this.play(ANIMATION_KEYS.MINION_WALK(animPrefix))
     }
   }
 
@@ -112,6 +123,14 @@ export class EnemyEntity extends Phaser.Physics.Arcade.Sprite {
    */
   private setupAccurateHitbox(textureKey: string): void {
     if (!this.body) return
+
+    // โครงร่างเปรตจริง: ลำตัวผอมสูง เท้าแตะพื้น (ไม่นับพื้นที่โปร่งใส 1080x1080)
+    if (this.animPrefix === 'pret' || this.isBoss) {
+      const hb = ENEMY_PARAMS.BOSS.PRET_HITBOX
+      this.body.setSize(hb.BODY_WIDTH, hb.BODY_HEIGHT)
+      this.body.setOffset(hb.OFFSET_X, hb.OFFSET_Y)
+      return
+    }
 
     const bounds = getTextureSilhouetteBounds(this.scene.textures, textureKey, 0)
     const widthRatio = ENEMY_PARAMS.HITBOX.WIDTH_RATIO
@@ -142,7 +161,7 @@ export class EnemyEntity extends Phaser.Physics.Arcade.Sprite {
     this.currentHp -= damage
 
     console.log(
-      `%c[EnemyEntity] 🩸 ผี #${this.instanceId} (${this.animPrefix}, ID: ${this.enemyId}) ได้รับดาเมจ: ${damage} | เลือด: ${hpBefore} ➔ ${Math.max(0, this.currentHp)}/${this.maxHp}${this.currentHp <= 0 ? ' 💀 [ตาย!]' : ''}`,
+      `%c[EnemyEntity] ผี #${this.instanceId} (${this.animPrefix}, ID: ${this.enemyId}) ได้รับดาเมจ: ${damage} | เลือด: ${hpBefore} -> ${Math.max(0, this.currentHp)}/${this.maxHp}${this.currentHp <= 0 ? ' [ตาย!]' : ''}`,
       'color: #e74c3c; font-weight: bold; background: #2c1010; padding: 2px 6px; border-radius: 4px;'
     )
 
@@ -154,7 +173,7 @@ export class EnemyEntity extends Phaser.Physics.Arcade.Sprite {
       const resistRatio = Math.max(0, 1 - this.knockbackResist / 100)
       const force = ENEMY_PARAMS.FEEDBACK.KNOCKBACK_FORCE * knockbackForceMultiplier * resistRatio
 
-      if (this.body && force > 10) {
+      if (this.body && force > ENEMY_PARAMS.FEEDBACK.MIN_KNOCKBACK_FORCE) {
         this.isKnockedBack = true
         this.knockbackTimer = ENEMY_PARAMS.FEEDBACK.KNOCKBACK_DURATION_MS
         const kx = Math.cos(knockbackAngleRad) * force
@@ -177,8 +196,10 @@ export class EnemyEntity extends Phaser.Physics.Arcade.Sprite {
    * เริ่มลำดับการสลายวิญญาณ / ตาย
    */
   private startDeath(): void {
-    this.isDying = true
-    this.deathTimer = ENEMY_PARAMS.ANIMATION.DEATH_DURATION_MS
+    const deathDuration = this.isBoss
+      ? ENEMY_PARAMS.BOSS.ANIMATION.DEATH_DURATION_MS
+      : ENEMY_PARAMS.ANIMATION.DEATH_DURATION_MS
+    this.deathTimer = deathDuration
 
     if (this.body) {
       this.body.enable = false
@@ -186,16 +207,20 @@ export class EnemyEntity extends Phaser.Physics.Arcade.Sprite {
       this.body.reset(-9999, -9999)
     }
 
-    const deathAnimKey = ANIMATION_KEYS.MINION_DEATH(this.animPrefix)
+    const deathAnimKey = this.isBoss
+      ? ANIMATION_KEYS.BOSS_DEATH(this.animPrefix)
+      : ANIMATION_KEYS.MINION_DEATH(this.animPrefix)
     if (this.scene.anims.exists(deathAnimKey)) {
       this.play(deathAnimKey)
+    } else if (this.scene.anims.exists(ANIMATION_KEYS.MINION_DEATH(this.animPrefix))) {
+      this.play(ANIMATION_KEYS.MINION_DEATH(this.animPrefix))
     }
 
     // ค่อยๆ จางลง
     this.scene.tweens.add({
       targets: this,
       alpha: 0,
-      duration: ENEMY_PARAMS.ANIMATION.DEATH_DURATION_MS,
+      duration: deathDuration,
       ease: 'Power1',
       onComplete: () => {
         this.deactivate()

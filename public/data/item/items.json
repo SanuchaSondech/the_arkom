@@ -11,5 +11,82 @@
     "special_tags": [
       "fire_burn"
     ]
+  },
+  {
+    "id": 1,
+    "name": "พระสมเด็จวัดระฆัง",
+    "description": "จักรพรรดิแห่งพระเครื่อง เปี่ยมพุทธคุณคุ้มภัย เสริมสิริมงคล เพิ่มพลังชีวิตสูงสุดและเกราะป้องกัน",
+    "image_path": "assets/items/item_amulet_somdej.webp",
+    "rarity_id": 7,
+    "item_categories": [
+      "amulet"
+    ],
+    "special_tags": []
+  },
+  {
+    "id": 2,
+    "name": "มีดหมอด้ามงาช้าง",
+    "description": "มีดหมอลงอาคมบรรจุผงอิทธิเจ ปราบภูตผีปีศาจ เพิ่มพลังโจมตีกายภาพและโอกาสคริติคอลอย่างรุนแรง",
+    "image_path": "assets/items/item_weapon_mitmor.webp",
+    "rarity_id": 7,
+    "item_categories": [
+      "weapon"
+    ],
+    "special_tags": []
+  },
+  {
+    "id": 3,
+    "name": "ผ้ายันต์มหาอุตม์",
+    "description": "ผ้ายันต์สีชาดลงอักขระขอมโบราณ ป้องกันสรรพภัย คืนชีพฟื้นฟูพลังชีวิตอย่างต่อเนื่อง",
+    "image_path": "assets/items/item_amulet_yantra.webp",
+    "rarity_id": 7,
+    "item_categories": [
+      "amulet"
+    ],
+    "special_tags": []
+  },
+  {
+    "id": 4,
+    "name": "ตะกรุดทองคำมหาอำนาจ",
+    "description": "แผ่นทองจารอักขระม้วนผูกสายสิญจน์ เพิ่มความเร็วเคลื่อนที่และค่าบุญบารมี",
+    "image_path": "assets/items/item_amulet_takrud.webp",
+    "rarity_id": 6,
+    "item_categories": [
+      "amulet"
+    ],
+    "special_tags": []
+  },
+  {
+    "id": 5,
+    "name": "สายสิญจน์มงคล 108",
+    "description": "ด้ายสายสิญจน์ผ่านพิธีพุทธาภิเษก เพิ่มโชคลาภและรัศมีดูดซับอณูวิญญาณ",
+    "image_path": "assets/items/item_utility_sai_sin.webp",
+    "rarity_id": 6,
+    "item_categories": [
+      "utility"
+    ],
+    "special_tags": []
+  },
+  {
+    "id": 6,
+    "name": "ขวดยาน้ำมันพรายเสก",
+    "description": "น้ำมันอาคมบรรจุในขวดแก้ว เพิ่มพลังโจมตีอาคมและค่าบาป",
+    "image_path": "assets/items/item_potion_namman_phrai.webp",
+    "rarity_id": 5,
+    "item_categories": [
+      "potion"
+    ],
+    "special_tags": []
+  },
+  {
+    "id": 7,
+    "name": "ก้านมะยมเสก",
+    "description": "ก้านมะยมลงอักขระเมตตามหานิยม ใช้ปัดเป่าเสนียดจัญไร ลดคูลดาวน์สกิล",
+    "image_path": "assets/items/item_utility_mayom.webp",
+    "rarity_id": 4,
+    "item_categories": [
+      "utility"
+    ],
+    "special_tags": []
   }
 ]

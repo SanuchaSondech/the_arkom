@@ -2,7 +2,7 @@ import Phaser from 'phaser'
 import { SceneKey } from '../../../types'
 import { TEXTURE_KEYS } from '../../core/assetPaths'
 import { DISPLAY_PARAMS, WORLD_PARAMS } from '../../core/parameters'
-import { GameService } from '../../../back_end/services'
+import { GameService, ChestType } from '../../../back_end/services'
 import { SceneNavigator } from '../../core/navigation/SceneNavigator'
 import { InputManager } from '../../core/input'
 import { PlayerEntity } from '../../gameplay/entities'
@@ -148,11 +148,18 @@ export class RunScene extends Phaser.Scene {
       this.openLevelUpModal(data?.pendingLevels ?? 1)
     })
 
+    // 12. ดักฟัง Event เปิดหีบสมบัติบอส
+    this.events.on('OPEN_BOSS_CHEST', () => {
+      this.openChestModal(ChestType.BOSS)
+    })
+
     // ล้าง Event Listeners เมื่อฉากปิดตัวลง
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.events.off('LEVEL_UP')
+      this.events.off('OPEN_BOSS_CHEST')
       this.scene.stop(SceneKey.HUD)
       this.scene.stop(SceneKey.LEVEL_UP)
+      this.scene.stop(SceneKey.CHEST)
       this.inputManager.destroy()
       this.skillSystem.destroy()
       this.spawnSystem.destroy()
@@ -167,6 +174,22 @@ export class RunScene extends Phaser.Scene {
     this.scene.pause(SceneKey.RUN)
     this.scene.launch(SceneKey.LEVEL_UP, { pendingLevels })
     this.overlayView.showNotification('✦ สำเร็จวิชาอาคม! (LEVEL UP!) ✦')
+  }
+
+  /**
+   * หยุดเกมชั่วคราวและเปิดหน้าต่าง ChestModal รับวัตถุมงคล
+   */
+  public openChestModal(chestType: ChestType = ChestType.BOSS): void {
+    this.scene.pause(SceneKey.RUN)
+    this.scene.launch(SceneKey.CHEST, { chestType })
+    this.overlayView.showNotification('✦ ปราบมารสำเร็จ! ได้รับหีบสมบัติบอส ✦')
+  }
+
+  /**
+   * คืน Entity บอสที่กำลังต่อสู้ในฉาก
+   */
+  public getActiveBoss(): import('../../gameplay/entities/EnemyEntity').EnemyEntity | null {
+    return this.spawnSystem ? this.spawnSystem.getActiveBoss() : null
   }
 
   private toggleHitboxDebug(): void {

@@ -12,6 +12,7 @@ import {
   KrahangAnimation,
   PobAnimation,
   BambooBullAnimation,
+  PretAnimation,
 } from '../../gameplay/animations'
 
 export class BootScene extends Phaser.Scene {
@@ -123,6 +124,9 @@ export class BootScene extends Phaser.Scene {
     KrahangAnimation.registerAnimations(this.anims)
     PobAnimation.registerAnimations(this.anims)
     BambooBullAnimation.registerAnimations(this.anims)
+
+    // บอสพญาเปรต (Pret Boss Animation Module)
+    PretAnimation.registerAnimations(this.anims)
   }
 }
 

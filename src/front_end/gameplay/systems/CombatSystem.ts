@@ -1,5 +1,5 @@
 import Phaser from 'phaser'
-import { CombatService, GameService } from '../../../back_end/services'
+import { CombatService, GameService, WaveService } from '../../../back_end/services'
 import { PlayerEntity } from '../entities/PlayerEntity'
 import { ProjectilePool } from '../pools/ProjectilePool'
 import { EnemyPool } from '../pools/EnemyPool'
@@ -127,6 +127,10 @@ export class CombatSystem {
 
     // 5. หากมอนสเตอร์ตาย
     if (isKilled) {
+      if (enemy.isBoss) {
+        WaveService.notifyBossDefeated()
+      }
+
       const killResult = GameService.onEnemyKilled(enemy.enemyId)
       const droppedXp = killResult ? killResult.xp : enemy.xpReward
 
