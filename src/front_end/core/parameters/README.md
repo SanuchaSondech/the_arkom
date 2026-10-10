@@ -12,5 +12,5 @@
 - `enemyParameters.ts`: สเกล, Hitbox, แอนิเมชันของศัตรู, ข้อมูลเฉพาะของบอส (BOSS), แอนิเมชันพญาเปรต, Knockback และการคำนวณการสปอน
 - `skillParameters.ts`: คูลดาวน์ ระยะ และสเกลของสกิล
 - `combatParameters.ts`: การชน การคำนวณดาเมจ ข้อความตัวเลขลอย
-- `uiParameters.ts`: ขนาดปุ่ม, แผง HUD, Ghost Bar, หลอดเลือดบอส (BOSS_HP_BAR), หน้าต่างเลเวลอัป (LEVEL_UP), และหน้าต่างหีบสมบัติ (CHEST_MODAL)
+- `uiParameters.ts`: ขนาดปุ่ม, แผง HUD, Ghost Bar, หลอดเลือดบอส (BOSS_HP_BAR), หน้าต่างเลเวลอัป (LEVEL_UP), หน้าต่างหีบสมบัติ (CHEST_MODAL), หน้าต่างพักเกม (PAUSE_MODAL), หน้าต่างตั้งค่า (SETTINGS), หน้าสรุปผล (RESULT_SCENE) และหน้าต่างแจ้งเตือน (COMING_SOON_MODAL)
 - `index.ts`: Barrel Export สำหรับนำเข้าพารามิเตอร์ทั้งหมด

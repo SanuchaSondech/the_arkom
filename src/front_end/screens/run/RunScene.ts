@@ -153,13 +153,20 @@ export class RunScene extends Phaser.Scene {
       this.openChestModal(ChestType.BOSS)
     })
 
+    // 13. ดักฟัง Event ผู้เล่นตาย (Game Over)
+    this.events.on('PLAYER_DIED', () => {
+      this.handleGameOver()
+    })
+
     // ล้าง Event Listeners เมื่อฉากปิดตัวลง
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.events.off('LEVEL_UP')
       this.events.off('OPEN_BOSS_CHEST')
+      this.events.off('PLAYER_DIED')
       this.scene.stop(SceneKey.HUD)
       this.scene.stop(SceneKey.LEVEL_UP)
       this.scene.stop(SceneKey.CHEST)
+      this.scene.stop(SceneKey.PAUSE)
       this.inputManager.destroy()
       this.skillSystem.destroy()
       this.spawnSystem.destroy()
@@ -183,6 +190,26 @@ export class RunScene extends Phaser.Scene {
     this.scene.pause(SceneKey.RUN)
     this.scene.launch(SceneKey.CHEST, { chestType })
     this.overlayView.showNotification('✦ ปราบมารสำเร็จ! ได้รับหีบสมบัติบอส ✦')
+  }
+
+  /**
+   * หยุดเกมชั่วคราวและเปิดหน้าต่างพักเกม (Pause Modal)
+   */
+  public openPauseModal(): void {
+    this.scene.pause(SceneKey.RUN)
+    this.scene.launch(SceneKey.PAUSE)
+  }
+
+  /**
+   * จัดการเมื่อผู้เล่นตาย (Game Over)
+   */
+  public handleGameOver(): void {
+    this.scene.pause(SceneKey.RUN)
+    this.scene.stop(SceneKey.HUD)
+    this.scene.stop(SceneKey.CHEST)
+    this.scene.stop(SceneKey.LEVEL_UP)
+    this.scene.stop(SceneKey.PAUSE)
+    this.scene.start(SceneKey.RESULT, { isWin: false })
   }
 
   /**

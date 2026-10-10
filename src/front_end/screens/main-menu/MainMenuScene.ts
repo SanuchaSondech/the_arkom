@@ -6,6 +6,7 @@ import { SceneNavigator } from '../../core/navigation/SceneNavigator'
 import { TactileButton } from '../../ui-kit/controls/TactileButton'
 import { THEME_COLORS } from '../../ui-kit/theme/tokens'
 import { TYPOGRAPHY } from '../../ui-kit/theme/typography'
+import { ComingSoonModal } from './ComingSoonModal'
 
 export class MainMenuScene extends Phaser.Scene {
   constructor() {
@@ -81,11 +82,27 @@ export class MainMenuScene extends Phaser.Scene {
       this,
       width / 2,
       startY + (menuInfo.hasContinue ? spacing * 2 : spacing),
-      'ความสำเร็จ (Coming Soon)',
+      'ความสำเร็จ',
       () => {
-        alert('ระบบความสำเร็จ: อยู่ระหว่างการปลุกเสกและพัฒนา!')
+        new ComingSoonModal(this, {
+          title: 'ระบบความสำเร็จ',
+          message: 'ระบบตราเกียรติยศและความสำเร็จอยู่ระหว่างการปลุกเสก!',
+        })
       },
       { width: 340, height: 68, borderColor: THEME_COLORS.PANEL_BORDER }
+    )
+
+    // ปุ่มการตั้งค่าเสียงและระบบ (Settings)
+    const settingsY = startY + (menuInfo.hasContinue ? spacing * 3 : spacing * 2)
+    new TactileButton(
+      this,
+      width / 2,
+      settingsY,
+      'การตั้งค่า (Settings)',
+      () => {
+        this.scene.start(SceneKey.SETTINGS, { fromOverlay: false })
+      },
+      { width: 340, height: 68, borderColor: THEME_COLORS.GOLD_DARK }
     )
 
     // 6. ปุ่มด้านล่าง (Login & Social)
@@ -95,7 +112,10 @@ export class MainMenuScene extends Phaser.Scene {
       height - 60,
       'ข้อมูล Login',
       () => {
-        alert('ระบบ Login: อยู่ระหว่างเตรียมการ!')
+        new ComingSoonModal(this, {
+          title: 'ระบบเชื่อมต่อบัญชี',
+          message: 'ระบบเข้าสู่ระบบและบันทึกคลาวด์กำลังเตรียมการ!',
+        })
       },
       { width: 200, height: 48, borderColor: THEME_COLORS.PANEL_BORDER }
     )
@@ -106,7 +126,10 @@ export class MainMenuScene extends Phaser.Scene {
       height - 60,
       'ช่องทางติดตาม',
       () => {
-        alert('ติดตามข่าวสาร Arkom ได้ที่เพจเกมเร็วๆ นี้!')
+        new ComingSoonModal(this, {
+          title: 'ช่องทางติดตาม Arkom',
+          message: 'ติดตามข่าวสารการอัปเดตและคอมมูนิตี้ได้เร็วๆ นี้!',
+        })
       },
       { width: 200, height: 48, borderColor: THEME_COLORS.PANEL_BORDER }
     )

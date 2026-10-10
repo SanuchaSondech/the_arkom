@@ -7,6 +7,9 @@ import { RunScene } from '../screens/run/RunScene'
 import { HudScene } from '../screens/run/hud/HudScene'
 import { LevelUpModal } from '../screens/run/level-up/LevelUpModal'
 import { ChestModal } from '../screens/chest/ChestModal'
+import { PauseModal } from '../screens/pause/PauseModal'
+import { SettingsScene } from '../screens/settings/SettingsScene'
+import { ResultScene } from '../screens/result/ResultScene'
 
 /**
  * sceneRegistry — รวบรวม Scene Class ทั้งหมดที่จะลงทะเบียนใน Phaser.Game
@@ -21,5 +24,8 @@ export const SCENE_REGISTRY: (new () => Phaser.Scene)[] = [
   HudScene,
   LevelUpModal,
   ChestModal,
+  PauseModal,
+  SettingsScene,
+  ResultScene,
 ]
 

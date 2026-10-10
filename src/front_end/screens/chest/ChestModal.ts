@@ -1,6 +1,6 @@
 import Phaser from 'phaser'
 import { SceneKey, type DetailedItemDTO } from '../../../types'
-import { ItemService, WaveService, ChestType } from '../../../back_end/services'
+import { GameService, ItemService, WaveService, ChestType } from '../../../back_end/services'
 import { TEXTURE_KEYS } from '../../core/assetPaths'
 import { UI_PARAMS } from '../../core/parameters'
 import { THEME_COLORS } from '../../ui-kit/theme/tokens'
@@ -477,14 +477,24 @@ export class ChestModal extends Phaser.Scene {
     // 2. แจ้ง WaveService ว่าการรับหีบสมบัติเสร็จสิ้น
     WaveService.notifyChestResolved()
 
-    // 3. เลื่อนสู่ Wave ถัดไป
+    // 3. ตรวจสอบว่าชนะเกม (Final Wave ปราบเสร็จแล้ว) หรือไม่
+    if (GameService.isFinalWave()) {
+      console.log(`[ChestModal] ผู้เล่นปราบมารใน Final Wave สำเร็จ ได้รับชัยชนะ!`)
+      this.scene.stop(SceneKey.CHEST)
+      this.scene.stop(SceneKey.HUD)
+      this.scene.stop(SceneKey.RUN)
+      this.scene.start(SceneKey.RESULT, { isWin: true })
+      return
+    }
+
+    // 4. เลื่อนสู่ Wave ถัดไป
     const nextWave = WaveService.advanceWave()
 
     console.log(
       `[ChestModal] ผู้เล่นเลือกวัตถุมงคล: ${itemName} (ID: ${itemId}) | เลื่อนสู่ Wave: ${nextWave}`
     )
 
-    // 4. ปิดหน้าต่าง ChestModal และปลด Pause RunScene
+    // 5. ปิดหน้าต่าง ChestModal และปลด Pause RunScene
     const runScene = this.scene.get(SceneKey.RUN) as import('../run/RunScene').RunScene | undefined
     if (runScene) {
       runScene.scene.resume()

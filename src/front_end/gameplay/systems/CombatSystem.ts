@@ -162,9 +162,14 @@ export class CombatSystem {
 
           // ส่งคำนวณไปยัง Back-End CombatService
           const hitResult = CombatService.processEnemyHit(enemy.enemyId)
-          if (hitResult && !hitResult.blocked) {
-            // ผู้เล่นกระพริบสีแดง (Red Tint Flash)
-            this.player.takeDamageFlash(false)
+          if (hitResult) {
+            if (!hitResult.blocked) {
+              // ผู้เล่นกระพริบสีแดง (Red Tint Flash)
+              this.player.takeDamageFlash(false)
+            }
+            if (hitResult.isDead) {
+              this.scene.events.emit('PLAYER_DIED')
+            }
           }
         }
       }

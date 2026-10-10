@@ -76,9 +76,15 @@ export class HudScene extends Phaser.Scene {
     // 5. รองรับการปรับขนาดหน้าจออัตโนมัติ (Responsive Layout)
     this.scale.on('resize', this.handleResize, this)
 
+    // 6. ดักฟังการปลด Pause จากภายนอก
+    this.events.on('RESUMED_FROM_PAUSE', () => {
+      this.pauseBtn.setText('||')
+    })
+
     // ล้าง Event เมื่อปิดฉาก
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off('resize', this.handleResize, this)
+      this.events.off('RESUMED_FROM_PAUSE')
     })
   }
 
@@ -294,13 +300,14 @@ export class HudScene extends Phaser.Scene {
    * จัดการกดปุ่ม Pause
    */
   private handlePauseToggle(): void {
-    const runScene = this.scene.get(SceneKey.RUN)
+    const runScene = this.scene.get(SceneKey.RUN) as import('../RunScene').RunScene | undefined
     if (runScene) {
       if (runScene.scene.isPaused()) {
         runScene.scene.resume()
+        this.scene.stop(SceneKey.PAUSE)
         this.pauseBtn.setText('||')
       } else {
-        runScene.scene.pause()
+        runScene.openPauseModal()
         this.pauseBtn.setText('>')
       }
     }
