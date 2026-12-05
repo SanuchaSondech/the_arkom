@@ -1,4 +1,4 @@
-# The Arkom (ดิ อาคม)
+# The Arkom
 
 เกม Web Action Roguelike แนวไสยศาสตร์ไทย (สไตล์ Survivor-like)
 
@@ -17,17 +17,17 @@
 
 การทำงานแยก branch ตามส่วนงาน เช่น `soda/data`, `feature/logic-Tonkla`, `start_fontend` และ `prototype-gameplay` ก่อน merge กลับ `main`
 
-## โครงสร้างโค้ด
+## โครงสร้าง 4 โฟลเดอร์หลักใน `src/`
 
-โค้ดแยกเป็น 3 ชั้นคือ `src/data_base/`, `src/back_end/` และ `src/front_end/` คุยกันผ่าน Interface โดยฝั่ง `back_end/` แยกสูตรคำนวณออกมาเป็น pure function ไม่ผูกกับ Phaser
+- `src/types/`: ศูนย์รวม Type และ Contract กลางของโปรเจกต์ ไม่มี logic ข้างใน ทุกส่วนต้องดึง Type จากที่นี่ไปใช้ ห้ามประกาศ Type ซ้ำเอง
+- `src/data_base/`: Data Layer สำหรับโหลด Master Data จาก JSON เข้า `Map` (O(1)) เก็บสถานะ Session ใน RAM และจัดการ Save ลง `LocalStorage`
+- `src/back_end/`: Logic และสูตรคำนวณทั้งหมดของเกม (ดาเมจ, สกิล, ดรอป, EXP, เวฟ) เขียนแบบ pure function ไม่ผูกกับ Phaser
+- `src/front_end/`: ส่วนแสดงผลบน Phaser Canvas, รับ input, ระบบ Object Pool (`EnemyPool`, `ProjectilePool`, `DamageTextPool`, `ExpGemPool`), ค่าสีกลางใน `ui-kit/theme/tokens.ts` และหน้าจอทั้งหมดตั้งแต่ Boot จนถึง Result
 
-ทั้งโปรเจกต์ใช้กฎโครงสร้างร่วมกัน 3 อย่างเพื่อให้แก้งานข้ามส่วนได้ง่าย:
+## กติกาโครงสร้างที่ช่วยให้ทำงานร่วมกันได้เร็ว
 
-1. **Shared Types (`src/types/`)**: รวม Type กลางไว้ที่เดียว ไม่มี logic ข้างใน ทุกชั้นต้อง import จากที่นี่ ห้ามประกาศ Type ซ้ำเอง
-2. **Interface แบบ `Input / Process / Output`**: Interface หลักใน `database_services/` และ `back_end/services/` มี JSDoc อธิบาย Input, Process และ Output กำกับไว้บน method เพื่อให้อ่านรู้เรื่องเลยโดยไม่ต้องเปิดดูโค้ดภายใน
-3. **README.md ย่อยในทุกโฟลเดอร์**: แทบทุกโฟลเดอร์จะมี `README.md` บอกหน้าที่ของโฟลเดอร์นั้น, รับฟังก์ชันมาจากไหน และส่งไปใช้ที่ไหน เป็น index ให้ทั้งคนและ AI ไล่หาจุดแก้บั๊กได้เร็ว
-
-ฝั่ง Front-End มีหน้าจอตั้งแต่ Boot, Menu, เลือกตัวละคร/แมพ, ฉากสู้ ไปจนถึง Level-up, เปิดหีบ, Pause และสรุปผล ใช้ Object Pool (`EnemyPool`, `ProjectilePool`, `DamageTextPool`, `ExpGemPool`) และคุมค่าสีกลางจาก `src/front_end/ui-kit/theme/tokens.ts`
+- Interface หลักใน `database_services/` และ `back_end/services/` เขียน JSDoc กำกับ Input, Process และ Output ไว้บน method เพื่อให้อ่านรู้เรื่องเลยโดยไม่ต้องเปิดดูโค้ดภายใน
+- แทบทุกโฟลเดอร์ย่อยมีไฟล์ `README.md` ของตัวเอง บอกว่าโฟลเดอร์นี้ทำอะไร รับฟังก์ชันมาจากไหน และส่งไปใช้ที่ไหน ใช้เป็น index ให้ทั้งคนและ AI ไล่หาจุดแก้บั๊กได้เร็ว
 
 ## ความคืบหน้าและสถานะ
 
