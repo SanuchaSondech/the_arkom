@@ -19,15 +19,17 @@
 
 ## โครงสร้าง 4 โฟลเดอร์หลักใน `src/`
 
-- `src/types/`: ศูนย์รวม Type และ Contract กลางของโปรเจกต์ ไม่มี logic ข้างใน ทุกส่วนต้องดึง Type จากที่นี่ไปใช้ ห้ามประกาศ Type ซ้ำเอง
-- `src/data_base/`: Data Layer สำหรับโหลด Master Data จาก JSON เข้า `Map` (O(1)) เก็บสถานะ Session ใน RAM และจัดการ Save ลง `LocalStorage`
-- `src/back_end/`: Logic และสูตรคำนวณทั้งหมดของเกม (ดาเมจ, สกิล, ดรอป, EXP, เวฟ) เขียนแบบ pure function ไม่ผูกกับ Phaser
-- `src/front_end/`: ส่วนแสดงผลบน Phaser Canvas, รับ input, ระบบ Object Pool (`EnemyPool`, `ProjectilePool`, `DamageTextPool`, `ExpGemPool`), ค่าสีกลางใน `ui-kit/theme/tokens.ts` และหน้าจอทั้งหมดตั้งแต่ Boot จนถึง Result
+- `src/types/`: รวม Type และ Contract กลางของโปรเจกต์ ไม่มี logic ข้างใน ทุกส่วนดึงจากที่นี่ไปใช้ร่วมกัน ไม่ประกาศ Type เอง
+- `src/data_base/`: โหลดข้อมูล JSON จาก `public/data/` เข้า `Map` ใน RAM, เก็บสถานะการเล่นระหว่างรอบ และเซฟข้อมูลลง `LocalStorage`
+- `src/back_end/`: ตรรกะเกมและสูตรคำนวณทั้งหมด (ดาเมจ, สกิล, ดรอป, EXP, เวฟ)
+- `src/front_end/`: หน้าจอและระบบเรนเดอร์บน Phaser ตั้งแต่ Boot, Menu, เลือกตัวละคร/แมพ, ฉากสู้ ไปจนถึง Level-up, เปิดหีบ, Pause และหน้าสรุปผล
 
-## กติกาโครงสร้างที่ช่วยให้ทำงานร่วมกันได้เร็ว
+## จุดเด่น
 
-- Interface หลักใน `database_services/` และ `back_end/services/` เขียน JSDoc กำกับ Input, Process และ Output ไว้บน method เพื่อให้อ่านรู้เรื่องเลยโดยไม่ต้องเปิดดูโค้ดภายใน
-- แทบทุกโฟลเดอร์ย่อยมีไฟล์ `README.md` ของตัวเอง บอกว่าโฟลเดอร์นี้ทำอะไร รับฟังก์ชันมาจากไหน และส่งไปใช้ที่ไหน ใช้เป็น index ให้ทั้งคนและ AI ไล่หาจุดแก้บั๊กได้เร็ว
+- แยกฝั่ง `back_end/` เป็น pure function ไม่ผูกกับ Phaser พร้อมโหลด Master Data ผ่าน `Map` (O(1)) ทำให้แกะสูตรคำนวณหรือย้าย Engine ได้โดยไม่ต้องรื้อโค้ดฝั่งแสดงผล
+- Interface หลักใน `database_services/` และ `back_end/services/` เขียน JSDoc กำกับ `Input / Process / Output` ไว้บน method ให้อ่านสัญญาการใช้งานได้ทันทีโดยไม่ต้องเปิดดูโค้ดข้างใน
+- แทบทุกโฟลเดอร์ย่อยมี `README.md` ของตัวเอง ระบุหน้าที่, รับฟังก์ชันมาจากไหน และส่งไปใช้ที่ไหน เป็น index ให้ทั้งคนในทีมและ AI ไล่ตามจุดแก้บั๊กได้เร็ว
+- ฝั่ง `front_end/` ใช้ Object Pool (`EnemyPool`, `ProjectilePool`, `DamageTextPool`, `ExpGemPool`) ลดการสร้าง-ทำลายออบเจกต์ระหว่างสู้ และคุมค่าสีกับ depth ทั้งเกมจากไฟล์เดียวที่ `src/front_end/ui-kit/theme/tokens.ts`
 
 ## ความคืบหน้าและสถานะ
 
